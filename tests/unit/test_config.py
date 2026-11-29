@@ -10,6 +10,7 @@ from gepa_repro.config import (
     redacted_config,
     resolve_api_key,
 )
+from gepa_repro.env_config import load_env
 
 ROOT = Path(__file__).parents[2]
 
@@ -28,11 +29,14 @@ def write_config(tmp_path: Path, **overrides) -> Path:
     return path
 
 
-def test_repository_paper_config_has_canonical_scope_and_budgets(monkeypatch):
-    monkeypatch.setenv("GEPA_LLM_BASE_URL", "http://localhost:8000/v1/")
-    monkeypatch.setenv("GEPA_LLM_API_KEY", "not-persisted")
+def test_repository_env_example_can_run_paper_scope_with_canonical_budgets(tmp_path):
+    path = tmp_path / "paper.env"
+    source = (ROOT / ".env.example").read_text()
+    path.write_text(source.replace("GEPA_RUN_NAME=smoke", "GEPA_RUN_NAME=paper").replace(
+        "GEPA_MODE=smoke", "GEPA_MODE=paper"
+    ))
 
-    config = load_config(ROOT / "configs" / "paper.yaml")
+    config, environment = load_env(path, environ={})
 
     assert config.run_name == "paper"
     assert config.mode == "paper"
@@ -42,7 +46,7 @@ def test_repository_paper_config_has_canonical_scope_and_budgets(monkeypatch):
     assert config.budgets == PAPER_BUDGETS
     assert config.llm.temperature == 1.0
     assert config.llm.max_tokens == 16384
-    assert config.resolved_base_url() == "http://localhost:8000/v1"
+    assert config.resolved_base_url(environment) == "http://127.0.0.1:8000/v1"
 
 
 def test_optional_reflection_profile_is_independent_and_single_model_yaml_is_unchanged(tmp_path):

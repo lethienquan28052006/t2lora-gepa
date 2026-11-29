@@ -31,7 +31,9 @@ def test_legacy_local_serving_and_retrieval_runtime_is_removed():
     assert importlib.util.find_spec("t2lgepa") is None
     assert not (root / "vendor" / "text-to-lora").exists()
     assert not (root / ".gitmodules").exists()
-    assert {path.name for path in (root / "configs").glob("*.yaml")} == {"paper.yaml", "smoke.yaml"}
+    assert (root / ".env.example").is_file()
+    if (root / "configs").exists():
+        assert not list((root / "configs").glob("*.yaml"))
     script_names = {path.name for path in (root / "scripts").iterdir()}
     assert "run_grid.py" not in script_names
     assert "build_serve_config.py" not in script_names

@@ -35,48 +35,59 @@ NLTK_DATA="$PWD/.cache/nltk_data" .venv/bin/python -c \
 and the two upstream revisions are pinned in `pyproject.toml`; provenance is also stored in
 `src/gepa_artifact/UPSTREAM.json`.
 
-## Configure the API
+## Configure the experiment
 
-Do not put credentials in YAML. Set task/reflection endpoints and keys in the environment, and edit
-`llm.model` plus `reflection_llm.model` in `configs/paper.yaml` or `configs/smoke.yaml` to match the
-served model names:
+Copy the committed template to the ignored local file and replace its placeholders:
 
 ```bash
-export GEPA_LLM_BASE_URL='https://task-server.example/v1'
-export GEPA_LLM_API_KEY='task-secret'
-export GEPA_REFLECTION_BASE_URL='https://reflection-server.example/v1'
-export GEPA_REFLECTION_API_KEY='reflection-secret'
-export NLTK_DATA="$PWD/.cache/nltk_data"
+cp .env.example .env
+export NLTK_DATA="$PWD/.cache/nltk_data"  # NLTK resource path, not an API setting
 ```
 
-To use one model for every role, omit the entire `reflection_llm` block; the task LM instance is
-then reused for reflection. Judge and untrusted always use `llm`. Reflection has independent
-`temperature`, `max_tokens`, `cache`, and `num_retries` fields in its YAML profile.
+Edit `.env`:
 
-The URLs must be absolute HTTP(S) API roots ending before `/chat/completions`. Trailing slashes
-are normalized. The runner never adds a provider-specific deployment or changes the requested
-model/decoding settings. Usage combines task and reflection calls; missing usage on either profile
-is retained as unknown.
+```dotenv
+GEPA_RUN_NAME=smoke
+GEPA_MODE=smoke
+GEPA_BENCHMARKS=aime_2025,livebench_math,ifbench,pupa
+GEPA_VARIANTS=baseline,gepa,gepa_merge
 
-Validate YAML, environment, authentication, served model names, and a small completion for each
-distinct effective profile:
-
-```bash
-uv run gepa-repro validate --config configs/smoke.yaml
-# without uv:
-.venv/bin/gepa-repro validate --config configs/smoke.yaml
+GEPA_LLM_MODEL=your-task-model
+GEPA_LLM_BASE_URL=https://task-server.example/v1
+GEPA_LLM_API_KEY=your-task-secret
+GEPA_REFLECTION_MODEL=your-reflection-model
+GEPA_REFLECTION_BASE_URL=https://reflection-server.example/v1
+GEPA_REFLECTION_API_KEY=your-reflection-secret
+GEPA_LIVEBENCH_REVISION=bb66571c8ccf32d3df9e6f48b920d3770ff4aacb
 ```
 
-## Run
+`.env.example` also documents output directory, decoding, retry, and smoke-limit settings. `.env`
+is ignored by Git and is the default CLI input; use `--env-file PATH` for another file. Existing
+process environment variables override corresponding file values. Set `GEPA_REFLECTION_MODEL` empty
+to reuse the task LM for reflection. Judge and untrusted always use the task profile.
+
+URLs must be absolute HTTP(S) API roots ending before `/chat/completions`. Trailing slashes are
+normalized. The runner never changes requested model/decoding settings. Usage combines task and
+reflection calls; missing usage on either profile is retained as unknown.
+
+Validate configuration, authentication, served model names, and a small completion for each
+distinct effective profile, then run:
 
 ```bash
-# Low-cost wiring check: two items per split and a small optimization cap.
-uv run gepa-repro run --config configs/smoke.yaml
+uv run gepa-repro validate                 # or .venv/bin/gepa-repro validate
+uv run gepa-repro run                      # smoke defaults from .env
+uv run gepa-repro run --env-file .env.custom
+```
 
-# Paper protocol using the frozen LiveBench revision in the YAML.
-uv run gepa-repro run --config configs/paper.yaml
+When using another filename or a file outside the checkout, remember that arbitrary custom paths are
+not automatically ignored by Git. The documented `.env.*` names are ignored except example files.
 
-# Regenerate CSV/Markdown/JSON reports without contacting the API.
+For paper mode, set `GEPA_RUN_NAME=paper` and `GEPA_MODE=paper` before `run`; paper mode requires an
+explicit LiveBench revision. Use a different run name when changing models, endpoints, or protocol.
+
+Regenerate reports without contacting an API:
+
+```bash
 uv run gepa-repro summarize --run-dir runs/paper
 ```
 

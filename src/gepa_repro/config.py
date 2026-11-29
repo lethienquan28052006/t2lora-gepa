@@ -1,4 +1,4 @@
-"""Typed YAML configuration without credentials embedded in run artifacts."""
+"""Shared typed experiment validation without credentials in artifacts."""
 
 from __future__ import annotations
 
@@ -97,6 +97,10 @@ def load_config(
     except yaml.YAMLError as exc:
         raise ConfigError(f"Invalid YAML in {config_path}: {exc}") from exc
 
+    return config_from_raw(raw)
+
+
+def config_from_raw(raw: Mapping[str, Any]) -> AppConfig:
     raw = _mapping(raw, "config")
     llm_raw = _mapping(raw.get("llm"), "llm")
     known_llm = set(LLMConfig.__dataclass_fields__)
