@@ -1,0 +1,92 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
+from gepa_repro.config import (
+    PAPER_BUDGETS,
+    ConfigError,
+    load_config,
+    redacted_config,
+    resolve_api_key,
+)
+
+ROOT = Path(__file__).parents[2]
+
+
+def write_config(tmp_path: Path, **overrides) -> Path:
+    config = {
+        "run_name": "unit",
+        "mode": "paper",
+        "benchmarks": list(PAPER_BUDGETS),
+        "dataset_revisions": {"livebench_math": "fixed-revision"},
+        "llm": {"model": "served-model"},
+    }
+    config.update(overrides)
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(config))
+    return path
+
+
+def test_repository_paper_config_has_canonical_scope_and_budgets(monkeypatch):
+    monkeypatch.setenv("GEPA_LLM_BASE_URL", "http://localhost:8000/v1/")
+    monkeypatch.setenv("GEPA_LLM_API_KEY", "not-persisted")
+
+    config = load_config(ROOT / "configs" / "paper.yaml")
+
+    assert config.run_name == "paper"
+    assert config.mode == "paper"
+    assert config.seed == 0
+    assert config.variants == ("baseline", "gepa", "gepa_merge")
+    assert config.benchmarks == tuple(PAPER_BUDGETS)
+    assert config.budgets == PAPER_BUDGETS
+    assert config.llm.temperature == 1.0
+    assert config.llm.max_tokens == 16384
+    assert config.resolved_base_url() == "http://localhost:8000/v1"
+
+
+def test_missing_api_key_names_the_required_environment_variable(tmp_path):
+    config = load_config(write_config(tmp_path), environ={"GEPA_LLM_BASE_URL": "http://localhost/v1"})
+
+    with pytest.raises(ConfigError, match="GEPA_LLM_API_KEY"):
+        resolve_api_key(config, {})
+
+
+def test_missing_model_and_malformed_url_fail_before_model_construction(tmp_path):
+    with pytest.raises(ConfigError, match="llm.model"):
+        load_config(write_config(tmp_path, llm={"model": "  "}), environ={})
+
+    config = load_config(write_config(tmp_path), environ={})
+    with pytest.raises(ConfigError, match="http"):
+        config.resolved_base_url({"GEPA_LLM_BASE_URL": "file:///tmp/model"})
+
+
+def test_livebench_paper_mode_requires_an_explicit_dataset_revision(tmp_path):
+    path = write_config(tmp_path, benchmarks=["livebench_math"], dataset_revisions={})
+
+    with pytest.raises(ConfigError, match="dataset_revisions.livebench_math"):
+        load_config(path, environ={})
+
+
+def test_smoke_mode_allows_smaller_work_without_changing_paper_defaults(tmp_path):
+    path = write_config(tmp_path, mode="smoke", benchmarks=["livebench_math"])
+    config = load_config(path, environ={})
+
+    assert config.smoke_examples_per_split == 2
+    assert config.smoke_max_metric_calls > 0
+    assert config.budgets["livebench_math"] == 1839
+
+
+@pytest.mark.parametrize("key", ["api_key", "authorization", "token", "password", "secret"])
+def test_redaction_is_recursive_and_does_not_expose_environment_values(tmp_path, key):
+    config = load_config(
+        write_config(tmp_path),
+        environ={"GEPA_LLM_API_KEY": "extremely-sensitive-value"},
+    )
+    config.extra = {"outer": {key: "extremely-sensitive-value"}}
+
+    rendered = str(redacted_config(config))
+
+    assert "extremely-sensitive-value" not in rendered
+    assert "GEPA_LLM_API_KEY" in rendered
+    assert config.llm.api_key_env == "GEPA_LLM_API_KEY"

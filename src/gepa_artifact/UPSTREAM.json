@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/gepa-ai/gepa-artifact",
+  "commit": "cbefbc1aa0f43dd39874ec4bf42211365dbda42e",
+  "dspy_repository": "https://github.com/gepa-ai/dspy",
+  "dspy_commit": "62dc3b634d7dc0c4889abcf905cb4c391ea6b396",
+  "included_benchmarks": ["AIME", "IFBench", "livebench_math", "papillon"],
+  "local_changes": [
+    "Only the GEPA optimizer and selected benchmarks are vendored.",
+    "W&B imports are optional; local reproduction does not require W&B.",
+    "PUPA language models are injected by the reproduction runner; hard-coded OpenAI clients are removed.",
+    "PUPA untrusted model references are stripped from native checkpoints and fall back to the active task model on resume.",
+    "Feedback rollouts are counted before early exits so malformed generations cannot bypass max_metric_calls.",
+    "Native checkpoints use complete alternating generations, atomic active-pointer publication, and previous-generation recovery.",
+    "Merge counters and history are persisted with native state and restored on resume.",
+    "Optimizer exception logs persist sanitized diagnostics instead of raw server exceptions and tracebacks."
+  ]
+}

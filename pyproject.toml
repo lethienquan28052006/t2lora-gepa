@@ -1,16 +1,23 @@
 [project]
-name = "t2lgepa"
+name = "gepa-repro"
 version = "0.1.0"
-description = "Head-to-head harness for Text-to-LoRA vs GEPA on a small model"
-requires-python = ">=3.10,<3.12"
+description = "API-only reproduction of GEPA on four paper benchmarks"
+requires-python = ">=3.11,<3.12"
 dependencies = [
+    "datasets==3.6.0",
+    "dspy @ git+https://github.com/gepa-ai/dspy.git@62dc3b634d7dc0c4889abcf905cb4c391ea6b396",
+    "emoji>=2.14",
+    "httpx>=0.27,<1",
+    "immutabledict>=4.2",
+    "langdetect>=1.0.9",
+    "lark>=1.2",
+    "levenshtein>=0.27",
+    "nltk>=3.9",
     "pyyaml>=6.0",
-    "numpy>=1.26",
-    "httpx>=0.27",
-    "datasets>=2.20",
-    "gepa>=0.1.4",
-    "fastapi>=0.115",
-    "uvicorn>=0.30",
+    "spacy>=3.8",
+    "syllapy>=0.7",
+    "sympy>=1.13",
+    "unicodedata2>=16",
 ]
 
 [project.optional-dependencies]
@@ -19,22 +26,28 @@ dev = [
     "ruff>=0.5",
     "respx>=0.21",
 ]
-verify = [
-    "safetensors>=0.8.0",
-    "torch>=2.14.1",
-]
+
+[project.scripts]
+gepa-repro = "gepa_repro.cli:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [tool.hatch.build.targets.wheel]
-packages = ["src/t2lgepa"]
+packages = ["src/gepa_repro", "src/gepa_artifact"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "api: opt-in tests against a user-provided OpenAI-compatible endpoint",
+]
 
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+extend-exclude = ["src/gepa_artifact"]
