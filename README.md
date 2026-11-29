@@ -1,14 +1,14 @@
 # GEPA API-only reproduction
 
 A configuration-driven reproduction of the paper's GEPA experiments using the official research
-artifact. This repository talks to **one existing OpenAI-compatible server**; it does not start or
+artifact. This repository talks to **existing OpenAI-compatible servers**; it does not start or
 manage model servers and does not use GPUs, vLLM, Arbor, LoRA, or the former T2L runtime.
 
 ## Scope
 
 - Benchmarks: **AIME-2025, LiveBench-Math, IFBench, PUPA**.
 - Variants: **baseline, gepa, gepa_merge**, seed `0`.
-- One served model is shared by task, reflection, judge, and untrusted roles.
+- Task and reflection can use independent model/endpoint profiles; judge and untrusted use task.
 - Protocol source: `gepa-artifact` commit
   [`cbefbc1aa0f43dd39874ec4bf42211365dbda42e`](https://github.com/gepa-ai/gepa-artifact/tree/cbefbc1aa0f43dd39874ec4bf42211365dbda42e)
   with DSPy fork commit `62dc3b634d7dc0c4889abcf905cb4c391ea6b396`.
@@ -37,20 +37,29 @@ and the two upstream revisions are pinned in `pyproject.toml`; provenance is als
 
 ## Configure the API
 
-Do not put credentials in YAML. Set the endpoint and key in the environment, and edit only the
-`llm.model` value in `configs/paper.yaml` or `configs/smoke.yaml` to match the served model name:
+Do not put credentials in YAML. Set task/reflection endpoints and keys in the environment, and edit
+`llm.model` plus `reflection_llm.model` in `configs/paper.yaml` or `configs/smoke.yaml` to match the
+served model names:
 
 ```bash
-export GEPA_LLM_BASE_URL='https://your-server.example/v1'
-export GEPA_LLM_API_KEY='your-secret'
+export GEPA_LLM_BASE_URL='https://task-server.example/v1'
+export GEPA_LLM_API_KEY='task-secret'
+export GEPA_REFLECTION_BASE_URL='https://reflection-server.example/v1'
+export GEPA_REFLECTION_API_KEY='reflection-secret'
 export NLTK_DATA="$PWD/.cache/nltk_data"
 ```
 
-The URL must be an absolute HTTP(S) API root ending before `/chat/completions`. Trailing slashes
-are normalized. The runner never adds a provider-specific deployment or changes the requested
-model/decoding settings.
+To use one model for every role, omit the entire `reflection_llm` block; the task LM instance is
+then reused for reflection. Judge and untrusted always use `llm`. Reflection has independent
+`temperature`, `max_tokens`, `cache`, and `num_retries` fields in its YAML profile.
 
-Validate YAML, environment, authentication, served model name, and one small completion:
+The URLs must be absolute HTTP(S) API roots ending before `/chat/completions`. Trailing slashes
+are normalized. The runner never adds a provider-specific deployment or changes the requested
+model/decoding settings. Usage combines task and reflection calls; missing usage on either profile
+is retained as unknown.
+
+Validate YAML, environment, authentication, served model names, and a small completion for each
+distinct effective profile:
 
 ```bash
 uv run gepa-repro validate --config configs/smoke.yaml

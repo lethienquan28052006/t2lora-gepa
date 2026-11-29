@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 import dspy
 
-from .config import AppConfig, ConfigError, resolve_api_key
+from .config import AppConfig, ConfigError, LLMConfig, resolve_api_key
 
 
 def normalize_base_url(url: str) -> str:
@@ -24,11 +24,16 @@ def normalize_base_url(url: str) -> str:
     return raw
 
 
-def resolve_base_url(config: AppConfig, environ: Mapping[str, str] | None = None) -> str:
+def resolve_base_url(
+    config: AppConfig,
+    environ: Mapping[str, str] | None = None,
+    llm_config: LLMConfig | None = None,
+) -> str:
     environ = os.environ if environ is None else environ
-    value = environ.get(config.llm.base_url_env, "")
+    profile = llm_config or config.llm
+    value = environ.get(profile.base_url_env, "")
     if not value.strip():
-        raise ConfigError(f"Missing base URL in environment variable {config.llm.base_url_env}")
+        raise ConfigError(f"Missing base URL in environment variable {profile.base_url_env}")
     return normalize_base_url(value)
 
 
@@ -49,10 +54,7 @@ class ArtifactLM(dspy.LM):
 @dataclass
 class ModelRoles:
     task: dspy.LM
-
-    @property
-    def reflection(self) -> dspy.LM:
-        return self.task
+    reflection: dspy.LM
 
     @property
     def judge(self) -> dspy.LM:
@@ -63,28 +65,35 @@ class ModelRoles:
         return self.task
 
     def public_dict(self) -> dict[str, object]:
-        return {
-            "model": self.task.model,
-            "api_base": self.task.kwargs.get("api_base"),
-            "temperature": self.task.kwargs.get("temperature"),
-            "max_tokens": self.task.kwargs.get("max_tokens"),
-        }
+        def public_lm(lm):
+            return {
+                "model": lm.model,
+                "api_base": lm.kwargs.get("api_base"),
+                "temperature": lm.kwargs.get("temperature"),
+                "max_tokens": lm.kwargs.get("max_tokens"),
+            }
+
+        return {**public_lm(self.task), "reflection": public_lm(self.reflection)}
 
 
 def build_lms(
     config: AppConfig,
     environ: Mapping[str, str] | None = None,
 ) -> ModelRoles:
-    model = config.llm.model
-    if not model.startswith("openai/"):
-        model = f"openai/{model}"
-    lm = ArtifactLM(
-        model=model,
-        api_base=resolve_base_url(config, environ),
-        api_key=resolve_api_key(config, environ),
-        temperature=config.llm.temperature,
-        max_tokens=config.llm.max_tokens,
-        cache=config.llm.cache,
-        num_retries=config.llm.num_retries,
-    )
-    return ModelRoles(task=lm)
+    def build_profile(profile: LLMConfig) -> ArtifactLM:
+        model = profile.model
+        if not model.startswith("openai/"):
+            model = f"openai/{model}"
+        return ArtifactLM(
+            model=model,
+            api_base=resolve_base_url(config, environ, profile),
+            api_key=resolve_api_key(config, environ, profile),
+            temperature=profile.temperature,
+            max_tokens=profile.max_tokens,
+            cache=profile.cache,
+            num_retries=profile.num_retries,
+        )
+
+    task = build_profile(config.llm)
+    reflection = task if config.reflection_llm is None else build_profile(config.reflection_llm)
+    return ModelRoles(task=task, reflection=reflection)

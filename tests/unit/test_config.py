@@ -45,6 +45,34 @@ def test_repository_paper_config_has_canonical_scope_and_budgets(monkeypatch):
     assert config.resolved_base_url() == "http://localhost:8000/v1"
 
 
+def test_optional_reflection_profile_is_independent_and_single_model_yaml_is_unchanged(tmp_path):
+    single_model = load_config(write_config(tmp_path), environ={})
+    assert single_model.reflection_llm is None
+
+    config = load_config(write_config(tmp_path, reflection_llm={
+        "model": "teacher-model",
+        "temperature": 0.25,
+        "max_tokens": 4096,
+    }), environ={})
+
+    assert config.reflection_llm.model == "teacher-model"
+    assert config.reflection_llm.base_url_env == "GEPA_REFLECTION_BASE_URL"
+    assert config.reflection_llm.api_key_env == "GEPA_REFLECTION_API_KEY"
+    assert config.reflection_llm.temperature == 0.25
+    assert config.reflection_llm.max_tokens == 4096
+    assert config.reflection_llm.cache is False
+    assert config.reflection_llm.num_retries == 3
+
+
+def test_reflection_profile_rejects_unknown_fields_and_identifies_invalid_model(tmp_path):
+    with pytest.raises(ConfigError, match="Unknown reflection_llm fields"):
+        load_config(write_config(tmp_path, reflection_llm={
+            "model": "teacher-model", "api_key": "must-not-be-accepted",
+        }), environ={})
+    with pytest.raises(ConfigError, match="reflection_llm.model"):
+        load_config(write_config(tmp_path, reflection_llm={"model": ""}), environ={})
+
+
 def test_missing_api_key_names_the_required_environment_variable(tmp_path):
     config = load_config(write_config(tmp_path), environ={"GEPA_LLM_BASE_URL": "http://localhost/v1"})
 

@@ -85,16 +85,19 @@ class FakeOptimizer:
         return program
 
 
-def make_config(tmp_path: Path, benchmarks=None, variants=None):
+def make_config(tmp_path: Path, benchmarks=None, variants=None, reflection_llm=None):
     path = tmp_path / "config.yaml"
-    path.write_text(yaml.safe_dump({
+    raw = {
         "run_name": "runner",
         "mode": "smoke",
         "output_dir": str(tmp_path / "runs"),
         "benchmarks": benchmarks or ["aime_2025"],
         "variants": variants or ["baseline", "gepa", "gepa_merge"],
         "llm": {"model": "served-model"},
-    }))
+    }
+    if reflection_llm is not None:
+        raw["reflection_llm"] = reflection_llm
+    path.write_text(yaml.safe_dump(raw))
     return load_config(path, environ={})
 
 

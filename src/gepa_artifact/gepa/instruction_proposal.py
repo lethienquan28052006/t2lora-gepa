@@ -74,7 +74,7 @@ def call_lm_and_extract_response(prompt, lm, current_instruction_doc, user_examp
     if reference_materials is not None:
         full_prompt = full_prompt.replace("<reference_materials>", reference_materials)
     
-    lm_out = lm(full_prompt, max_tokens=16384)[0].strip()
+    lm_out = lm(full_prompt)[0].strip()
     # Extract ``` blocks
     if lm_out.count("```") >= 2:
         start = lm_out.find("```")

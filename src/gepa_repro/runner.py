@@ -275,8 +275,14 @@ def run_experiment(
     preflight_report = preflight(config, environ)
     if roles is None:
         roles = build_lms(config, environ)
-    base_url = preflight_report.get("environment", {}).get("base_url")
-    context = create_run(config, base_url=base_url)
+    environment = preflight_report.get("environment", {})
+    base_url = environment.get("base_url")
+    reflection_base_url = environment.get("reflection", {}).get("base_url")
+    context = create_run(
+        config,
+        base_url=base_url,
+        reflection_base_url=reflection_base_url,
+    )
     write_json_atomic(context.root / "preflight.json", preflight_report)
     completed = load_completed_work(context)
     results = []
@@ -311,8 +317,11 @@ def run_experiment(
 
             for variant in pending_variants:
                 run_dir = context.variant_dir(benchmark_name, variant)
+                usage_sink = _UsageSink(run_dir / "usage.jsonl")
                 if hasattr(roles.task, "usage_sink"):
-                    roles.task.usage_sink = _UsageSink(run_dir / "usage.jsonl")
+                    roles.task.usage_sink = usage_sink
+                if roles.reflection is not roles.task and hasattr(roles.reflection, "usage_sink"):
+                    roles.reflection.usage_sink = usage_sink
                 history_start = len(roles.task.history)
                 write_json_atomic(run_dir / "status.json", {
                     "benchmark": benchmark_name,

@@ -1,10 +1,11 @@
+import copy
 import json
 from pathlib import Path
 
 import pytest
 import yaml
 
-from gepa_repro.config import load_config
+from gepa_repro.config import LLMConfig, load_config
 from gepa_repro.storage import (
     ResumeError,
     append_jsonl,
@@ -105,6 +106,34 @@ def test_changed_endpoint_cannot_resume_or_overwrite_resolved_metadata(tmp_path)
 
     metadata = json.loads((context.root / "config.resolved.json").read_text())
     assert metadata["runtime"]["base_url"] == "https://first.example/v1"
+
+
+def test_reflection_only_model_or_endpoint_change_cannot_resume(tmp_path):
+    config = make_config(tmp_path)
+    config.reflection_llm = LLMConfig(model="teacher-model")
+    context = create_run(
+        config,
+        base_url="https://task.example/v1",
+        reflection_base_url="https://teacher-one.example/v1",
+    )
+
+    changed_model = copy.deepcopy(config)
+    changed_model.reflection_llm.model = "different-teacher"
+    with pytest.raises(ResumeError, match="fingerprint"):
+        create_run(
+            changed_model,
+            base_url="https://task.example/v1",
+            reflection_base_url="https://teacher-one.example/v1",
+        )
+    with pytest.raises(ResumeError, match="fingerprint"):
+        create_run(
+            config,
+            base_url="https://task.example/v1",
+            reflection_base_url="https://teacher-two.example/v1",
+        )
+
+    metadata = json.loads((context.root / "config.resolved.json").read_text())
+    assert metadata["runtime"]["reflection_base_url"] == "https://teacher-one.example/v1"
 
 
 def test_redacted_metadata_neutralizes_secret_shaped_values(tmp_path):

@@ -7,14 +7,17 @@ from gepa_repro.config import ConfigError, load_config
 from gepa_repro.models import build_lms, normalize_base_url, resolve_base_url
 
 
-def make_config(tmp_path: Path):
+def make_config(tmp_path: Path, reflection_llm=None):
     path = tmp_path / "config.yaml"
-    path.write_text(yaml.safe_dump({
+    raw = {
         "run_name": "models",
         "mode": "smoke",
         "benchmarks": ["aime_2025"],
         "llm": {"model": "my-model", "temperature": 0.6, "max_tokens": 2048},
-    }))
+    }
+    if reflection_llm is not None:
+        raw["reflection_llm"] = reflection_llm
+    path.write_text(yaml.safe_dump(raw))
     return load_config(path, environ={})
 
 
@@ -63,6 +66,40 @@ def test_all_roles_share_one_openai_compatible_lm(tmp_path):
     assert roles.task.kwargs["temperature"] == 0.6
     assert roles.task.kwargs["max_tokens"] == 2048
     assert "test-key" not in repr(roles.public_dict())
+
+
+def test_reflection_profile_constructs_an_independent_openai_compatible_lm(tmp_path):
+    config = make_config(tmp_path, reflection_llm={
+        "model": "teacher-model",
+        "temperature": 0.2,
+        "max_tokens": 512,
+        "cache": True,
+        "num_retries": 0,
+    })
+    environ = {
+        "GEPA_LLM_BASE_URL": "http://task.local/v1",
+        "GEPA_LLM_API_KEY": "task-secret",
+        "GEPA_REFLECTION_BASE_URL": "http://reflection.local/v1",
+        "GEPA_REFLECTION_API_KEY": "reflection-secret",
+    }
+
+    roles = build_lms(config, environ=environ)
+
+    assert roles.reflection is not roles.task
+    assert roles.task is roles.judge
+    assert roles.task is roles.untrusted
+    assert roles.reflection.model == "openai/teacher-model"
+    assert roles.reflection.kwargs["api_base"] == "http://reflection.local/v1"
+    assert roles.reflection.kwargs["api_key"] == "reflection-secret"
+    assert roles.reflection.kwargs["temperature"] == 0.2
+    assert roles.reflection.kwargs["max_tokens"] == 512
+    assert roles.reflection.cache is True
+    assert roles.reflection.num_retries == 0
+    public = roles.public_dict()
+    assert public["reflection"]["model"] == "openai/teacher-model"
+    assert public["reflection"]["api_base"] == "http://reflection.local/v1"
+    assert "task-secret" not in repr(public)
+    assert "reflection-secret" not in repr(public)
 
 
 def test_model_names_do_not_accumulate_an_openai_provider_prefix(tmp_path):

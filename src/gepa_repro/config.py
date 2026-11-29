@@ -35,16 +35,16 @@ class LLMConfig:
     cache: bool = False
     num_retries: int = 3
 
-    def validate(self) -> None:
+    def validate(self, label="llm") -> None:
         if not self.model.strip():
-            raise ConfigError("llm.model must name a model served by the configured endpoint")
+            raise ConfigError(f"{label}.model must name a model served by the configured endpoint")
         for name in (self.base_url_env, self.api_key_env):
             if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
                 raise ConfigError(f"Invalid environment variable name: {name!r}")
         if self.max_tokens <= 0:
-            raise ConfigError("llm.max_tokens must be positive")
+            raise ConfigError(f"{label}.max_tokens must be positive")
         if self.num_retries < 0:
-            raise ConfigError("llm.num_retries cannot be negative")
+            raise ConfigError(f"{label}.num_retries cannot be negative")
 
 
 @dataclass
@@ -53,6 +53,7 @@ class AppConfig:
     mode: str
     benchmarks: tuple[str, ...]
     llm: LLMConfig
+    reflection_llm: LLMConfig | None = None
     seed: int = 0
     output_dir: Path = Path("runs")
     variants: tuple[str, ...] = VARIANTS
@@ -105,6 +106,20 @@ def load_config(
     llm = LLMConfig(**llm_raw)
     llm.validate()
 
+    reflection_llm = None
+    if raw.get("reflection_llm") is not None:
+        reflection_raw = _mapping(raw["reflection_llm"], "reflection_llm")
+        unknown_reflection = set(reflection_raw) - known_llm
+        if unknown_reflection:
+            raise ConfigError(f"Unknown reflection_llm fields: {sorted(unknown_reflection)}")
+        reflection_values = {
+            "base_url_env": "GEPA_REFLECTION_BASE_URL",
+            "api_key_env": "GEPA_REFLECTION_API_KEY",
+            **reflection_raw,
+        }
+        reflection_llm = LLMConfig(**reflection_values)
+        reflection_llm.validate(label="reflection_llm")
+
     benchmarks = tuple(raw.get("benchmarks", ()))
     if not benchmarks or len(set(benchmarks)) != len(benchmarks):
         raise ConfigError("benchmarks must be a non-empty list without duplicates")
@@ -137,6 +152,7 @@ def load_config(
         "mode",
         "benchmarks",
         "llm",
+        "reflection_llm",
         "seed",
         "output_dir",
         "variants",
@@ -153,6 +169,7 @@ def load_config(
         mode=mode,
         benchmarks=benchmarks,
         llm=llm,
+        reflection_llm=reflection_llm,
         seed=seed,
         output_dir=Path(raw.get("output_dir", "runs")),
         variants=variants,
@@ -165,11 +182,16 @@ def load_config(
     return config
 
 
-def resolve_api_key(config: AppConfig, environ: Mapping[str, str] | None = None) -> str:
+def resolve_api_key(
+    config: AppConfig,
+    environ: Mapping[str, str] | None = None,
+    llm_config: LLMConfig | None = None,
+) -> str:
     environ = os.environ if environ is None else environ
-    value = environ.get(config.llm.api_key_env, "")
+    profile = llm_config or config.llm
+    value = environ.get(profile.api_key_env, "")
     if not value.strip():
-        raise ConfigError(f"Missing API key in environment variable {config.llm.api_key_env}")
+        raise ConfigError(f"Missing API key in environment variable {profile.api_key_env}")
     return value
 
 

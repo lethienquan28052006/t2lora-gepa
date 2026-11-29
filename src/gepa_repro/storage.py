@@ -39,10 +39,15 @@ def _canonical_json(value: Any) -> str:
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
-def config_fingerprint(config: AppConfig, base_url: str | None = None) -> str:
+def config_fingerprint(
+    config: AppConfig,
+    base_url: str | None = None,
+    reflection_base_url: str | None = None,
+) -> str:
     payload = {
         "config": redacted_config(config),
         "base_url": base_url,
+        "reflection_base_url": reflection_base_url,
         "upstream": upstream_provenance(),
     }
     return hashlib.sha256(_canonical_json(payload).encode()).hexdigest()
@@ -108,9 +113,13 @@ def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
     return records
 
 
-def create_run(config: AppConfig, base_url: str | None = None) -> RunContext:
+def create_run(
+    config: AppConfig,
+    base_url: str | None = None,
+    reflection_base_url: str | None = None,
+) -> RunContext:
     root = config.output_dir / config.run_name
-    fingerprint = config_fingerprint(config, base_url)
+    fingerprint = config_fingerprint(config, base_url, reflection_base_url)
     fingerprint_path = root / "fingerprint.json"
     if fingerprint_path.exists():
         try:
@@ -131,7 +140,10 @@ def create_run(config: AppConfig, base_url: str | None = None) -> RunContext:
     )
     root.mkdir(parents=True, exist_ok=True)
     metadata = redacted_config(config)
-    metadata["runtime"] = {"base_url": base_url}
+    metadata["runtime"] = {
+        "base_url": base_url,
+        "reflection_base_url": reflection_base_url,
+    }
     write_json_atomic(root / "config.resolved.json", metadata)
     write_json_atomic(root / "provenance.json", upstream_provenance())
     write_json_atomic(fingerprint_path, {"schema_version": 1, "sha256": fingerprint})

@@ -12,6 +12,7 @@
     "Feedback rollouts are counted before early exits so malformed generations cannot bypass max_metric_calls.",
     "Native checkpoints use complete alternating generations, atomic active-pointer publication, and previous-generation recovery.",
     "Merge counters and history are persisted with native state and restored on resume.",
-    "Optimizer exception logs persist sanitized diagnostics instead of raw server exceptions and tracebacks."
+    "Optimizer exception logs persist sanitized diagnostics instead of raw server exceptions and tracebacks.",
+    "Reflection proposal calls inherit the configured reflection LM token limit instead of forcing 16384."
   ]
 }
