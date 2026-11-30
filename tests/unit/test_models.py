@@ -1,10 +1,14 @@
+import threading
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
+import dspy
 import pytest
 import yaml
 
 from gepa_repro.config import ConfigError, load_config
-from gepa_repro.models import build_lms, normalize_base_url, resolve_base_url
+from gepa_repro.models import ArtifactLM, build_lms, normalize_base_url, resolve_base_url
 
 
 def make_config(tmp_path: Path, reflection_llm=None):
@@ -115,3 +119,48 @@ def test_resolve_base_url_requires_the_named_environment_variable(tmp_path):
 
     with pytest.raises(ConfigError, match="GEPA_LLM_BASE_URL"):
         resolve_base_url(config, {"GEPA_LLM_API_KEY": "key"})
+
+
+def _lm_response(content):
+    return SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content=content))],
+        usage={"prompt_tokens": 2, "completion_tokens": 3},
+        model="served-model",
+        _hidden_params={},
+    )
+
+
+def test_concurrent_responses_report_their_own_history_entry(monkeypatch):
+    lm = ArtifactLM(model="openai/served-model", api_key="test-key")
+    reported = []
+    reported_lock = threading.Lock()
+
+    def sink(entry):
+        with reported_lock:
+            reported.append(entry["uuid"])
+
+    lm.usage_sink = sink
+
+    original = dspy.LM._process_lm_response
+
+    def slow_process(self, response, prompt, messages, **kwargs):
+        outputs = original(self, response, prompt, messages, **kwargs)
+        time.sleep(0.05)
+        return outputs
+
+    monkeypatch.setattr(dspy.LM, "_process_lm_response", slow_process)
+
+    start = threading.Barrier(2)
+
+    def complete():
+        start.wait(timeout=5)
+        lm._process_lm_response(_lm_response("out"), "prompt", [])
+
+    threads = [threading.Thread(target=complete) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=5)
+
+    assert sorted(reported) == sorted(entry["uuid"] for entry in lm.history)
+

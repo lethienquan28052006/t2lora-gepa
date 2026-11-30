@@ -30,7 +30,12 @@ def test_per_call_usage_survives_restart_before_prediction_checkpoint(tmp_path):
     bundle = FakeBundle.create()
     bundle.program = OneCallProgram(interrupt_after_response=True)
     with openai_server() as (base_url, requests):
-        environment = {"GEPA_LLM_BASE_URL": base_url, "GEPA_LLM_API_KEY": "usage-test-key"}
+        environment = {
+            "GEPA_LLM_BASE_URL": base_url,
+            "GEPA_LLM_API_KEY": "usage-test-key",
+            # This test pins the crash point to a single in-flight request.
+            "GEPA_EVAL_CONCURRENCY": "1",
+        }
         with pytest.raises(KeyboardInterrupt):
             run_experiment(config, environ=environment, loader=lambda name, config: bundle)
 

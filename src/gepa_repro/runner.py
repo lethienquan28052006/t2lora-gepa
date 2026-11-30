@@ -8,6 +8,7 @@ import math
 import os
 import threading
 from collections.abc import Callable, Mapping
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -41,6 +42,29 @@ from .upstream import (
     export_optimizer_state,
     save_program_without_secrets,
 )
+
+EVAL_CONCURRENCY_ENV = "GEPA_EVAL_CONCURRENCY"
+DEFAULT_EVAL_CONCURRENCY = 8
+OPTIMIZER_THREADS_ENV = "GEPA_NUM_THREADS"
+
+
+def _positive_int(environ: Mapping[str, str], name: str, default: int) -> int:
+    raw = environ.get(name, str(default)).strip()
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an integer") from exc
+    if value < 1:
+        raise ValueError(f"{name} must be positive")
+    return value
+
+
+def _eval_concurrency(environ: Mapping[str, str]) -> int:
+    return _positive_int(environ, EVAL_CONCURRENCY_ENV, DEFAULT_EVAL_CONCURRENCY)
+
+
+def _optimizer_threads(environ: Mapping[str, str]) -> int:
+    return _positive_int(environ, OPTIMIZER_THREADS_ENV, os.cpu_count() or 1)
 
 
 class _UsageSink:
@@ -97,6 +121,7 @@ def run_gepa(
     *,
     merge: bool,
     optimizer_cls=GEPA,
+    num_threads: int | None = None,
 ):
     optimizer = optimizer_cls(
         named_predictor_to_feedback_fn_map=build_feedback_map(program, bundle),
@@ -121,6 +146,7 @@ def run_gepa(
         max_metric_calls=config.metric_budget(bundle.name),
         set_for_merge_minibatch="val",
         track_scores_on="val",
+        num_threads=num_threads,
     )
     with dspy.context(lm=roles.task):
         optimized_program = optimizer.compile(
@@ -174,13 +200,38 @@ def _variant_usage(run_dir: Path, history: list[dict[str, Any]]) -> dict[str, An
     return _usage_delta(history)
 
 
+def _score_example(bundle: BenchmarkBundle, program, roles, example) -> dict[str, Any]:
+    with dspy.context(lm=roles.task):
+        try:
+            prediction = program(**example.inputs().toDict())
+            raw_score = bundle.metric(example, prediction, None)
+            score = raw_score.score if hasattr(raw_score, "score") else raw_score
+            error_type = None
+        except Exception as exc:  # noqa: BLE001 - mirror dspy.Evaluate failure scoring.
+            prediction = dspy.Prediction()
+            score = 0.0
+            error_type = type(exc).__name__
+    return {
+        "id": example["_repro_id"],
+        "example_sha256": example_hash(example),
+        "input": example.inputs().toDict(),
+        "prediction": _prediction_dict(prediction),
+        "score": float(score),
+        "error_type": error_type,
+    }
+
+
 def evaluate_test(
     bundle: BenchmarkBundle,
     program,
     roles,
     run_dir: Path,
     allowed_ids: set[str] | None,
+    concurrency: int = DEFAULT_EVAL_CONCURRENCY,
 ) -> dict[str, Any]:
+    if concurrency < 1:
+        raise ValueError("concurrency must be positive")
+
     for example in bundle.test:
         example_id = example.get("_repro_id", "")
         if not example_id.startswith("test:"):
@@ -207,37 +258,46 @@ def evaluate_test(
         records_by_id[example_id] = record
 
     history_start = len(roles.task.history)
-    scores = []
-    with dspy.context(lm=roles.task):
-        for example in bundle.test:
-            example_id = example["_repro_id"]
-            if example_id in records_by_id:
-                continue
-            try:
-                prediction = program(**example.inputs().toDict())
-                raw_score = bundle.metric(example, prediction, None)
-                score = raw_score.score if hasattr(raw_score, "score") else raw_score
-                error_type = None
-            except Exception as exc:  # noqa: BLE001 - mirror dspy.Evaluate failure scoring.
-                prediction = dspy.Prediction()
-                score = 0.0
-                error_type = type(exc).__name__
-            scores.append(float(score))
-            record = {
-                "id": example_id,
-                "example_sha256": example_hash(example),
-                "input": example.inputs().toDict(),
-                "prediction": _prediction_dict(prediction),
-                "score": float(score),
-                "error_type": error_type,
-            }
-            append_jsonl(run_dir / "predictions.jsonl", record)
-            records_by_id[example_id] = record
+    pending = [
+        example for example in bundle.test if example["_repro_id"] not in records_by_id
+    ]
+    if pending:
+        # Keep at most `concurrency` requests in flight and only submit the next
+        # example after one completes, so an interrupt stops the batch promptly.
+        with ThreadPoolExecutor(max_workers=concurrency) as executor:
+            remaining = iter(pending)
+            in_flight = {}
+
+            def submit_next() -> bool:
+                example = next(remaining, None)
+                if example is None:
+                    return False
+                future = executor.submit(_score_example, bundle, program, roles, example)
+                in_flight[future] = example
+                return True
+
+            for _ in range(min(concurrency, len(pending))):
+                submit_next()
+
+            while in_flight:
+                done, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+                for future in done:
+                    in_flight.pop(future)
+                    try:
+                        record = future.result()
+                    except BaseException:
+                        for outstanding in in_flight:
+                            outstanding.cancel()
+                        raise
+                    append_jsonl(run_dir / "predictions.jsonl", record)
+                    records_by_id[record["id"]] = record
+                    submit_next()
 
     score = sum(records_by_id[example["_repro_id"]]["score"] for example in bundle.test) / len(bundle.test)
     result = {
         "score": score,
         "num_examples": len(bundle.test),
+        "concurrency": concurrency,
         "usage": _usage_delta(roles.task.history[history_start:]),
     }
     write_json_atomic(run_dir / "evaluation.json", result)
@@ -272,6 +332,8 @@ def run_experiment(
 ) -> RunSummary:
     """Run all requested variants, preserving failures and resumable artifacts."""
     environ = os.environ if environ is None else environ
+    eval_concurrency = _eval_concurrency(environ)
+    optimizer_threads = _optimizer_threads(environ)
     preflight_report = preflight(config, environ)
     if roles is None:
         roles = build_lms(config, environ)
@@ -347,6 +409,7 @@ def run_experiment(
                             run_dir,
                             merge=variant == "gepa_merge",
                             optimizer_cls=optimizer_cls,
+                            num_threads=optimizer_threads,
                         )
                     write_json_atomic(run_dir / "status.json", {
                         "benchmark": benchmark_name,
@@ -354,7 +417,12 @@ def run_experiment(
                         "status": "testing",
                     })
                     evaluation = evaluate_test(
-                        bundle, optimized_program, roles, run_dir, allowed_test_ids
+                        bundle,
+                        optimized_program,
+                        roles,
+                        run_dir,
+                        allowed_test_ids,
+                        concurrency=eval_concurrency,
                     )
                     save_program_without_secrets(optimized_program, run_dir / "optimized_program")
                     usage = _variant_usage(run_dir, roles.task.history[history_start:])

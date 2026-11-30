@@ -61,10 +61,11 @@ GEPA_REFLECTION_API_KEY=your-reflection-secret
 GEPA_LIVEBENCH_REVISION=bb66571c8ccf32d3df9e6f48b920d3770ff4aacb
 ```
 
-`.env.example` also documents output directory, decoding, retry, and smoke-limit settings. `.env`
-is ignored by Git and is the default CLI input; use `--env-file PATH` for another file. Existing
-process environment variables override corresponding file values. Set `GEPA_REFLECTION_MODEL` empty
-to reuse the task LM for reflection. Judge and untrusted always use the task profile.
+`.env.example` also documents output directory, decoding, retry, evaluation concurrency, and
+smoke-limit settings. `.env` is ignored by Git and is the default CLI input; use `--env-file PATH`
+for another file. Existing process environment variables override corresponding file values. Set
+`GEPA_REFLECTION_MODEL` empty to reuse the task LM for reflection. Judge and untrusted always use
+the task profile.
 
 URLs must be absolute HTTP(S) API roots ending before `/chat/completions`. Trailing slashes are
 normalized. The runner never changes requested model/decoding settings. Usage combines task and
@@ -94,7 +95,9 @@ uv run gepa-repro summarize --run-dir runs/paper
 AIME and PUPA data are fetched from their upstream Hugging Face datasets; IFBench data is vendored.
 LiveBench paper mode refuses to run without an explicit dataset revision. Smoke mode is **not
 paper-comparable**. The test set is withheld until optimization is complete; GEPA receives only
-train and validation examples.
+train and validation examples. GEPA rollout evaluation keeps up to `GEPA_NUM_THREADS` requests in
+flight (default: CPU count); test-set scoring keeps up to `GEPA_EVAL_CONCURRENCY` (default `8`) and
+checkpoints each completed prediction for resume.
 
 Run the same command after interruption to resume. Completed variants are skipped, and changed
 config/model/upstream fingerprints are rejected instead of being mixed into an old run. Use a new

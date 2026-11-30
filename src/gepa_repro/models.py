@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import threading
 from collections.abc import Mapping
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -37,6 +38,9 @@ def resolve_base_url(
     return normalize_base_url(value)
 
 
+_history_lock = threading.Lock()
+
+
 class ArtifactLM(dspy.LM):
     """DSPy LM with an optional credential-free per-response usage sink."""
 
@@ -45,9 +49,13 @@ class ArtifactLM(dspy.LM):
         self.usage_sink = None
 
     def _process_lm_response(self, response, prompt, messages, **kwargs):
-        outputs = super()._process_lm_response(response, prompt, messages, **kwargs)
-        if self.usage_sink is not None and self.history:
-            self.usage_sink(self.history[-1])
+        # dspy appends the history entry inside the base implementation; reading
+        # history[-1] afterwards is only safe when concurrent completions cannot
+        # interleave between the append and this read.
+        with _history_lock:
+            outputs = super()._process_lm_response(response, prompt, messages, **kwargs)
+            if self.usage_sink is not None and self.history:
+                self.usage_sink(self.history[-1])
         return outputs
 
 

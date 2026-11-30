@@ -1,4 +1,5 @@
 import json
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
@@ -46,9 +47,35 @@ class FakeProgram:
         (path / "program.txt").write_text("fake-program")
 
 
+class ConcurrencyTrackingProgram(FakeProgram):
+    """Blocks until the expected number of calls overlap, then records the peak."""
+
+    def __init__(self, expected_in_flight):
+        super().__init__()
+        self.expected_in_flight = expected_in_flight
+        self._lock = threading.Lock()
+        self._in_flight = 0
+        self._release = threading.Event()
+        self.peak_in_flight = 0
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def __call__(self, **inputs):
+        with self._lock:
+            self._in_flight += 1
+            self.peak_in_flight = max(self.peak_in_flight, self._in_flight)
+            if self._in_flight >= self.expected_in_flight:
+                self._release.set()
+        self._release.wait(timeout=0.5)
+        with self._lock:
+            self._in_flight -= 1
+        return dspy.Prediction(answer=1, response="answer")
+
+
 class FakeBundle(BenchmarkBundle):
     @classmethod
-    def create(cls, name="aime_2025", metric=None):
+    def create(cls, name="aime_2025", metric=None, test_count=2):
         def example(split, index):
             value = dspy.Example(
                 problem=f"{split}-{index}", answer=1, _repro_id=f"{split}:{index:03d}:0"
@@ -61,7 +88,7 @@ class FakeBundle(BenchmarkBundle):
             revision=None,
             train=[example("train", index) for index in range(2)],
             val=[example("val", index) for index in range(2)],
-            test=[example("test", index) for index in range(2)],
+            test=[example("test", index) for index in range(test_count)],
             program=FakeProgram(),
             metric=metric or (lambda example, prediction, trace=None: float(prediction.answer == example.answer)),
             metric_with_feedback=lambda example, prediction, trace=None: dspy.Prediction(
@@ -167,6 +194,78 @@ def test_test_set_ids_are_enforced_at_scoring_boundary(tmp_path):
 
     with pytest.raises(RuntimeError, match="test split"):
         evaluate_test(bundle, bundle.program, roles, tmp_path, allowed_ids=None)
+
+
+def test_evaluate_test_overlaps_requests_up_to_the_default_eight(tmp_path):
+    bundle = FakeBundle.create(test_count=12)
+    program = ConcurrencyTrackingProgram(expected_in_flight=8)
+    roles = FakeRoles()
+    program.set_lm(roles.task)
+
+    result = evaluate_test(bundle, program, roles, tmp_path, allowed_ids=None)
+
+    assert program.peak_in_flight == 8
+    assert result["score"] == 1.0
+    predictions = [
+        json.loads(line)
+        for line in (tmp_path / "predictions.jsonl").read_text().splitlines()
+    ]
+    assert {prediction["id"] for prediction in predictions} == {
+        example["_repro_id"] for example in bundle.test
+    }
+
+
+def test_run_experiment_reads_eval_concurrency_from_environment(tmp_path):
+    config = make_config(tmp_path, variants=["baseline"])
+    bundle = FakeBundle.create(test_count=6)
+    program = ConcurrencyTrackingProgram(expected_in_flight=2)
+    bundle.program = program
+    roles = FakeRoles()
+    program.set_lm(roles.task)
+
+    summary = run_experiment(
+        config,
+        environ={"GEPA_EVAL_CONCURRENCY": "2"},
+        roles=roles,
+        loader=lambda name, config: bundle,
+        preflight=lambda config, environ: {"status": "ok"},
+    )
+
+    assert summary.results[0]["status"] == "completed"
+    assert program.peak_in_flight == 2
+
+
+def test_run_experiment_reads_optimizer_concurrency_from_environment(tmp_path):
+    config = make_config(tmp_path, variants=["gepa"])
+    bundle = FakeBundle.create()
+    FakeOptimizer.instances = []
+
+    summary = run_experiment(
+        config,
+        environ={"GEPA_NUM_THREADS": "3"},
+        roles=FakeRoles(),
+        loader=lambda name, config: bundle,
+        preflight=lambda config, environ: {"status": "ok"},
+        optimizer_cls=FakeOptimizer,
+    )
+
+    assert summary.results[0]["status"] == "completed"
+    assert FakeOptimizer.instances[0].kwargs["num_threads"] == 3
+
+
+def test_run_experiment_rejects_invalid_optimizer_concurrency(tmp_path):
+    config = make_config(tmp_path, variants=["gepa"])
+    bundle = FakeBundle.create()
+
+    with pytest.raises(ValueError, match="GEPA_NUM_THREADS"):
+        run_experiment(
+            config,
+            environ={"GEPA_NUM_THREADS": "0"},
+            roles=FakeRoles(),
+            loader=lambda name, config: bundle,
+            preflight=lambda config, environ: {"status": "ok"},
+            optimizer_cls=FakeOptimizer,
+        )
 
 
 def test_pupa_program_and_judge_receive_the_injected_roles():
