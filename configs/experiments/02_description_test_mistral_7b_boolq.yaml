@@ -1,0 +1,69 @@
+# Direction 02 on boolq: see 02_description_test_mistral_7b.yaml.
+name: 02_description_test_mistral_7b_boolq
+model: ../models/mistral_7b.yaml
+task: boolq
+split: dev
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+arms:
+  - name: base
+
+  # All written by the T2L authors: the three used in their evaluation, then others for this task.
+  - name: right01
+    group: right
+    description: >-
+      Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.
+  - name: right02
+    group: right
+    description: >-
+      Your task is to determine the truthfulness of specific statements based on the provided background information. This requires careful reading and comprehension of the content.
+  - name: right03
+    group: right
+    description: >-
+      The goal is to evaluate factual claims made in relation to highlighted texts. You will need to discern whether the statements align with the information provided.
+  - name: right04
+    group: right
+    description: >-
+      Focus on comprehending the essence of textual details to validate or disprove statements arising from those details succinctly.
+  - name: right05
+    group: right
+    description: >-
+      This task requires you to gauge the validity of various assertions in diverse fields, from geography to science, using supporting details found in the input.
+  - name: right06
+    group: right
+    description: >-
+      This task asks you to validate or dismiss statements by connecting them back to facts described in the initial input. Delve into comprehension for correct evaluation.
+  - name: right07
+    group: right
+    description: >-
+      Analyze input passages for underlying truths, engaging with binary fact-based questions that require close consideration of presented details.
+  - name: right08
+    group: right
+    description: >-
+      This task requires careful reading of descriptive passages to check for factual correctness regarding specific inquiries about those passages.
+  - name: right09
+    group: right
+    description: >-
+      You are required to digest textual content and critically evaluate claims made within it. Your task is to distinguish between truth and falsehood.
+  - name: right10
+    group: right
+    description: >-
+      Analyze the statements and decide if the information supports a particular assertion, indicating whether it is true or false.
+
+  # Official descriptions of other tasks.
+  - name: wrong_gsm8k
+    group: wrong_task
+    description: >-
+      You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.
+  - name: wrong_hellaswag
+    group: wrong_task
+    description: >-
+      This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.
+  - name: wrong_winogrande
+    group: wrong_task
+    description: >-
+      In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.
+
+  # Not a description at all.
+  - name: random_string
+    description: "xq7 vlorp 93kd zzuma teblin 0fw ohrak"

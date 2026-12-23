@@ -42,8 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
     fresh = argparse.ArgumentParser(add_help=False)
     fresh.add_argument("--fresh", action="store_true", help="start over instead of resuming")
 
-    p = sub.add_parser("run", parents=[gpus, timed, fresh], help="run or resume an experiment")
-    p.add_argument("experiment")
+    p = sub.add_parser("run", parents=[gpus, timed, fresh], help="run or resume experiments")
+    p.add_argument("experiments", nargs="+")
     p.add_argument("--limit", type=int, help="smoke test on N items; kept out of the README table")
     p = sub.add_parser("optimize", parents=[gpus, timed, fresh], help="run or resume GEPA searches")
     p.add_argument("searches", nargs="+")
@@ -76,21 +76,36 @@ def _runtime(settings: Settings, urls: list[str]) -> dict:
 
 
 def run_command(args: argparse.Namespace, settings: Settings, stop: Stopper) -> None:
-    from t2lgepa.run import run, with_prompts
+    from t2lgepa.run import finished_run, run, with_prompts
 
-    exp = load_experiment(args.experiment)
-    with_prompts(exp)  # fail before starting anything if GEPA has not finished
-    generate_missing(exp, settings)
-    with _servers(exp.model, settings, stop) as urls:
-        path = run(
-            exp,
-            args.limit,
-            backend=make_backend(exp.model, urls),
-            stop=stop,
-            fresh=args.fresh,
-            runtime=_runtime(settings, urls),
-        )
-    print("summary:", path)
+    experiments = [load_experiment(path) for path in args.experiments]
+    if len({exp.model for exp in experiments}) != 1:
+        raise ConfigError("experiments run together must use the same model")
+    for exp in experiments:
+        with_prompts(exp)  # fail before starting anything if GEPA has not finished
+    todo = experiments
+    if len(experiments) > 1 and not args.fresh:
+        # Repeating the command after a pause must not measure the finished ones again.
+        todo = [exp for exp in experiments if not finished_run(exp, args.limit)]
+        for exp in experiments:
+            if exp not in todo:
+                print(f"{exp.name}: already finished; run it alone to repeat it", flush=True)
+    if not todo:
+        return
+    for exp in todo:
+        generate_missing(exp, settings)
+    with _servers(todo[0].model, settings, stop) as urls:
+        backend = make_backend(todo[0].model, urls)
+        for exp in todo:
+            path = run(
+                exp,
+                args.limit,
+                backend=backend,
+                stop=stop,
+                fresh=args.fresh,
+                runtime=_runtime(settings, urls),
+            )
+            print("summary:", path, flush=True)
 
 
 def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper) -> None:

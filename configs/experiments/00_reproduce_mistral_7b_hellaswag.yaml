@@ -1,0 +1,22 @@
+# Direction 00 on hellaswag: see 00_reproduce_mistral_7b.yaml. No prefill, as in the official evaluation.
+name: 00_reproduce_mistral_7b_hellaswag
+model: ../models/mistral_7b.yaml
+task: hellaswag
+split: test
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+published: {base: 49.64, t2l: 67.075}
+arms:
+  - name: base
+  - name: t2l_desc1
+    group: t2l
+    description: >-
+      This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.
+  - name: t2l_desc2
+    group: t2l
+    description: >-
+      This task asks you to select a suitable conclusion for an unfinished narrative or instructional content. It tests your comprehension and reasoning skills as you assess how well each option aligns with the given text.
+  - name: t2l_desc3
+    group: t2l
+    description: >-
+      Your task involves completing an incomplete passage by selecting the ending that logically continues the context provided. This requires reading comprehension and the ability to infer meaning from a text.

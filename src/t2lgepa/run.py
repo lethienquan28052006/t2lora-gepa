@@ -93,6 +93,24 @@ def _delta(a: list[float], b: list[float]) -> list[float]:
     return [100 * value for value in paired_bootstrap(a, b)]
 
 
+def finished_run(exp: Experiment, limit: int | None = None, root: str | Path = ".") -> bool:
+    """Whether the latest run of this very experiment is complete."""
+    root = Path(root)
+    files = sorted((root / "runs" / exp.name).glob("*/state.json"))
+    runs = [(file.parent.name, json.loads(file.read_text())) for file in files]
+    runs = [(i, s) for i, s in runs if s["limit"] == limit and s["status"] != "abandoned"]
+    if not runs or runs[-1][1]["status"] != "done":
+        return False
+    run_id, state = runs[-1]
+    summary = root / "results" / exp.name / f"{run_id}.json"
+    if not summary.exists():
+        return False
+    # The number of items too: the splits may have grown since.
+    n = len(get_task(exp.task).load(exp.split, root / "data")[:limit])
+    same = state["fingerprint"] == fingerprint(with_prompts(exp, root), limit=limit)
+    return same and json.loads(summary.read_text(encoding="utf-8"))["n"] == n
+
+
 def open_run(
     exp: Experiment, limit: int | None, version: str, root: Path, fresh: bool
 ) -> tuple[Path, dict]:

@@ -2,9 +2,9 @@
 
 **Câu hỏi:** đổi mô tả đưa vào T2L thì độ chính xác có đổi đủ nhiều để GEPA có cái mà tối ưu không?
 
-**Config:** `configs/experiments/02_description_test_mistral_7b.yaml`, trên `dev` (1000 câu).
+**Config:** `configs/experiments/02_description_test_mistral_7b*.yaml`, mỗi dataset một file, trên `dev` (3000 câu).
 
-- `right`: 10 mô tả đúng (3 của tác giả, 7 tự viết)
+- `right`: 10 mô tả đúng (GSM8K: 3 của tác giả, 7 tự viết; tập khác: cả 10 của tác giả)
 - `wrong_task`: 3 mô tả của task khác
 - `random_string`: chuỗi vô nghĩa
 
@@ -16,8 +16,12 @@
 | `right` gần bằng nhau nhưng hơn `wrong_task` | T2L nhận ra task nhưng ít nhạy với cách viết, GEPA ít dư địa |
 | `wrong_task` ngang `right` | T2L gần như bỏ qua mô tả, bỏ hướng 03 |
 
-Với 10 mô tả và 1000 câu, chênh vài điểm giữa mô tả tốt nhất và tệ nhất có thể chỉ do may rủi. Trước khi kết luận, lấy
+Với 10 mô tả và 3000 câu, chênh vài điểm giữa mô tả tốt nhất và tệ nhất có thể chỉ do may rủi. Trước khi kết luận, lấy
 2–3 mô tả tốt nhất và tệ nhất chạy lại trên tập câu hỏi khác.
+
+```bash
+uv run t2lgepa run configs/experiments/02_description_test_mistral_7b*.yaml --max-hours 5 && uv run t2lgepa report
+```
 
 ## Dấu hiệu cần lưu ý từ trước
 

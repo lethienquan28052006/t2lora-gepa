@@ -25,9 +25,13 @@ nghe prompt. D ≈ E nghĩa là không cần cho GEPA thấy model đã gắn Lo
 **Dữ liệu:** GEPA học trên `opt_train`, chọn prompt trên `opt_val`, so sánh trên `dev`. `test` chỉ chạy một lần cuối.
 Các tập này không giao nhau.
 
+Với BoolQ, HellaSwag và WinoGrande, câu hỏi gốc của T2L đã dặn "không giải thích". GEPA chỉ sửa được system message nên
+phải viết prompt đi cùng câu dặn đó.
+
 ## Cách chạy
 
-Chỉ chạy khi hướng 00 đã đạt. Cần `OLLAMA_API_KEY` trong `.env`.
+Mỗi dataset chỉ chạy khi hướng 00 đã đạt trên dataset đó. Lệnh dưới đây là cho GSM8K; dataset khác thì thêm đuôi vào tên
+config, ví dụ `01_gepa_t2l_mistral_7b_boolq.yaml`. Cần `OLLAMA_API_KEY` trong `.env`.
 
 1. Thử nhanh. Kết quả nằm trong `runs/`, không dùng cho thí nghiệm:
 

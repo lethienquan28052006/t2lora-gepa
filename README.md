@@ -11,8 +11,8 @@ Nghiên cứu cách kết hợp hai phương pháp:
 
 | # | Hướng | Trạng thái | Kết luận |
 |---|---|---|---|
-| [00](experiments/00_reproduce/README.md) | Tái lập model gốc và T2L | Code xong, chưa chạy | |
-| [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Code xong (nhánh A–E), chờ 00 đạt rồi chạy | |
+| [00](experiments/00_reproduce/README.md) | Tái lập model gốc và T2L | GSM8K đạt; 3 tập còn lại chờ chạy | GSM8K: 41,17 → 44,45, tác giả công bố 41,02 → 44,11 |
+| [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Code xong (nhánh A–E), chưa chạy | |
 | [02](experiments/02_description_test/README.md) | Mô tả có ảnh hưởng đến LoRA không | Code xong, chưa chạy | |
 | 03 | GEPA tối ưu mô tả đưa vào T2L | Chờ 02 | |
 | 04 | Tối ưu cả mô tả lẫn instruction | Chờ 01 hoặc 03 có cải thiện | |
@@ -31,8 +31,23 @@ Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nh
 ⚠️ = chạy khi code chưa commit, có thể không tái lập được.
 <!-- results:end -->
 
-"Acc" là cách chấm đã sửa lỗi dấu phẩy hàng nghìn, dùng cho kết luận của mình. "Cách chấm của T2L" giữ nguyên
+"Acc" là cách chấm đã sửa lỗi (dấu phẩy hàng nghìn, câu trả lời như "Option 1"), dùng cho kết luận của mình. "Cách chấm của T2L" giữ nguyên
 code gốc, chỉ dùng để so với số công bố. CI chỉ tính nhiễu do chọn câu hỏi, không tính nhiễu giữa các seed.
+
+## Dataset
+
+Đều lấy từ paper T2L. Checkpoint không được train trên tập nào trong số này.
+
+| Tập | Dạng câu hỏi | Test | Mistral-7B gốc → T2L (tác giả công bố) |
+|---|---|---|---|
+| `gsm8k` | Toán đố, trả lời bằng lập luận | 1319 | 41,02 → 44,11 |
+| `boolq` | Đọc đoạn văn, đúng hay sai | 3270 | 71,56 → 84,62 |
+| `hellaswag` | Chọn câu kết hợp lý trong 4 câu | 10042 | 49,64 → 67,08 |
+| `winogrande` | Chọn từ điền vào chỗ trống, 2 lựa chọn | 1267 | 45,07 → 63,14 |
+
+Mỗi tập chia tập train gốc thành `opt_train` (500) và `opt_val` (500) cho GEPA, `dev` (3000) để so các nhánh. `test` là
+tập tác giả dùng để đánh giá, chỉ dùng cho hướng 00 và số cuối cùng. Config của GSM8K không có đuôi, các tập khác có tên
+tập ở cuối, ví dụ `00_reproduce_mistral_7b_boolq.yaml`.
 
 ## Cấu trúc
 
@@ -43,7 +58,7 @@ configs/experiments/   mỗi thí nghiệm một file: các nhánh, tập dữ l
 experiments/           ghi chép từng hướng
 prompts/               prompt GEPA tìm được, mỗi seed một file (commit vào git)
 results/               tóm tắt mỗi lần chạy (commit vào git)
-src/t2lgepa/           backends/ (vLLM, Ollama), tasks/ (GSM8K), t2l/ (sinh LoRA), optimize (GEPA), run, report
+src/t2lgepa/           backends/ (vLLM, Ollama), tasks/ (dữ liệu, chấm điểm), t2l/ (sinh LoRA), optimize (GEPA), run, report
 tests/
 vendor/text-to-lora/   code gốc của T2L (submodule)
 legacy/                code, báo cáo, slide cũ: setup sai, KHÔNG dùng số liệu trong đó
@@ -109,6 +124,12 @@ Chạy đầy đủ và cập nhật bảng ở trên:
 
 ```bash
 uv run t2lgepa run configs/experiments/00_reproduce_mistral_7b.yaml && uv run t2lgepa report
+```
+
+Chạy nhiều dataset trong một lần bật server. Gõ lại lệnh thì thí nghiệm nào xong rồi sẽ được bỏ qua:
+
+```bash
+uv run t2lgepa run configs/experiments/00_reproduce_mistral_7b*.yaml --max-hours 5 && uv run t2lgepa report
 ```
 
 Chạy GEPA (hướng 01): xem [experiments/01_gepa_on_t2l](experiments/01_gepa_on_t2l/README.md).

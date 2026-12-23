@@ -1,0 +1,11 @@
+# Direction 01 on hellaswag: GEPA on the original model.
+name: 01_gepa_base_mistral_7b_hellaswag
+model: ../models/mistral_7b.yaml
+reflection_model: ../models/ollama_cloud.yaml
+task: hellaswag
+seed_instruction: Choose the ending that continues the passage most plausibly. Answer with only its number.
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+budget: 6000
+# The paper uses 3. Our score is only right or wrong, so 3 answers would say very little.
+minibatch: 10

@@ -40,8 +40,8 @@ def test_splits_are_disjoint_and_stable(monkeypatch):
         gsm8k, "_rows", lambda part, d: [Example(f"{part}-{i}", "", "") for i in range(7473)]
     )
     ids = {s: [e.id for e in gsm8k.load(s)] for s in ("opt_train", "opt_val", "dev")}
-    assert [len(v) for v in ids.values()] == [500, 500, 1000]
-    assert len({i for v in ids.values() for i in v}) == 2000
+    assert [len(v) for v in ids.values()] == [500, 500, 3000]
+    assert len({i for v in ids.values() for i in v}) == 4000
     assert ids["dev"] == [e.id for e in gsm8k.load("dev")]
     with pytest.raises(ValueError, match="unknown split"):
         gsm8k.load("train")
