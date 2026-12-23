@@ -39,6 +39,8 @@ class ModelConfig:
     eos_token: str = ""
     max_model_len: int = 4096
     max_lora_rank: int = 8
+    gpu: int = 0  # which visible GPU `t2lgepa serve` uses
+    gpu_memory_gb: float = 40  # VRAM cap for the server: weights, KV cache and adapters
     # Text-to-LoRA only
     t2l_checkpoint: str | None = None
 
@@ -47,6 +49,8 @@ class ModelConfig:
             raise ConfigError(f"unknown backend {self.backend!r}; use 'vllm' or 'ollama'")
         if self.backend == "vllm" and not self.chat_template:
             raise ConfigError("the vllm backend needs a chat_template")
+        if self.gpu_memory_gb <= 0:
+            raise ConfigError("gpu_memory_gb must be positive")
 
 
 @dataclass(frozen=True)

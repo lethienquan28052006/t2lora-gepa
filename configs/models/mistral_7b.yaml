@@ -6,3 +6,7 @@ chat_template: mistral_7b_instruct_v0.2.jinja
 bos_token: "<s>"
 eos_token: "</s>"
 t2l_checkpoint: trained_t2l/mistral_7b_t2l
+# Does not change the answers, only speed and memory. A 7B model needs about 15 GB for weights.
+gpu: 0
+gpu_memory_gb: 40
+concurrency: 64

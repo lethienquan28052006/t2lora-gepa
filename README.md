@@ -67,11 +67,38 @@ T2L (tác giả khuyến nghị GPU trên 16 GB):
 git submodule update --init && (cd vendor/text-to-lora && uv sync --python 3.10)
 ```
 
-Checkpoint T2L, cần `hf auth login` trước (Gemma còn phải chấp nhận license trên Hugging Face):
+Đăng nhập Hugging Face một lần. Nếu model yêu cầu chấp nhận điều khoản, lệnh tải sẽ báo và đưa link:
 
 ```bash
-uvx --from huggingface_hub hf download SakanaAI/text-to-lora --local-dir . --include "trained_t2l/*"
+uvx --from huggingface_hub hf auth login
 ```
+
+### Weight tự tải
+
+Không cần tải tay: `loras` tải checkpoint T2L và model gốc, `serve` tải model gốc, có sẵn rồi thì bỏ qua. Muốn tải
+trước, ví dụ để chạy qua đêm:
+
+```bash
+uv run t2lgepa download configs/models/mistral_7b.yaml
+```
+
+Sau khi tải, checkpoint T2L được đối chiếu với script train của tác giả (model gốc, số dataset, learning rate...). Sai
+model gốc thì dừng, khác chỗ khác thì cảnh báo. Nếu bản phát hành đặt tên thư mục khác với config, chương trình tự tìm
+thư mục khớp với paper, và báo lỗi chứ không đoán khi không có đúng một thư mục khớp.
+
+### GPU và VRAM
+
+`gpu_memory_gb` trong `configs/models/` là mức VRAM tối đa của server, tính bằng GB nên không phụ thuộc loại card (vLLM
+có thể dùng thêm khoảng 1–2 GB ngoài mức này). `serve` dừng ngay nếu card không còn đủ chỗ trống.
+
+| Config | Weight | `gpu_memory_gb` |
+|---|---|---|
+| `mistral_7b.yaml` | khoảng 15 GB | 40 |
+| `gemma_2b.yaml` | khoảng 5 GB | 20 |
+
+Phần dư là KV cache, giúp chạy nhiều câu cùng lúc. Chọn card khác bằng `serve ... --gpu 1` và `loras ... --device
+cuda:1`. Mức VRAM không làm đổi câu trả lời về mặt thiết kế; các tham số có ảnh hưởng (độ dài ngữ cảnh 4096, greedy, 512
+token, seed 42, chat template) lấy theo code đánh giá của tác giả.
 
 ## Chạy một thí nghiệm
 

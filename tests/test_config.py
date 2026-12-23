@@ -50,7 +50,7 @@ def test_mistakes_are_errors(tmp_path, changes, message):
 
 
 def test_serve_listens_only_where_the_config_points():
-    command = serve_command(load_model(CONFIGS / "models/mistral_7b.yaml"), "vllm")
+    command = serve_command(load_model(CONFIGS / "models/mistral_7b.yaml"), "vllm", 0.5)
     assert command[:3] == ["vllm", "serve", "mistralai/Mistral-7B-Instruct-v0.2"]
     assert command[command.index("--host") + 1] == "127.0.0.1"
     assert "--enable-lora" in command

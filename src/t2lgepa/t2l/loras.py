@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from t2lgepa.config import ConfigError, Experiment, Search
+from t2lgepa.weights import ensure_base_model, ensure_checkpoint
 
 VENDOR = Path("vendor/text-to-lora")
 
@@ -53,10 +54,10 @@ def generate_missing(
                 }
     if not jobs:
         return 0
-    checkpoint = Path(exp.model.t2l_checkpoint).resolve()
-    for needed in (checkpoint / "hypermod.pt", VENDOR / "src"):
-        if not needed.exists():
-            raise AdapterError(f"{needed} not found; see 'Cài đặt' in README.md")
+    if not (VENDOR / "src").exists():
+        raise AdapterError(f"{VENDOR}/src not found; see 'Cài đặt' in README.md")
+    checkpoint = ensure_checkpoint(exp.model)
+    ensure_base_model(exp.model)  # T2L loads it for its layer shapes
     with tempfile.TemporaryDirectory() as tmp:
         jobs_file = Path(tmp) / "jobs.json"
         jobs_file.write_text(json.dumps(list(jobs.values())))

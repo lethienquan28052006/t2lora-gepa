@@ -6,3 +6,7 @@ chat_template: gemma_2_2b_it.jinja
 bos_token: "<bos>"
 eos_token: "<eos>"
 t2l_checkpoint: trained_t2l/gemma_2b_t2l
+# Does not change the answers, only speed and memory. This model needs about 5 GB for weights.
+gpu: 0
+gpu_memory_gb: 20
+concurrency: 64

@@ -161,6 +161,7 @@ def save_lora(state, cfg, out):
 def test_generate_missing_runs_the_script_in_the_vendor_folder(exp, tmp_path, monkeypatch):
     """The real script, with stand-ins for torch, peft and the T2L package."""
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(loras, "ensure_base_model", lambda cfg: None)
     for name, code in FAKE_VENDOR.items():
         path = tmp_path / "vendor/text-to-lora/src" / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -169,6 +170,7 @@ def test_generate_missing_runs_the_script_in_the_vendor_folder(exp, tmp_path, mo
     checkpoint.mkdir(parents=True)
     (checkpoint / "hypermod.pt").write_text("")
     (checkpoint / "adapter_config.json").write_text('{"use_rslora": true}')
+    (checkpoint / "args.yaml").write_text(f"model_dir: {exp.model.model}/")
 
     assert loras.generate_missing(exp, sys.executable) == 3
     for arm in exp.arms[1:]:
