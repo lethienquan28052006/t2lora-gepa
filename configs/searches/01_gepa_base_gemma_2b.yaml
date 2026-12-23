@@ -1,0 +1,12 @@
+# Direction 01: GEPA on the original model.
+name: 01_gepa_base_gemma_2b
+model: ../models/gemma_2b.yaml
+reflection_model: ../models/ollama_cloud.yaml
+task: gsm8k
+seed_instruction: Solve the math word problem step by step. End your response with the final numeric answer.
+prefill: "Let's think step by step."
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+budget: 6000
+# The paper uses 3. Our score is only right or wrong, so 3 answers would say very little.
+minibatch: 10

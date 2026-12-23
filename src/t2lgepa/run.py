@@ -4,24 +4,49 @@ from __future__ import annotations
 
 import json
 import subprocess
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 from t2lgepa.backends import Backend, Request, make_backend
-from t2lgepa.config import Experiment
+from t2lgepa.config import ConfigError, Experiment
 from t2lgepa.stats import paired_bootstrap
 from t2lgepa.t2l.loras import adapter_name, adapter_path
 from t2lgepa.tasks import get_task
 
 
-def _git(*args: str) -> str:
+def git(*args: str) -> str:
     try:
         return subprocess.run(
             ["git", *args], capture_output=True, text=True, check=True
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return ""
+
+
+def uncommitted_code() -> bool:
+    """Ignores files that runs write themselves (prompts/, results/, README.md)."""
+    return bool(git("status", "--porcelain", "--", "src", "configs", "pyproject.toml", "uv.lock"))
+
+
+def with_prompts(exp: Experiment, root: str | Path = ".") -> Experiment:
+    """Fill in the instructions found by GEPA, refusing prompts found under other conditions."""
+    arms = []
+    for arm in exp.arms:
+        if arm.prompt_file:
+            path = Path(root) / arm.prompt_file
+            if not path.exists():
+                raise ConfigError(f"{path} does not exist; run `t2lgepa optimize` first")
+            found = json.loads(path.read_text(encoding="utf-8"))
+            now = asdict(exp)
+            for key in ("task", "prefill", "sampling", "lora_scaling"):
+                if found["config"][key] != now[key]:
+                    raise ConfigError(f"{path} was optimised with another {key}")
+            if found["config"]["model"]["model"] != exp.model.model:
+                raise ConfigError(f"{path} was optimised for {found['config']['model']['model']}")
+            arm = replace(arm, instruction=found["best_instruction"], prompt_file=None)
+        arms.append(arm)
+    return replace(exp, arms=tuple(arms))
 
 
 def summarise(exp: Experiment, scores: dict[str, list[dict]]) -> dict:
@@ -37,14 +62,17 @@ def summarise(exp: Experiment, scores: dict[str, list[dict]]) -> dict:
     groups: dict[str, list[str]] = {}
     for arm in exp.arms:
         groups.setdefault(arm.group, []).append(arm.name)
-    base = [float(r["correct"]) for r in scores[exp.baseline]]
-    out = {}
-    for group, names in groups.items():
-        # per item, the mean over the arms of the group
-        item_means = [
+    # per group and item, the mean over the arms of the group
+    item_means = {
+        group: [
             sum(r["correct"] for r in same_item) / len(names)
             for same_item in zip(*(scores[n] for n in names))
         ]
+        for group, names in groups.items()
+    }
+    base = [float(r["correct"]) for r in scores[exp.baseline]]
+    out = {}
+    for group, names in groups.items():
         entry = {
             "arms": names,
             "accuracy": sum(arms[n]["accuracy"] for n in names) / len(names),
@@ -52,10 +80,16 @@ def summarise(exp: Experiment, scores: dict[str, list[dict]]) -> dict:
             "published": exp.published.get(group),
         }
         if names != [exp.baseline]:
-            delta, low, high = paired_bootstrap(item_means, base)
-            entry["delta_vs_baseline"] = [100 * delta, 100 * low, 100 * high]
+            entry["delta_vs_baseline"] = _delta(item_means[group], base)
         out[group] = entry
-    return {"arms": arms, "groups": out}
+    comparisons = [
+        {"a": a, "b": b, "delta": _delta(item_means[a], item_means[b])} for a, b in exp.comparisons
+    ]
+    return {"arms": arms, "groups": out, "comparisons": comparisons}
+
+
+def _delta(a: list[float], b: list[float]) -> list[float]:
+    return [100 * value for value in paired_bootstrap(a, b)]
 
 
 def run(
@@ -66,6 +100,7 @@ def run(
 ) -> Path:
     """Returns the path of the summary. Any failed call aborts the run and writes no summary."""
     root = Path(root)
+    exp = with_prompts(exp, root)
     task = get_task(exp.task)
     # Check adapters before spending time on the arms that do not need them.
     paths = {
@@ -115,8 +150,8 @@ def run(
         "experiment": exp.name,
         "run_id": run_id,
         "date": now.isoformat(timespec="seconds"),
-        "commit": _git("rev-parse", "HEAD"),
-        "uncommitted_changes": bool(_git("status", "--porcelain")),
+        "commit": git("rev-parse", "HEAD"),
+        "uncommitted_changes": uncommitted_code(),
         "backend_version": backend.version(),
         "n": len(examples),
         "partial": limit is not None,

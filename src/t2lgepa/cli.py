@@ -1,4 +1,4 @@
-"""t2lgepa serve | check | loras | run | report"""
+"""t2lgepa serve | check | loras | optimize | run | report"""
 
 from __future__ import annotations
 
@@ -9,7 +9,14 @@ import sys
 from urllib.parse import urlsplit
 
 from t2lgepa.backends import BackendError, Request, make_backend
-from t2lgepa.config import ConfigError, ModelConfig, Sampling, load_experiment, load_model
+from t2lgepa.config import (
+    ConfigError,
+    ModelConfig,
+    Sampling,
+    load_experiment,
+    load_model,
+    load_search,
+)
 from t2lgepa.t2l.loras import AdapterError, generate_missing
 
 
@@ -40,6 +47,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("experiment")
     p.add_argument("--t2l-python", default="vendor/text-to-lora/.venv/bin/python")
     p.add_argument("--device", default="cuda")
+    p = sub.add_parser("optimize", help="search for the best instruction with GEPA")
+    p.add_argument("search")
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--smoke", action="store_true", help="tiny search, not saved in prompts/")
     p = sub.add_parser("run", help="run an experiment")
     p.add_argument("experiment")
     p.add_argument("--limit", type=int, help="smoke test on N items; kept out of the README table")
@@ -62,6 +73,10 @@ def main(argv: list[str] | None = None) -> int:
                 load_experiment(args.experiment), args.t2l_python, device=args.device
             )
             print(f"{count} adapters generated")
+        elif args.cmd == "optimize":
+            from t2lgepa.optimize import optimize
+
+            print("result:", optimize(load_search(args.search), args.seed, smoke=args.smoke))
         elif args.cmd == "run":
             from t2lgepa.run import run
 

@@ -28,12 +28,27 @@ def table(results_dir: str | Path = "results") -> str:
             delta = group.get("delta_vs_baseline")
             shown = "{:+.2f} [{:+.2f}, {:+.2f}]".format(*delta) if delta else "baseline"
             published = "" if group["published"] is None else f"{group['published']:.2f}"
-            arms = f"{name} (TB {len(group['arms'])} nhánh)" if len(group["arms"]) > 1 else name
+            each = [run["arms"][arm]["accuracy"] for arm in group["arms"]]
+            arms = name
+            if len(each) > 1:
+                arms += f" (TB {len(each)} nhánh, {min(each):.2f}–{max(each):.2f})"
             lines.append(
                 f"| {run['experiment']} | {run_id} | {cfg['model']['model']} "
                 f"| {cfg['task']}/{cfg['split']} ({run['n']}) | {arms} "
                 f"| {group['accuracy']:.2f} | {shown} "
                 f"| {group['accuracy_official']:.2f} | {published} |"
+            )
+    pairs = [(r, c) for r in runs for c in r.get("comparisons", [])]
+    if pairs:
+        lines += [
+            "",
+            "| Thí nghiệm | Lần chạy | So sánh cặp | Chênh lệch, 95% CI |",
+            "|---|---|---|---|",
+        ]
+        for run, c in sorted(pairs, key=lambda p: (p[0]["experiment"], p[0]["run_id"])):
+            shown = "{:+.2f} [{:+.2f}, {:+.2f}]".format(*c["delta"])
+            lines.append(
+                f"| {run['experiment']} | {run['run_id']} | {c['a']} − {c['b']} | {shown} |"
             )
     if any(r["uncommitted_changes"] for r in runs):
         lines += ["", "⚠️ = chạy khi code chưa commit, có thể không tái lập được."]

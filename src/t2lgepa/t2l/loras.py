@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from t2lgepa.config import ConfigError, Experiment
+from t2lgepa.config import ConfigError, Experiment, Search
 
 VENDOR = Path("vendor/text-to-lora")
 
@@ -17,7 +17,7 @@ class AdapterError(RuntimeError):
     pass
 
 
-def adapter_name(exp: Experiment, description: str) -> str:
+def adapter_name(exp: Experiment | Search, description: str) -> str:
     """Same checkpoint, description and scaling: same adapter, whichever experiment asks."""
     if not exp.model.t2l_checkpoint:
         raise ConfigError(f"{exp.name}: the model config has no t2l_checkpoint")
@@ -25,7 +25,7 @@ def adapter_name(exp: Experiment, description: str) -> str:
     return "t2l_" + hashlib.sha256(key.encode()).hexdigest()[:12]
 
 
-def adapter_path(exp: Experiment, description: str, root: str | Path = "adapters") -> Path:
+def adapter_path(exp: Experiment | Search, description: str, root: str | Path = "adapters") -> Path:
     """Path of a finished adapter, checked against what the experiment asks for."""
     path = Path(root) / adapter_name(exp, description)
     if not (path / "t2l_job.json").exists():

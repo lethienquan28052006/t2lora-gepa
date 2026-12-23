@@ -1,0 +1,14 @@
+# Direction 01: GEPA on the model with the frozen T2L adapter attached.
+name: 01_gepa_t2l_gemma_2b
+model: ../models/gemma_2b.yaml
+reflection_model: ../models/ollama_cloud.yaml
+task: gsm8k
+seed_instruction: Solve the math word problem step by step. End your response with the final numeric answer.
+description: >-
+  You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.
+prefill: "Let's think step by step."
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+budget: 6000
+# The paper uses 3. Our score is only right or wrong, so 3 answers would say very little.
+minibatch: 10

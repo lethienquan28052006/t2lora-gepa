@@ -12,7 +12,7 @@ Nghiên cứu cách kết hợp hai phương pháp:
 | # | Hướng | Trạng thái | Kết luận |
 |---|---|---|---|
 | [00](experiments/00_reproduce/README.md) | Tái lập model gốc và T2L | Code xong, chưa chạy | |
-| [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Chờ 00, chưa có code GEPA | |
+| [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Code xong (nhánh A–E), chờ 00 đạt rồi chạy | |
 | [02](experiments/02_description_test/README.md) | Mô tả có ảnh hưởng đến LoRA không | Code xong, chưa chạy | |
 | 03 | GEPA tối ưu mô tả đưa vào T2L | Chờ 02 | |
 | 04 | Tối ưu cả mô tả lẫn instruction | Chờ 01 hoặc 03 có cải thiện | |
@@ -33,10 +33,12 @@ code gốc, chỉ dùng để so với số công bố. CI chỉ tính nhiễu d
 
 ```text
 configs/models/        model nào, chạy bằng backend nào
+configs/searches/      mỗi lần tìm prompt bằng GEPA một file
 configs/experiments/   mỗi thí nghiệm một file: các nhánh, tập dữ liệu, sampling
 experiments/           ghi chép từng hướng
+prompts/               prompt GEPA tìm được, mỗi seed một file (commit vào git)
 results/               tóm tắt mỗi lần chạy (commit vào git)
-src/t2lgepa/           backends/ (vLLM, Ollama), tasks/ (GSM8K), t2l/ (sinh LoRA), run, report
+src/t2lgepa/           backends/ (vLLM, Ollama), tasks/ (GSM8K), t2l/ (sinh LoRA), optimize (GEPA), run, report
 tests/
 vendor/text-to-lora/   code gốc của T2L (submodule)
 legacy/                code, báo cáo, slide cũ: setup sai, KHÔNG dùng số liệu trong đó
@@ -99,6 +101,8 @@ uv run t2lgepa run configs/experiments/00_reproduce_mistral_7b.yaml && uv run t2
 
 Nên commit code trước khi chạy đầy đủ: mỗi kết quả lưu commit, config, phiên bản vLLM và được đánh dấu ⚠️ nếu còn
 thay đổi chưa commit.
+
+Chạy GEPA (hướng 01): xem [experiments/01_gepa_on_t2l](experiments/01_gepa_on_t2l/README.md).
 
 ## Chọn model: tự host hoặc Ollama
 

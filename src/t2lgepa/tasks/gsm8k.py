@@ -92,6 +92,23 @@ def _last_number(text: str) -> float | None:
     return -value if negative else value
 
 
+def feedback(example: Example, output: str, finish_reason: str) -> str:
+    """What GEPA's reflection LLM is told about one answer."""
+    gold = example.solution.rpartition("####")[2].strip()
+    if score(example, output):
+        return f"Correct. The final answer is {gold}."
+    if finish_reason == "length":
+        problem = "The answer was cut off at the length limit before it was finished."
+    else:
+        problem = "The answer is graded by the last number it contains."
+    read = _last_number(output)
+    got = "no number was found" if read is None else f"the last number is {read:g}"
+    return (
+        f"Wrong: {got}, but the correct answer is {gold}. {problem}\n"
+        f"Reference solution:\n{example.solution}"
+    )
+
+
 def score(example: Example, output: str) -> bool:
     """Last number of the output against the number after '####', thousands separators handled."""
     gold = _last_number(example.solution.rpartition("####")[2])
