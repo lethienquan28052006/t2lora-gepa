@@ -130,6 +130,7 @@ def test_plan_gives_each_gpu_its_own_limit(machine):
         s["command"][s["command"].index("--gpu-memory-utilization") + 1] for s in (first, second)
     ]
     assert fractions == ["0.25", "0.5"]
+    assert first["env"]["VLLM_CACHE_ROOT"] != second["env"]["VLLM_CACHE_ROOT"]
     assert "127.0.0.1" in first["command"]
     (only,) = servers.plan(CFG, replace(machine, gpus=machine.gpus[1:]), "/w")
     assert only["env"]["CUDA_VISIBLE_DEVICES"] == "7" and only["url"] == first["url"]

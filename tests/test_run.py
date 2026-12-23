@@ -14,7 +14,7 @@ from t2lgepa.backends.vllm import VLLMBackend
 from t2lgepa.checkpoint import AnswerLog, Paused, Stopper, fingerprint
 from t2lgepa.config import ConfigError, load_experiment
 from t2lgepa.run import run
-from t2lgepa.settings import Settings
+from t2lgepa.settings import Gpu, Settings
 from t2lgepa.stats import paired_bootstrap
 from t2lgepa.t2l import loras
 from t2lgepa.t2l.generate import pin_models
@@ -130,7 +130,19 @@ FAKE_VENDOR = {
     "torch.py": """
 import contextlib
 long = "long"
-device = str
+class Device:
+    def __init__(self, text):
+        name, _, index = text.partition(":")
+        self.type = name
+        self.index = int(index) if index else None
+device = Device
+class Cuda:
+    def current_device(self):
+        return 0
+    def set_per_process_memory_fraction(self, fraction, index):
+        assert isinstance(index, int), index
+        open("memory_fraction.txt", "w").write(f"{fraction} {index}")
+cuda = Cuda()
 no_grad = contextlib.nullcontext
 load = lambda *a, **k: {"mixer.0.weight": 0, "heads.v_proj.weight": 0, "heads.v_proj.bias": 0, "heads.q_proj.weight": 0}
 arange = lambda n, dtype, device: list(range(n))
@@ -191,6 +203,30 @@ def test_generate_missing_runs_the_script_in_the_vendor_folder(exp, tmp_path, mo
         # numbered as in the checkpoint, not as the current process happened to order them
         assert json.loads((path / "state.json").read_text())["order"] == {"v_proj": 0, "q_proj": 1}
     assert loras.generate_missing(exp, settings, device="cpu") == 0
+
+
+def test_generate_missing_limits_memory_on_an_indexed_gpu(exp, tmp_path, monkeypatch):
+    """torch 2.4 rejects torch.device("cuda") for set_per_process_memory_fraction."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(loras, "ensure_base_model", lambda cfg, settings: tmp_path)
+    monkeypatch.setattr(loras, "memory_fraction", lambda gpu: 0.25)
+    settings = Settings(
+        weights_dir=tmp_path / "w",
+        t2l_python=sys.executable,
+        gpus=(Gpu("6", 20),),
+    )
+    for name, code in FAKE_VENDOR.items():
+        path = tmp_path / "vendor/text-to-lora/src" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(code)
+    checkpoint = tmp_path / "w" / exp.model.t2l_checkpoint
+    checkpoint.mkdir(parents=True)
+    (checkpoint / "hypermod.pt").write_text("")
+    (checkpoint / "adapter_config.json").write_text('{"use_rslora": true}')
+    (checkpoint / "args.yaml").write_text(f"model_dir: {exp.model.model}/")
+
+    assert loras.generate_missing(exp, settings, device="cuda") == 3
+    assert (tmp_path / "vendor/text-to-lora/memory_fraction.txt").read_text() == "0.25 0"
 
 
 def test_t2l_loads_the_pinned_versions():

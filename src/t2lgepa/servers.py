@@ -47,7 +47,13 @@ def plan(cfg: ModelConfig, settings: Settings, weights: str | Path) -> list[dict
     for i, gpu in enumerate(settings.need_gpus()):
         port = settings.port + i
         command = serve_command(cfg, settings, weights, port, memory_fraction(gpu))
-        env = {**gpu_env(gpu), "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True"}
+        # Separate compile caches: concurrent servers write the same files otherwise.
+        cache = Path("runs/cache/vllm").resolve() / f"gpu{gpu.id}"
+        env = {
+            **gpu_env(gpu),
+            "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
+            "VLLM_CACHE_ROOT": str(cache),
+        }
         servers.append(
             {"gpu": gpu.id, "url": f"http://127.0.0.1:{port}", "command": command, "env": env}
         )

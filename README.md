@@ -23,7 +23,12 @@ Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nh
 ## Kết quả
 
 <!-- results:start (sinh tự động bởi `t2lgepa report`, đừng sửa tay) -->
-Chưa có lần chạy đầy đủ nào.
+| Thí nghiệm | Lần chạy | Model | Tập (n) | Nhánh | Acc | So với baseline, 95% CI | Acc (cách chấm của T2L) | T2L công bố |
+|---|---|---|---|---|---|---|---|---|
+| 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | base | 43.21 | baseline | 41.17 | 41.02 |
+| 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | t2l (TB 3 nhánh, 44.58–46.25) | 45.56 | +2.35 [-0.20, +4.93] | 44.45 | 44.11 |
+
+⚠️ = chạy khi code chưa commit, có thể không tái lập được.
 <!-- results:end -->
 
 "Acc" là cách chấm đã sửa lỗi dấu phẩy hàng nghìn, dùng cho kết luận của mình. "Cách chấm của T2L" giữ nguyên
@@ -59,7 +64,7 @@ Trên máy GPU, vLLM và T2L cần hai môi trường riêng vì phiên bản th
 vLLM:
 
 ```bash
-uv venv .venv-vllm --python 3.11 && uv pip install --python .venv-vllm vllm==0.10.2
+uv venv .venv-vllm --python 3.11 && uv pip install --python .venv-vllm vllm==0.10.2 transformers==4.55.4 kernels==0.9.0
 ```
 
 T2L (tác giả khuyến nghị GPU trên 16 GB):

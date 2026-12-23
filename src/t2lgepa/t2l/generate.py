@@ -74,7 +74,8 @@ def main():
     )
     device = torch.device(args.device)
     if args.memory_fraction:
-        torch.cuda.set_per_process_memory_fraction(args.memory_fraction, device)
+        index = torch.cuda.current_device() if device.index is None else device.index
+        torch.cuda.set_per_process_memory_fraction(args.memory_fraction, index)
     _, hypermod, model, _, emb_model, emb_tokenizer, format_fn, pooling_fn = (
         hyper_modulator.load_hypermod_checkpoint(
             os.path.join(args.checkpoint, "hypermod.pt"), device

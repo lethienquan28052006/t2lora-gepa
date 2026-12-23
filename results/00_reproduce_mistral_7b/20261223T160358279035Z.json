@@ -1,0 +1,141 @@
+{
+  "experiment": "00_reproduce_mistral_7b",
+  "run_id": "20261223T160358279035Z",
+  "date": "2026-12-23T16:03:58+00:00",
+  "commit": "9077ebd49352f3742e57d30048512a05aafc8266",
+  "uncommitted_changes": true,
+  "sessions": [
+    {
+      "date": "2026-12-23T16:03:58+00:00",
+      "commit": "9077ebd49352f3742e57d30048512a05aafc8266",
+      "uncommitted_changes": true,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 30.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 1319,
+  "partial": false,
+  "config": {
+    "name": "00_reproduce_mistral_7b",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "gsm8k",
+    "split": "test",
+    "arms": [
+      {
+        "name": "base",
+        "group": "base",
+        "instruction": "",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc1",
+        "group": "t2l",
+        "instruction": "",
+        "description": "You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc2",
+        "group": "t2l",
+        "instruction": "",
+        "description": "This task challenges your problem-solving abilities through mathematical reasoning. You must carefully read each scenario and systematically work through the data to compute the final outcome.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc3",
+        "group": "t2l",
+        "instruction": "",
+        "description": "Your role is to engage with practical math scenarios presented as questions. The task requires translating textual data into numerical operations that will lead you to the final solution.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "Let's think step by step.",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "base",
+    "published": {
+      "base": 41.02,
+      "t2l": 44.11
+    },
+    "comparisons": []
+  },
+  "arms": {
+    "base": {
+      "accuracy": 43.214556482183475,
+      "accuracy_official": 41.16755117513268,
+      "truncated": 34
+    },
+    "t2l_desc1": {
+      "accuracy": 45.86808188021228,
+      "accuracy_official": 44.655041698256255,
+      "truncated": 4
+    },
+    "t2l_desc2": {
+      "accuracy": 44.579226686884006,
+      "accuracy_official": 43.51781652767248,
+      "truncated": 1
+    },
+    "t2l_desc3": {
+      "accuracy": 46.24715693707354,
+      "accuracy_official": 45.185746777862015,
+      "truncated": 4
+    }
+  },
+  "groups": {
+    "base": {
+      "arms": [
+        "base"
+      ],
+      "accuracy": 43.214556482183475,
+      "accuracy_official": 41.16755117513268,
+      "published": 41.02
+    },
+    "t2l": {
+      "arms": [
+        "t2l_desc1",
+        "t2l_desc2",
+        "t2l_desc3"
+      ],
+      "accuracy": 45.56482183472328,
+      "accuracy_official": 44.45286833459692,
+      "published": 44.11,
+      "delta_vs_baseline": [
+        2.350265352539802,
+        -0.20217336365933863,
+        4.92797573919636
+      ]
+    }
+  },
+  "comparisons": []
+}
