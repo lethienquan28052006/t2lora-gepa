@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import os
 import time
-from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 
 import httpx
@@ -59,21 +59,49 @@ class Backend:
         self, requests: Sequence[Request], sampling: Sampling, adapter: str | None = None
     ) -> list[Generation]:
         """Answers in the order of `requests`. `adapter` is the name of a loaded LoRA."""
+        answers = dict(self.stream(requests, sampling, adapter))
+        return [answers[i] for i in range(len(requests))]
+
+    @property
+    def workers(self) -> int:
+        return self.cfg.concurrency
+
+    def stream(
+        self,
+        requests: Sequence[Request],
+        sampling: Sampling,
+        adapter: str | None = None,
+        stop: Callable[[], bool] = lambda: False,
+    ) -> Iterator[tuple[int, Generation]]:
+        """(index, answer) as answers arrive. After `stop` or an error no new request is sent, but
+        those already sent are still waited for, so their answers are not lost."""
         if not requests:
-            return []
-        with ThreadPoolExecutor(self.cfg.concurrency) as pool:
-            futures = [pool.submit(self._one, r, sampling, adapter) for r in requests]
-            try:
-                return [f.result() for f in futures]
-            except BaseException:
-                pool.shutdown(wait=False, cancel_futures=True)
-                raise
+            return
+        pool = ThreadPoolExecutor(self.workers)
+        futures = {pool.submit(self._one, r, sampling, adapter): i for i, r in enumerate(requests)}
+        pending, error = set(futures), None
+        try:
+            while pending:
+                if error or stop():
+                    pending = {f for f in pending if not f.cancel()}
+                done, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
+                for future in done:
+                    if future.exception():
+                        error = error or future.exception()
+                    else:
+                        yield futures[future], future.result()
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
+        if error:
+            raise error
 
     def _one(self, request: Request, sampling: Sampling, adapter: str | None) -> Generation:
         raise NotImplementedError
 
-    def _call(self, method: str, path: str, json: dict | None = None) -> httpx.Response:
-        url = self.cfg.base_url.rstrip("/") + path
+    def _call(
+        self, method: str, path: str, json: dict | None = None, base: str = ""
+    ) -> httpx.Response:
+        url = (base or self.cfg.base_url).rstrip("/") + path
         for attempt in range(self.max_retries + 1):
             try:
                 resp = self.http.request(method, url, json=json)

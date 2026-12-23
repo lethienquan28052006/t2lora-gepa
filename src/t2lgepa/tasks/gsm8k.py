@@ -51,7 +51,7 @@ def load(split: str, data_dir: str | Path = "data") -> list[Example]:
         return _rows("test", Path(data_dir))
     if split not in _TRAIN_SPLITS:
         raise ValueError(f"unknown split {split!r}; available: {SPLITS}")
-    rows = _rows("train", Path(data_dir))
+    rows = list(_rows("train", Path(data_dir)))
     random.Random(_SPLIT_SEED).shuffle(rows)
     start, stop = _TRAIN_SPLITS[split]
     return rows[start:stop]

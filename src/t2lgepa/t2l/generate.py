@@ -15,17 +15,17 @@ import os
 import sys
 
 
-def pin_revisions(module, revisions):
-    """T2L always loads the newest version of a model; make it load the given commits."""
+def pin_models(module, pins):
+    """T2L always loads the newest version of a model by name. Give it a local folder or a fixed
+    commit instead. The name itself must stay: T2L uses it to find the chat template."""
 
     def pinned(auto_class):
         class Pinned:
             @staticmethod
             def from_pretrained(pretrained_model_name_or_path, *args, **kwargs):
-                revision = revisions.get(str(pretrained_model_name_or_path).rstrip("/"))
-                if revision:
-                    kwargs["revision"] = revision
-                return auto_class.from_pretrained(pretrained_model_name_or_path, *args, **kwargs)
+                name = pretrained_model_name_or_path
+                pin = dict(pins.get(str(name).rstrip("/"), {}))
+                return auto_class.from_pretrained(pin.pop("path", name), *args, **kwargs, **pin)
 
         return Pinned
 
@@ -33,12 +33,30 @@ def pin_revisions(module, revisions):
         setattr(module, name, pinned(getattr(module, name)))
 
 
+def trained_module_order(state_dict):
+    """Target modules in the order the hypernetwork numbered them in training.
+
+    T2L numbers them by iterating over a Python set of strings, whose order changes from one
+    process to the next. In half of the starts q_proj and v_proj would be swapped, which gives
+    different adapters without any error. The heads were saved in the order used in training.
+    """
+    order = []
+    for key in state_dict:
+        parts = key.split(".")
+        if parts[0] == "heads" and parts[1] not in order:
+            order.append(parts[1])
+    return order
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--jobs", required=True)
     parser.add_argument("--device", default="cuda")
-    parser.add_argument("--revisions", default="{}", help="JSON: model name -> commit")
+    parser.add_argument(
+        "--memory-fraction", type=float, default=0.0, help="of the GPU; 0: no limit"
+    )
+    parser.add_argument("--pins", default="{}", help="JSON: model name -> path or revision")
     args = parser.parse_args()
     with open(args.jobs) as handle:
         jobs = json.load(handle)
@@ -49,12 +67,14 @@ def main():
     from hyper_llm_modulator.utils import embed_texts, get_layers, model_loading
     from peft import PeftConfig, get_peft_config
 
-    pin_revisions(model_loading, json.loads(args.revisions))
+    pin_models(model_loading, json.loads(args.pins))
     # The base model is loaded only for its layer shapes, so flash-attn is not needed.
     hyper_modulator.get_model_and_tokenizer = functools.partial(
         hyper_modulator.get_model_and_tokenizer, use_flash_attn=False
     )
     device = torch.device(args.device)
+    if args.memory_fraction:
+        torch.cuda.set_per_process_memory_fraction(args.memory_fraction, device)
     _, hypermod, model, _, emb_model, emb_tokenizer, format_fn, pooling_fn = (
         hyper_modulator.load_hypermod_checkpoint(
             os.path.join(args.checkpoint, "hypermod.pt"), device
@@ -63,6 +83,14 @@ def main():
     peft_config = get_peft_config(
         PeftConfig.from_json_file(os.path.join(args.checkpoint, "adapter_config.json"))
     )
+    order = trained_module_order(
+        torch.load(
+            os.path.join(args.checkpoint, "hypermod.pt"), map_location="cpu", weights_only=True
+        )
+    )
+    if sorted(order) != sorted(hypermod.module_to_int):
+        sys.exit(f"checkpoint has heads {order}, model has {sorted(hypermod.module_to_int)}")
+    hypermod.module_to_int = {name: i for i, name in enumerate(order)}
     layers = torch.arange(len(get_layers(model)), dtype=torch.long, device=device)
 
     for job in jobs:

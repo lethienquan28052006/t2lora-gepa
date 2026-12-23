@@ -1,15 +1,17 @@
-"""t2lgepa serve | download | check | loras | optimize | run | report"""
+"""t2lgepa run | optimize | report | serve | down | loras | download | check"""
 
 from __future__ import annotations
 
 import argparse
-import os
-import shlex
-import subprocess
 import sys
-from urllib.parse import urlsplit
+import time
+from contextlib import nullcontext
+from dataclasses import asdict
+
+from dotenv import load_dotenv
 
 from t2lgepa.backends import BackendError, Request, make_backend
+from t2lgepa.checkpoint import Paused, Stopper
 from t2lgepa.config import (
     ConfigError,
     ModelConfig,
@@ -18,134 +20,159 @@ from t2lgepa.config import (
     load_model,
     load_search,
 )
+from t2lgepa.servers import ServerError, down, plan, running, show
+from t2lgepa.settings import Settings, load_settings
 from t2lgepa.t2l.loras import AdapterError, generate_missing
 from t2lgepa.weights import WeightsError, ensure_base_model, ensure_checkpoint
 
-
-def gpu_id(index: int) -> str:
-    """The physical GPU behind `index`, respecting a CUDA_VISIBLE_DEVICES set by a scheduler."""
-    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
-    if visible is None:
-        return str(index)
-    ids = [i.strip() for i in visible.split(",") if i.strip()]
-    if index >= len(ids):
-        raise ConfigError(f"gpu {index} is not in CUDA_VISIBLE_DEVICES={visible!r}")
-    return ids[index]
+MISTRAL = "configs/models/mistral_7b.yaml"
+PAUSED = 75  # exit code, so that `run ... && report` does not go on after a pause
 
 
-def gpu_memory(gpu: str) -> tuple[float, float]:
-    """(total, free) in GB, from nvidia-smi."""
-    query = ["nvidia-smi", "-i", gpu, "--query-gpu=memory.total,memory.free",
-             "--format=csv,noheader,nounits"]  # fmt: skip
-    try:
-        out = subprocess.run(query, capture_output=True, text=True, check=True).stdout
-    except (OSError, subprocess.CalledProcessError) as exc:
-        detail = getattr(exc, "stderr", "") or getattr(exc, "stdout", "") or exc
-        raise ConfigError(f"cannot read GPU {gpu} with nvidia-smi: {str(detail).strip()}") from exc
-    total, free = (float(value) / 1024 for value in out.strip().split(","))
-    return total, free
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="t2lgepa", description="Machine settings come from .env")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    gpus = argparse.ArgumentParser(add_help=False)
+    gpus.add_argument("--gpus", help='use only these GPUs this time, e.g. "6"')
+    timed = argparse.ArgumentParser(add_help=False)
+    timed.add_argument(
+        "--max-hours", type=float, help="then save progress, stop the servers and exit"
+    )
+    fresh = argparse.ArgumentParser(add_help=False)
+    fresh.add_argument("--fresh", action="store_true", help="start over instead of resuming")
+
+    p = sub.add_parser("run", parents=[gpus, timed, fresh], help="run or resume an experiment")
+    p.add_argument("experiment")
+    p.add_argument("--limit", type=int, help="smoke test on N items; kept out of the README table")
+    p = sub.add_parser("optimize", parents=[gpus, timed, fresh], help="run or resume GEPA searches")
+    p.add_argument("searches", nargs="+")
+    p.add_argument("--seeds", type=int, nargs="+", default=[0])
+    p.add_argument("--smoke", action="store_true", help="tiny search, not saved in prompts/")
+    sub.add_parser("report", help="rebuild the results table of README.md")
+    p = sub.add_parser("serve", parents=[gpus, timed], help="only start the servers")
+    p.add_argument("model_config", nargs="?", default=MISTRAL)
+    p.add_argument("--dry-run", action="store_true", help="print the commands, start nothing")
+    sub.add_parser("down", help="stop servers left behind by this repo")
+    p = sub.add_parser("loras", parents=[gpus], help="only generate an experiment's T2L adapters")
+    p.add_argument("experiment")
+    p = sub.add_parser("download", help="only fetch the weights; needs no GPU")
+    p.add_argument("model_config", nargs="?", default=MISTRAL)
+    p = sub.add_parser("check", help="send one question to Ollama")
+    p.add_argument("model_config")
+    return parser
 
 
-def memory_fraction(cfg: ModelConfig, total: float, free: float) -> float:
-    """vLLM takes a fraction of the card; the config gives GB, so any card gets the same cap."""
-    if cfg.gpu_memory_gb > 0.95 * total:
-        raise ConfigError(f"gpu_memory_gb={cfg.gpu_memory_gb:g} does not fit a {total:.0f} GB GPU")
-    if cfg.gpu_memory_gb > free:
-        raise ConfigError(
-            f"only {free:.0f} GB free on the GPU, gpu_memory_gb={cfg.gpu_memory_gb:g}; "
-            "free it, lower the cap or choose another card with --gpu"
-        )
-    return round(cfg.gpu_memory_gb / total, 3)
+def _servers(cfg: ModelConfig, settings: Settings, stop: Stopper):
+    return running(cfg, settings, stop) if cfg.backend == "vllm" else nullcontext([])
 
 
-def serve_command(cfg: ModelConfig, vllm_bin: str, fraction: float) -> list[str]:
-    if cfg.backend != "vllm":
-        raise ConfigError("serve is for vllm model configs; start Ollama with `ollama serve`")
-    url = urlsplit(cfg.base_url)
-    pin = ["--revision", cfg.revision, "--tokenizer-revision", cfg.revision] if cfg.revision else []
-    return [
-        vllm_bin, "serve", cfg.model, *pin,
-        # Runtime adapter loading is unsafe on an open port, so listen where base_url points.
-        "--host", url.hostname or "127.0.0.1", "--port", str(url.port or 8000),
-        "--max-model-len", str(cfg.max_model_len), "--seed", "42",
-        "--generation-config", "vllm", "--gpu-memory-utilization", str(fraction),
-        "--enable-lora", "--max-lora-rank", str(cfg.max_lora_rank),
-    ]  # fmt: skip
-
-
-def serve(cfg: ModelConfig, vllm_bin: str, gpu: int | None, dry_run: bool) -> None:
-    device = gpu_id(cfg.gpu if gpu is None else gpu)
-    command = serve_command(cfg, vllm_bin, memory_fraction(cfg, *gpu_memory(device)))
-    extra = {
-        "CUDA_DEVICE_ORDER": "PCI_BUS_ID",  # the numbering nvidia-smi uses
-        "CUDA_VISIBLE_DEVICES": device,
-        "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "True",
+def _runtime(settings: Settings, urls: list[str]) -> dict:
+    return {
+        "servers": len(urls),
+        "gpus": [asdict(g) for g in settings.gpus],
+        "local_weights": str(settings.model_path) if settings.model_path else None,
     }
-    print(" ".join(f"{k}={v}" for k, v in extra.items()), shlex.join(command), flush=True)
-    if dry_run:
+
+
+def run_command(args: argparse.Namespace, settings: Settings, stop: Stopper) -> None:
+    from t2lgepa.run import run, with_prompts
+
+    exp = load_experiment(args.experiment)
+    with_prompts(exp)  # fail before starting anything if GEPA has not finished
+    generate_missing(exp, settings)
+    with _servers(exp.model, settings, stop) as urls:
+        path = run(
+            exp,
+            args.limit,
+            backend=make_backend(exp.model, urls),
+            stop=stop,
+            fresh=args.fresh,
+            runtime=_runtime(settings, urls),
+        )
+    print("summary:", path)
+
+
+def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper) -> None:
+    from t2lgepa.optimize import discard, finished, optimize
+
+    searches = [load_search(path) for path in args.searches]
+    if len({cfg.model for cfg in searches}) != 1:
+        raise ConfigError("searches run together must use the same model")
+    todo = [(cfg, seed) for seed in args.seeds for cfg in searches]
+    # Before anything is started or moved aside: a missing API key must not cost a server start.
+    writers = {cfg.name: make_backend(cfg.reflection_model) for cfg in searches}
+    if args.fresh:
+        for cfg, seed in todo:
+            discard(cfg, seed, args.smoke)
+    todo = [(cfg, seed) for cfg, seed in todo if not finished(cfg, seed, args.smoke)]
+    if not todo:
+        print("all searches are already finished; --fresh starts them over")
         return
-    if not os.path.exists(vllm_bin):
-        raise ConfigError(f"{vllm_bin} not found; see 'Cài đặt' in README.md")
-    ensure_base_model(cfg)
-    os.execvpe(command[0], command, {**os.environ, **extra})
+    for cfg, _ in todo:
+        generate_missing(cfg, settings)
+    with _servers(searches[0].model, settings, stop) as urls:
+        backend = make_backend(searches[0].model, urls)
+        for cfg, seed in todo:
+            path = optimize(
+                cfg,
+                seed,
+                args.smoke,
+                backend=backend,
+                reflection_backend=writers[cfg.name],
+                stop=stop,
+                runtime=_runtime(settings, urls),
+            )
+            print("result:", path, flush=True)
+
+
+def serve_command(args: argparse.Namespace, settings: Settings, stop: Stopper) -> None:
+    cfg = load_model(args.model_config)
+    if args.dry_run:
+        print(show(plan(cfg, settings, settings.model_path or cfg.model)))
+        return
+    with running(cfg, settings, stop):
+        print("Ctrl-C to stop", flush=True)
+        while not stop():
+            time.sleep(1)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="t2lgepa")
-    sub = parser.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("serve", help="self-host a model with vLLM (GPU machine)")
-    p.add_argument("model_config")
-    p.add_argument("--vllm-bin", default=".venv-vllm/bin/vllm")
-    p.add_argument("--gpu", type=int, help="overrides `gpu` in the config")
-    p.add_argument("--dry-run", action="store_true", help="print the command, download nothing")
-    p = sub.add_parser("download", help="fetch base model and T2L checkpoint without a GPU")
-    p.add_argument("model_config")
-    p = sub.add_parser("check", help="send one question to a backend")
-    p.add_argument("model_config")
-    p = sub.add_parser("loras", help="generate an experiment's T2L adapters (GPU machine)")
-    p.add_argument("experiment")
-    p.add_argument("--t2l-python", default="vendor/text-to-lora/.venv/bin/python")
-    p.add_argument("--device", default="cuda")
-    p = sub.add_parser("optimize", help="search for the best instruction with GEPA")
-    p.add_argument("search")
-    p.add_argument("--seed", type=int, required=True)
-    p.add_argument("--smoke", action="store_true", help="tiny search, not saved in prompts/")
-    p = sub.add_parser("run", help="run an experiment")
-    p.add_argument("experiment")
-    p.add_argument("--limit", type=int, help="smoke test on N items; kept out of the README table")
-    sub.add_parser("report", help="rebuild the results table of README.md")
-    args = parser.parse_args(argv)
-
+    args = build_parser().parse_args(argv)
+    load_dotenv(".env")  # variables already set in the shell win
     try:
-        if args.cmd == "serve":
-            serve(load_model(args.model_config), args.vllm_bin, args.gpu, args.dry_run)
+        settings = load_settings(only_gpus=getattr(args, "gpus", None))
+        stop = Stopper(getattr(args, "max_hours", None))
+        if args.cmd in ("run", "optimize", "serve"):
+            stop.listen()
+        if args.cmd == "run":
+            run_command(args, settings, stop)
+        elif args.cmd == "optimize":
+            optimize_command(args, settings, stop)
+        elif args.cmd == "serve":
+            serve_command(args, settings, stop)
+        elif args.cmd == "down":
+            print(f"{down()} servers stopped")
+        elif args.cmd == "loras":
+            print(generate_missing(load_experiment(args.experiment), settings), "generated")
         elif args.cmd == "download":
             cfg = load_model(args.model_config)
-            ensure_base_model(cfg)
-            if cfg.t2l_checkpoint:
-                ensure_checkpoint(cfg)
+            print(ensure_base_model(cfg, settings))
+            print(ensure_checkpoint(cfg, settings))
         elif args.cmd == "check":
-            backend = make_backend(load_model(args.model_config))
+            cfg = load_model(args.model_config)
+            if cfg.backend != "ollama":
+                raise ConfigError("check is for Ollama; for vLLM use `run ... --limit 20`")
             request = Request("What is 17 + 25? Answer with the number only.")
-            print(backend.generate([request], Sampling(max_tokens=2048))[0])
-        elif args.cmd == "loras":
-            count = generate_missing(
-                load_experiment(args.experiment), args.t2l_python, device=args.device
-            )
-            print(f"{count} adapters generated")
-        elif args.cmd == "optimize":
-            from t2lgepa.optimize import optimize
-
-            print("result:", optimize(load_search(args.search), args.seed, smoke=args.smoke))
-        elif args.cmd == "run":
-            from t2lgepa.run import run
-
-            print("summary:", run(load_experiment(args.experiment), limit=args.limit))
+            print(make_backend(cfg).generate([request], Sampling(max_tokens=2048))[0])
         else:
             from t2lgepa.report import update_readme
 
             update_readme()
-    except (ConfigError, BackendError, AdapterError, WeightsError) as exc:
+    except Paused as exc:
+        print(f"paused: {exc}. Run the same command again to continue.", file=sys.stderr)
+        return PAUSED
+    except (ConfigError, BackendError, AdapterError, WeightsError, ServerError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0

@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-from t2lgepa.cli import serve_command
 from t2lgepa.config import ConfigError, load_experiment, load_model
 
 CONFIGS = Path(__file__).parents[1] / "configs"
@@ -47,11 +46,3 @@ def test_ollama_cannot_be_used_with_t2l(tmp_path):
 def test_mistakes_are_errors(tmp_path, changes, message):
     with pytest.raises(ConfigError, match=message):
         load_experiment(write(tmp_path, "mistral_7b.yaml", **changes))
-
-
-def test_serve_listens_only_where_the_config_points():
-    command = serve_command(load_model(CONFIGS / "models/mistral_7b.yaml"), "vllm", 0.5)
-    assert command[:3] == ["vllm", "serve", "mistralai/Mistral-7B-Instruct-v0.2"]
-    assert command[command.index("--host") + 1] == "127.0.0.1"
-    assert "--enable-lora" in command
-    assert len(command[command.index("--revision") + 1]) == 40

@@ -7,6 +7,8 @@ template T2L was trained with.
 
 from __future__ import annotations
 
+import itertools
+from collections.abc import Sequence
 from importlib import resources
 from pathlib import Path
 
@@ -40,24 +42,37 @@ def render(cfg: ModelConfig, request: Request) -> str:
 
 
 class VLLMBackend(Backend):
-    def version(self) -> str:
-        return "vllm " + self._call("GET", "/version").json()["version"]
+    """One or more identical servers; questions are spread evenly over them."""
 
-    def served_models(self) -> set[str]:
-        return {m["id"] for m in self._call("GET", "/v1/models").json()["data"]}
+    def __init__(self, cfg: ModelConfig, urls: Sequence[str], transport=None, **kwargs) -> None:
+        super().__init__(cfg, transport, **kwargs)
+        self.urls = list(urls)
+        self._next = itertools.cycle(self.urls)
+
+    @property
+    def workers(self) -> int:
+        return self.cfg.concurrency * len(self.urls)
+
+    def version(self) -> str:
+        found = {self._call("GET", "/version", base=u).json()["version"] for u in self.urls}
+        if len(found) != 1:
+            raise BackendError(f"the servers run different vLLM versions: {sorted(found)}")
+        return "vllm " + found.pop()
+
+    def _served(self, url: str) -> set[str]:
+        return {m["id"] for m in self._call("GET", "/v1/models", base=url).json()["data"]}
 
     def load_adapter(self, name: str, path: str | Path) -> None:
-        if name not in self.served_models():
-            self._call(
-                "POST",
-                "/v1/load_lora_adapter",
-                {"lora_name": name, "lora_path": str(Path(path).resolve())},
-            )
-        if name not in self.served_models():
-            raise BackendError(f"vLLM accepted adapter {name} but does not serve it")
+        body = {"lora_name": name, "lora_path": str(Path(path).resolve())}
+        for url in self.urls:
+            if name not in self._served(url):
+                self._call("POST", "/v1/load_lora_adapter", body, base=url)
+            if name not in self._served(url):
+                raise BackendError(f"vLLM accepted adapter {name} but does not serve it")
 
     def unload_adapter(self, name: str) -> None:
-        self._call("POST", "/v1/unload_lora_adapter", {"lora_name": name})
+        for url in self.urls:
+            self._call("POST", "/v1/unload_lora_adapter", {"lora_name": name}, base=url)
 
     def _one(self, request: Request, sampling: Sampling, adapter: str | None) -> Generation:
         body = {
@@ -71,7 +86,7 @@ class VLLMBackend(Backend):
             # The official evaluation also lets vLLM add a BOS on top of the template's own.
             "add_special_tokens": True,
         }
-        data = self._call("POST", "/v1/completions", body).json()
+        data = self._call("POST", "/v1/completions", body, base=next(self._next)).json()
         choice = data["choices"][0]
         return Generation(
             choice["text"], choice["finish_reason"] or "", data["usage"]["completion_tokens"]

@@ -42,7 +42,8 @@ src/t2lgepa/           backends/ (vLLM, Ollama), tasks/ (GSM8K), t2l/ (sinh LoRA
 tests/
 vendor/text-to-lora/   code gốc của T2L (submodule)
 legacy/                code, báo cáo, slide cũ: setup sai, KHÔNG dùng số liệu trong đó
-runs/ adapters/ data/  output thô, LoRA đã sinh, dữ liệu tải về (không commit)
+runs/                  câu trả lời thô và checkpoint để chạy tiếp (không commit)
+adapters/ data/ weights/  LoRA đã sinh, dữ liệu, weight (không commit)
 ```
 
 ## Cài đặt
@@ -67,86 +68,90 @@ T2L (tác giả khuyến nghị GPU trên 16 GB):
 git submodule update --init && (cd vendor/text-to-lora && uv sync --python 3.10)
 ```
 
-Đăng nhập Hugging Face một lần. Nếu model yêu cầu chấp nhận điều khoản, lệnh tải sẽ báo và đưa link:
+Tạo file cấu hình máy rồi mở ra sửa:
 
 ```bash
-uvx --from huggingface_hub hf auth login
+cp .env.example .env
 ```
 
-### Weight tự tải
+| Biến trong `.env` | Ý nghĩa |
+|---|---|
+| `GPUS` | Số GPU như trong `nvidia-smi`. `6,7` chạy hai bản của model, `6` chỉ dùng một GPU |
+| `GPU_MEMORY_GB` | VRAM tối đa trên **mỗi** GPU. `20` cho mọi GPU, hoặc `20,30` cho từng cái |
+| `SERVER_PORT` | Port của server đầu tiên, GPU sau dùng port kế tiếp |
+| `WEIGHTS_DIR` | Nơi tải weight về và cũng là nơi nạp lên, khoảng 17 GB |
+| `MODEL_PATH` | Để trống, hoặc trỏ tới thư mục đã có sẵn Mistral-7B-Instruct-v0.2 thì không tải nữa |
+| `HF_TOKEN` | Không bắt buộc |
+| `OLLAMA_API_KEY` | Cần cho GEPA (hướng 01) |
 
-Không cần tải tay: `loras` tải checkpoint T2L và model gốc, `serve` tải model gốc, có sẵn rồi thì bỏ qua. Muốn tải
-trước, ví dụ để chạy qua đêm:
+Weight tự tải ở lần chạy đầu và được ghim theo commit, checkpoint T2L được đối chiếu với script train của tác giả. Muốn
+tải trước:
 
 ```bash
-uv run t2lgepa download configs/models/mistral_7b.yaml
+uv run t2lgepa download
 ```
 
-Sau khi tải, checkpoint T2L được đối chiếu với script train của tác giả (model gốc, số dataset, learning rate...). Sai
-model gốc thì dừng, khác chỗ khác thì cảnh báo. Nếu bản phát hành đặt tên thư mục khác với config, chương trình tự tìm
-thư mục khớp với paper, và báo lỗi chứ không đoán khi không có đúng một thư mục khớp.
+## Chạy
 
-Model gốc, checkpoint T2L và model embedding đều ghim theo commit trên Hugging Face. Việc này là bắt buộc: tháng
-11/2026 repo `gte-large-en-v1.5` đổi định dạng, và code gốc của T2L không còn nạp được bản mới nhất.
-
-### GPU và VRAM
-
-`gpu_memory_gb` trong `configs/models/` là mức VRAM tối đa của server, tính bằng GB nên không phụ thuộc loại card (vLLM
-có thể dùng thêm khoảng 1–2 GB ngoài mức này). `serve` dừng ngay nếu card không còn đủ chỗ trống.
-
-| Config | Weight | `gpu_memory_gb` |
-|---|---|---|
-| `mistral_7b.yaml` | khoảng 15 GB | 40 |
-| `gemma_2b.yaml` | khoảng 5 GB | 20 |
-
-Phần dư là KV cache, giúp chạy nhiều câu cùng lúc. Chọn card khác bằng `serve ... --gpu 1` và `loras ... --device
-cuda:1`. Mức VRAM không làm đổi câu trả lời về mặt thiết kế; các tham số có ảnh hưởng (độ dài ngữ cảnh 4096, greedy, 512
-token, seed 42, chat template) lấy theo code đánh giá của tác giả.
-
-## Chạy một thí nghiệm
-
-1. Sinh LoRA từ các mô tả. Làm trước khi bật vLLM để không tranh bộ nhớ GPU:
-
-```bash
-uv run t2lgepa loras configs/experiments/00_reproduce_mistral_7b.yaml
-```
-
-2. Bật model, để chạy ở một terminal riêng:
-
-```bash
-uv run t2lgepa serve configs/models/mistral_7b.yaml
-```
-
-3. Chạy thử 20 câu (không vào bảng kết quả):
+Một lệnh làm hết: sinh LoRA còn thiếu, bật server trên các GPU, chạy, rồi tắt server. Chạy thử 20 câu trước (không vào
+bảng kết quả):
 
 ```bash
 uv run t2lgepa run configs/experiments/00_reproduce_mistral_7b.yaml --limit 20
 ```
 
-4. Chạy đầy đủ rồi cập nhật bảng ở trên:
+Chạy đầy đủ và cập nhật bảng ở trên:
 
 ```bash
 uv run t2lgepa run configs/experiments/00_reproduce_mistral_7b.yaml && uv run t2lgepa report
 ```
 
-Nên commit code trước khi chạy đầy đủ: mỗi kết quả lưu commit, config, phiên bản vLLM và được đánh dấu ⚠️ nếu còn
-thay đổi chưa commit.
-
 Chạy GEPA (hướng 01): xem [experiments/01_gepa_on_t2l](experiments/01_gepa_on_t2l/README.md).
+
+### Dừng và chạy tiếp
+
+| Muốn | Cách |
+|---|---|
+| Chạy tối đa N giờ rồi tự lưu và tắt server | thêm `--max-hours 5` |
+| Chạy tiếp | gõ lại đúng lệnh cũ |
+| Bỏ phần đang dở, chạy lại từ đầu | thêm `--fresh` |
+| Chỉ dùng một GPU cho lần này | thêm `--gpus 6` |
+| Dừng ngay | `Ctrl-C` một lần (vẫn lưu và tắt server) |
+| Tắt server còn sót lại, ví dụ sau `kill -9` | `uv run t2lgepa down` |
+
+- Mỗi câu trả lời được ghi xuống `runs/` ngay khi có, nên mất điện hay bị kill cũng chỉ mất các câu đang chạy dở.
+- Giờ tính từ lúc gõ lệnh, gồm cả thời gian tải và nạp model. Câu đang chạy dở được chờ xong, nên lúc dừng có thể trễ
+  vài giây; nếu đang chờ Ollama viết lại prompt thì có thể trễ vài phút.
+- Lần sau được đổi GPU, VRAM và số GPU. Đổi config thí nghiệm hoặc phiên bản vLLM thì chương trình từ chối chạy tiếp,
+  để không trộn câu trả lời của hai thiết lập.
+- `--fresh` không xóa gì, chỉ cất bản cũ sang một bên trong `runs/`.
+- Khi tạm dừng, lệnh trả về mã 75 nên phần sau `&&` không chạy.
+
+Muốn giữ server bật giữa nhiều lần chạy thì mở `uv run t2lgepa serve` ở một terminal riêng; `run` và `optimize` sẽ dùng
+server đó và không tắt nó. Muốn chạy tiếp khi đã đóng SSH thì dùng `tmux`.
+
+### GPU và VRAM
+
+Mỗi GPU chạy một server độc lập với một bản đầy đủ của model, câu hỏi chia đều. Mỗi bản cần khoảng 15 GB cho weight,
+phần còn lại quyết định trả lời được bao nhiêu câu cùng lúc. vLLM có thể dùng thêm khoảng 1–2 GB ngoài mức đã đặt.
+Chương trình dừng ngay nếu GPU không còn đủ chỗ trống.
+
+Nên commit code trước khi chạy đầy đủ: mỗi kết quả lưu commit, config, GPU, phiên bản vLLM và được đánh dấu ⚠️ nếu còn
+thay đổi chưa commit.
 
 ## Chọn model: tự host hoặc Ollama
 
 | Config | Chạy ở đâu | Gắn được LoRA của T2L | Dùng cho |
 |---|---|---|---|
-| `mistral_7b.yaml`, `gemma_2b.yaml` | vLLM trên máy mình | Có | Mọi nhánh thí nghiệm |
+| `mistral_7b.yaml` | vLLM trên máy mình | Có | Mọi nhánh thí nghiệm |
 | `ollama_cloud.yaml` | ollama.com, cần API key | Không | LLM viết lại prompt trong GEPA |
 | `ollama_local.yaml` | Ollama trên máy mình | Không | Thử nhanh |
 
 Muốn dùng model khác thì tạo thêm file trong `configs/models/`. Mỗi thí nghiệm chỉ có một model config, nên các nhánh
 không thể lẫn backend; dùng Ollama cho nhánh T2L sẽ báo lỗi.
 
-Dùng Ollama Cloud: tạo key tại <https://ollama.com/settings/keys>, chép `.env.example` thành `.env`, điền key, rồi thử:
+Dùng Ollama Cloud: tạo key tại <https://ollama.com/settings/keys>, điền vào `OLLAMA_API_KEY` trong `.env`, rồi thử:
 
 ```bash
-uv run --env-file .env t2lgepa check configs/models/ollama_cloud.yaml
+uv run t2lgepa check configs/models/ollama_cloud.yaml
 ```

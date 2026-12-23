@@ -27,37 +27,22 @@ Các tập này không giao nhau.
 
 ## Cách chạy
 
-Chỉ chạy khi hướng 00 đã đạt. Ví dụ dưới dùng Mistral-7B; với Gemma-2-2B thay `mistral_7b` bằng `gemma_2b`.
+Chỉ chạy khi hướng 00 đã đạt. Cần `OLLAMA_API_KEY` trong `.env`.
 
-1. Sinh LoRA, làm trước khi bật vLLM:
-
-```bash
-uv run t2lgepa loras configs/experiments/01_gepa_on_t2l_mistral_7b.yaml
-```
-
-2. Bật model ở một terminal riêng:
+1. Thử nhanh. Kết quả nằm trong `runs/`, không dùng cho thí nghiệm:
 
 ```bash
-uv run t2lgepa serve configs/models/mistral_7b.yaml
+uv run t2lgepa optimize configs/searches/01_gepa_t2l_mistral_7b.yaml --smoke
 ```
 
-3. Thử nhanh. Kết quả nằm trong `runs/`, không dùng cho thí nghiệm:
+2. Tìm prompt thật, 2 config × 3 seed. Hết giờ thì tự lưu và tắt server; gõ lại đúng lệnh này để chạy tiếp, seed nào xong
+rồi thì bỏ qua:
 
 ```bash
-uv run --env-file .env t2lgepa optimize configs/searches/01_gepa_t2l_mistral_7b.yaml --seed 0 --smoke
+uv run t2lgepa optimize configs/searches/01_gepa_base_mistral_7b.yaml configs/searches/01_gepa_t2l_mistral_7b.yaml --seeds 0 1 2 --max-hours 5
 ```
 
-4. Tìm prompt thật, 2 config × 3 seed:
-
-```bash
-for kind in base t2l; do
-  for seed in 0 1 2; do
-    uv run --env-file .env t2lgepa optimize configs/searches/01_gepa_${kind}_mistral_7b.yaml --seed $seed || break 2
-  done
-done
-```
-
-5. So sánh các nhánh:
+3. So sánh các nhánh:
 
 ```bash
 uv run t2lgepa run configs/experiments/01_gepa_on_t2l_mistral_7b.yaml && uv run t2lgepa report
@@ -76,6 +61,9 @@ uv run t2lgepa run configs/experiments/01_gepa_on_t2l_mistral_7b.yaml && uv run 
   prompt rồi trả về prompt xuất phát, trông giống như "GEPA không cải thiện".
 
 CI trong bảng chỉ tính nhiễu do chọn câu hỏi. Khoảng "thấp nhất–cao nhất" cạnh tên nhánh cho thấy độ lệch giữa các seed.
+
+- Chạy tiếp: `gepa` không lưu bộ sinh số ngẫu nhiên, nên dùng checkpoint của nó sẽ đi theo đường tìm kiếm khác. Ở đây
+  mọi câu trả lời được lưu lại và GEPA được phát lại từ đầu với các câu đó, nên kết quả giống như chưa từng dừng.
 
 ## Nhật ký
 

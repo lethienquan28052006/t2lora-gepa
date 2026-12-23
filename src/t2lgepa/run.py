@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from t2lgepa.backends import Backend, Request, make_backend
+from t2lgepa.checkpoint import AnswerLog, Stopper, attached, fingerprint
 from t2lgepa.config import ConfigError, Experiment
 from t2lgepa.stats import paired_bootstrap
 from t2lgepa.t2l.loras import adapter_name, adapter_path
@@ -92,14 +93,86 @@ def _delta(a: list[float], b: list[float]) -> list[float]:
     return [100 * value for value in paired_bootstrap(a, b)]
 
 
+def open_run(
+    exp: Experiment, limit: int | None, version: str, root: Path, fresh: bool
+) -> tuple[Path, dict]:
+    """The unfinished run to continue, or a new one."""
+    home = root / "runs" / exp.name
+    identity = fingerprint(exp, limit=limit)
+    unfinished = []
+    for file in sorted(home.glob("*/state.json")):
+        state = json.loads(file.read_text())
+        if state["status"] == "running" and state["limit"] == limit:
+            unfinished.append((file, state))
+    if fresh:
+        for file, state in unfinished:  # kept on disk, but never resumed again
+            _save_state(file.parent, {**state, "status": "abandoned"})
+        unfinished = []
+    if unfinished:
+        file, state = unfinished[-1]
+        for key, now in (("fingerprint", identity), ("backend_version", version)):
+            if state[key] != now:
+                raise ConfigError(
+                    f"unfinished run {file.parent} has another {key.replace('_', ' ')} "
+                    f"({state[key]}, now {now}); its answers cannot be mixed with new ones. "
+                    "Restore the config, or start over with --fresh"
+                )
+        return file.parent, state
+    now = datetime.now(timezone.utc)
+    run_dir = home / now.strftime("%Y%m%dT%H%M%S%fZ")
+    run_dir.mkdir(parents=True)
+    return run_dir, {
+        "status": "running",
+        "date": now.isoformat(timespec="seconds"),
+        "limit": limit,
+        "fingerprint": identity,
+        "backend_version": version,
+        "sessions": [],
+    }
+
+
+def _save_state(run_dir: Path, state: dict) -> None:
+    write_json(run_dir / "state.json", state)
+
+
+def write_json(path: Path, data: dict) -> None:
+    """Whole file or nothing, also when killed halfway."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def add_session(state: dict, runtime: dict | None) -> None:
+    """One entry per start, so a result shows which code and GPUs produced it."""
+    commit = git("rev-parse", "HEAD")
+    if state["sessions"] and state["sessions"][-1]["commit"] != commit:
+        print("warning: the code changed since this run was started", flush=True)
+    state["sessions"].append(
+        {
+            "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "commit": commit,
+            "uncommitted_changes": uncommitted_code(),
+            **(runtime or {}),
+        }
+    )
+
+
 def run(
     exp: Experiment,
     limit: int | None = None,
     root: str | Path = ".",
     backend: Backend | None = None,
+    stop: Stopper | None = None,
+    fresh: bool = False,
+    runtime: dict | None = None,
 ) -> Path:
-    """Returns the path of the summary. Any failed call aborts the run and writes no summary."""
+    """Returns the path of the summary. Continues an unfinished run unless `fresh`.
+
+    A failed call or a stop raises; saved answers stay and no summary is written.
+    """
     root = Path(root)
+    stop = stop or Stopper()
     exp = with_prompts(exp, root)
     task = get_task(exp.task)
     # Check adapters before spending time on the arms that do not need them.
@@ -110,55 +183,60 @@ def run(
     }
     examples = task.load(exp.split, root / "data")[:limit]
     backend = backend or make_backend(exp.model)
-    now = datetime.now(timezone.utc)
-    run_id = now.strftime("%Y%m%dT%H%M%S%fZ")
-    raw_dir = root / "runs" / exp.name / run_id
-    raw_dir.mkdir(parents=True)
+    raw_dir, state = open_run(exp, limit, backend.version(), root, fresh)
+    log = AnswerLog(raw_dir / "answers.jsonl")
+    try:
+        add_session(state, runtime)
+        _save_state(raw_dir, state)
+        total = len(exp.arms) * len(examples)
+        print(f"run {raw_dir}: {log.resumed}/{total} answers already saved", flush=True)
 
-    scores: dict[str, list[dict]] = {}
-    for arm in exp.arms:
-        adapter = None
-        if arm.name in paths:
-            adapter = adapter_name(exp, arm.description)
-            backend.load_adapter(adapter, paths[arm.name])
-        requests = [
-            Request(user=task.prompt(ex), system=arm.instruction, prefill=exp.prefill)
-            for ex in examples
-        ]
-        outputs = backend.generate(requests, exp.sampling, adapter)
-        if adapter:
-            backend.unload_adapter(adapter)
-        rows = [
-            {
-                "id": ex.id,
-                "output": out.text,
-                "finish_reason": out.finish_reason,
-                "completion_tokens": out.completion_tokens,
-                "correct": task.score(ex, out.text),
-                "correct_official": task.score_official(ex, out.text),
-            }
-            for ex, out in zip(examples, outputs)
-        ]
-        with (raw_dir / f"{arm.name}.jsonl").open("w", encoding="utf-8") as handle:
-            for row in rows:
-                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
-        scores[arm.name] = rows
-        accuracy = 100 * sum(r["correct"] for r in rows) / len(rows)
-        print(f"{arm.name}: {accuracy:.2f}% on {len(rows)} items", flush=True)
+        scores: dict[str, list[dict]] = {}
+        for arm in exp.arms:
+            keys = [f"{arm.name}/{ex.id}" for ex in examples]
+            requests = [
+                Request(user=task.prompt(ex), system=arm.instruction, prefill=exp.prefill)
+                for ex in examples
+            ]
+            adapter = None
+            if arm.name in paths and any(k not in log.answers for k in keys):
+                adapter = adapter_name(exp, arm.description)
+            with attached(backend, adapter, paths.get(arm.name)):
+                outputs = log.complete(backend, keys, requests, exp.sampling, adapter, stop)
+            rows = [
+                {
+                    "id": ex.id,
+                    "output": out.text,
+                    "finish_reason": out.finish_reason,
+                    "completion_tokens": out.completion_tokens,
+                    "correct": task.score(ex, out.text),
+                    "correct_official": task.score_official(ex, out.text),
+                }
+                for ex, out in zip(examples, outputs)
+            ]
+            with (raw_dir / f"{arm.name}.jsonl").open("w", encoding="utf-8") as handle:
+                for row in rows:
+                    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            scores[arm.name] = rows
+            accuracy = 100 * sum(r["correct"] for r in rows) / len(rows)
+            print(f"{arm.name}: {accuracy:.2f}% on {len(rows)} items", flush=True)
 
-    summary = {
-        "experiment": exp.name,
-        "run_id": run_id,
-        "date": now.isoformat(timespec="seconds"),
-        "commit": git("rev-parse", "HEAD"),
-        "uncommitted_changes": uncommitted_code(),
-        "backend_version": backend.version(),
-        "n": len(examples),
-        "partial": limit is not None,
-        "config": asdict(exp),
-        **summarise(exp, scores),
-    }
-    path = root / "results" / exp.name / f"{run_id}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        summary = {
+            "experiment": exp.name,
+            "run_id": raw_dir.name,
+            "date": state["date"],
+            "commit": state["sessions"][-1]["commit"],
+            "uncommitted_changes": any(s["uncommitted_changes"] for s in state["sessions"]),
+            "sessions": state["sessions"],
+            "backend_version": state["backend_version"],
+            "n": len(examples),
+            "partial": limit is not None,
+            "config": asdict(exp),
+            **summarise(exp, scores),
+        }
+        path = root / "results" / exp.name / f"{raw_dir.name}.json"
+        write_json(path, summary)
+        _save_state(raw_dir, {**state, "status": "done"})
+    finally:
+        log.close()
     return path

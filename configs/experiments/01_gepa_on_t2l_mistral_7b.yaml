@@ -1,5 +1,5 @@
 # Direction 01: does GEPA add anything to a model that already has its T2L adapter?
-# First: t2lgepa optimize configs/searches/01_gepa_{base,t2l}_mistral_7b.yaml --seed 0, 1, 2
+# First run both configs/searches/01_gepa_*_mistral_7b.yaml with --seeds 0 1 2.
 # Change split to test only once, for the final numbers.
 name: 01_gepa_on_t2l_mistral_7b
 model: ../models/mistral_7b.yaml

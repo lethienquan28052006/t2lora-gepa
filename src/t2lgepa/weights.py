@@ -10,6 +10,7 @@ from huggingface_hub import HfApi, hf_hub_download, snapshot_download
 from huggingface_hub.errors import GatedRepoError
 
 from t2lgepa.config import ConfigError, ModelConfig
+from t2lgepa.settings import Settings
 
 T2L_REPO = "SakanaAI/text-to-lora"
 T2L_REVISION = "6e571eda2188b216f027263cd28c99c0fdcf2fa3"  # the release everything here refers to
@@ -17,11 +18,12 @@ T2L_REVISION = "6e571eda2188b216f027263cd28c99c0fdcf2fa3"  # the release everyth
 # The embedding model of the T2L checkpoints. The next commit (2026-11-21) moved to a format that
 # T2L's transformers 4.46 cannot read.
 EMB_REVISION = "104333d6af6f97649377c2afbde10a7704870c7b"
+EMB_CODE_REVISION = "40ced75c3017eb27626c9d4ea981bde21a2662f4"  # of Alibaba-NLP/new-impl
 
 # Same weights a second time, in formats that neither vLLM nor T2L reads.
 DUPLICATES = ["consolidated*", "original/*", "*.bin", "*.pt", "*.pth", "*.gguf"]
 
-# scripts/train_t2l_{mistral,gemma}.sh of the official repo, commit 8ba7749.
+# scripts/train_t2l_mistral.sh of the official repo, commit 8ba7749.
 PAPER_ARGS: dict[str, Any] = {
     "emb_model": "Alibaba-NLP/gte-large-en-v1.5",
     "exp_setup": "hyper_lora",
@@ -39,7 +41,6 @@ PAPER_ARGS: dict[str, Any] = {
     "neftune_noise_alpha": 5,
     "weight_decay": 1e-2,
 }
-PAPER_ARGS_BY_MODEL = {"google/gemma-2-2b-it": {"hypernet_latent_size": 512, "head_in_size": 2048}}
 
 
 class WeightsError(RuntimeError):
@@ -58,21 +59,32 @@ def _hub(what: str, call, *args, **kwargs):
         raise WeightsError(f"cannot download {what}: {exc}") from exc
 
 
-def ensure_base_model(cfg: ModelConfig) -> Path:
-    """Into the Hugging Face cache, where vLLM and T2L both look. Instant when already there."""
+def ensure_base_model(cfg: ModelConfig, settings: Settings) -> Path:
+    """Folder with the base model: MODEL_PATH, or downloaded into WEIGHTS_DIR once."""
     if cfg.backend != "vllm":
         raise ConfigError("only vllm model configs have weights to download")
-    print(f"base model: {cfg.model}", flush=True)
-    path = _hub(
-        cfg.model, snapshot_download, cfg.model, revision=cfg.revision, ignore_patterns=DUPLICATES
+    if settings.model_path:
+        path = settings.model_path.resolve()
+        if not (path / "config.json").exists() or not any(path.glob("*.safetensors")):
+            raise WeightsError(f"MODEL_PATH={path} needs config.json and *.safetensors files")
+        print(f"base model: {path} (your copy, version not checked)", flush=True)
+        return path
+    print(f"base model: {cfg.model} in {settings.hub}", flush=True)
+    return Path(
+        _hub(
+            cfg.model,
+            snapshot_download,
+            cfg.model,
+            revision=cfg.revision,
+            ignore_patterns=DUPLICATES,
+            cache_dir=settings.hub.resolve(),
+        )
     )
-    print(f"  {path}", flush=True)
-    return Path(path)
 
 
 def differences(args: dict[str, Any], model: str) -> dict[str, str]:
     """Training settings of a checkpoint that differ from the authors' script."""
-    expected = {"model_dir": model, **PAPER_ARGS, **PAPER_ARGS_BY_MODEL.get(model, {})}
+    expected = {"model_dir": model, **PAPER_ARGS}
     out = {}
     for key, want in expected.items():
         got = args.get(key)
@@ -89,7 +101,7 @@ def _number(value: Any) -> float | None:
         return None
 
 
-def ensure_checkpoint(cfg: ModelConfig, root: str | Path = ".") -> Path:
+def ensure_checkpoint(cfg: ModelConfig, settings: Settings) -> Path:
     """The folder with hypermod.pt for `cfg.model`, downloaded if needed.
 
     Uses the folder named in the config. If the release has no folder of that name, takes the only
@@ -97,13 +109,13 @@ def ensure_checkpoint(cfg: ModelConfig, root: str | Path = ".") -> Path:
     """
     if not cfg.t2l_checkpoint:
         raise ConfigError(f"{cfg.model}: the model config has no t2l_checkpoint")
-    root = Path(root).resolve()
+    root = settings.weights_dir.resolve()
     folder = cfg.t2l_checkpoint.strip("/")
     needed = ("hypermod.pt", "args.yaml", "adapter_config.json")
     if not all((root / folder / name).exists() for name in needed):
         files = set(_hub(T2L_REPO, HfApi().list_repo_files, T2L_REPO, revision=T2L_REVISION))
         if f"{folder}/hypermod.pt" not in files:
-            folder = _find_folder(files, cfg.model, folder)
+            folder = _find_folder(files, cfg.model, folder, settings.hub.resolve())
         print(f"T2L checkpoint: {T2L_REPO}/{folder}", flush=True)
         for name in needed:
             _hub(
@@ -126,7 +138,7 @@ def ensure_checkpoint(cfg: ModelConfig, root: str | Path = ".") -> Path:
     return root / folder
 
 
-def _find_folder(files: set[str], model: str, configured: str) -> str:
+def _find_folder(files: set[str], model: str, configured: str, cache: Path) -> str:
     seen, matches = [], []
     for file in sorted(files):
         folder, _, name = file.rpartition("/")

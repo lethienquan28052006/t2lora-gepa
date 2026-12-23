@@ -8,5 +8,6 @@ __pycache__/
 runs/
 data/
 adapters/
+weights/
 trained_t2l/
 .cache/

@@ -8,8 +8,9 @@ import pytest
 import yaml
 
 from t2lgepa.backends.base import BackendError, Generation
+from t2lgepa.checkpoint import Paused, Stopper
 from t2lgepa.config import Arm, ConfigError, load_experiment, load_search
-from t2lgepa.optimize import optimize
+from t2lgepa.optimize import discard, finished, optimize
 from t2lgepa.run import run, with_prompts
 from t2lgepa.t2l import loras
 from t2lgepa.tasks import gsm8k
@@ -54,6 +55,12 @@ class Target:
             out.append(Generation(f" It is {n if right else n + 1}.", "stop", 5))
         return out
 
+    def stream(self, requests, sampling, adapter=None, stop=lambda: False):
+        for i, request in enumerate(requests):
+            if stop():
+                return
+            yield i, self.generate([request], sampling, adapter)[0]
+
     def load_adapter(self, name, path):
         self.loaded.append(name)
 
@@ -87,13 +94,17 @@ def test_finds_the_better_instruction_with_the_adapter_attached(tmp_path):
     name = loras.adapter_name(cfg, cfg.description)
     assert {adapter for _, adapter in target.calls} == {name}
     assert target.loaded == []
-    assert found["metric_calls"] == sum(n for n, _ in target.calls)
+    # Answers GEPA asks for again come from the log.
+    assert found["metric_calls"] >= sum(n for n, _ in target.calls) > 1000
     # The LLM saw the current instruction, the model's answers and the reference solutions.
     first = writer.prompts[0]
     assert cfg.seed_instruction in first and "Wrong: the last number is" in first
     assert "Reference solution" in first and "Let's think step by step. It is" in first
-    with pytest.raises(BackendError, match="already exists"):
-        optimize(cfg, 1, root=tmp_path, backend=target, reflection_backend=writer)
+    asked = len(target.calls)
+    assert optimize(cfg, 1, root=tmp_path, backend=target, reflection_backend=writer) == path
+    assert len(target.calls) == asked
+    with pytest.raises(ConfigError, match="--fresh"):
+        optimize(replace(cfg, budget=9), 1, root=tmp_path, backend=target)
 
 
 @pytest.mark.parametrize(
@@ -108,7 +119,7 @@ def test_reflection_failure_stops_the_search_and_saves_nothing(tmp_path, writer,
 
 
 def test_target_failure_is_not_scored_as_wrong(tmp_path):
-    cfg, target = search(), Target(fail_after=2)
+    cfg, target = search(), Target(fail_after=600)
     add_adapter(cfg, tmp_path)
     with pytest.raises(BackendError, match="server died"):
         optimize(cfg, 0, root=tmp_path, backend=target, reflection_backend=Writer())
@@ -127,12 +138,87 @@ def test_smoke_run_is_kept_out_of_prompts(tmp_path):
     path = optimize(
         cfg, 0, smoke=True, root=tmp_path, backend=Target(), reflection_backend=Writer()
     )
-    assert path.name == "smoke.json" and not (tmp_path / "prompts").exists()
+    assert (
+        path == tmp_path / "runs/gepa/01_gepa_base_mistral_7b/smoke-seed0/result.json"
+        and not (tmp_path / "prompts").exists()
+    )
 
 
-@pytest.mark.parametrize("name", ["mistral_7b", "gemma_2b"])
-def test_experiment_and_searches_agree(name):
+class Variants(Writer):
+    """A different text each time, so that the path of the search depends on every step."""
+
+    def generate(self, requests, sampling, adapter=None):
+        self.prompts.append(requests[0].user)
+        self.seeds.append(sampling.seed)
+        return [Generation(f"```\nLEVEL{sampling.seed % 97} try\n```", "stop", 5)]
+
+
+class Graded(Target):
+    """Better or worse depending on the LEVEL number in the instruction."""
+
+    def generate(self, requests, sampling, adapter=None):
+        self.calls.append((len(requests), adapter))
+        out = []
+        for r in requests:
+            n = int(r.user.split("What is ")[1].split("?")[0])
+            level = int(r.system.split("LEVEL")[1].split()[0]) if "LEVEL" in r.system else 30
+            right = (n * 7919 + level) % 100 < level
+            out.append(Generation(f" It is {n if right else n + 1}.", "stop", 5))
+        return out
+
+
+class StopAt(Stopper):
+    def __init__(self, target, count):
+        super().__init__()
+        self.target, self.count = target, count
+
+    def __call__(self):
+        return len(self.target.calls) >= self.count
+
+
+def test_stopped_search_continues_on_exactly_the_same_path(tmp_path):
+    cfg = search("base", budget=3000)
+
+    def result(root, target, writer, **kwargs):
+        path = optimize(cfg, 0, root=root, backend=target, reflection_backend=writer, **kwargs)
+        found = json.loads(path.read_text())
+        return {k: found[k] for k in ("candidates", "metric_calls", "reflection_calls")}
+
+    whole_target, whole_writer = Graded(), Variants()
+    whole = result(tmp_path / "whole", whole_target, whole_writer)
+    assert len(whole["candidates"]) > 2 and whole["reflection_calls"] > 5
+
+    target, writer, pauses = Graded(), Variants(), 0
+    while True:
+        try:  # stops during the first validation, in mini-batches and in later validations
+            stopped = result(
+                tmp_path / "parts", target, writer, stop=StopAt(target, len(target.calls) + 333)
+            )
+            break
+        except Paused:
+            pauses += 1
+    assert pauses >= 3
+    assert stopped == whole
+    assert len(target.calls) == len(whole_target.calls)
+    assert writer.prompts == whole_writer.prompts and writer.seeds == whole_writer.seeds
+
+
+def test_fresh_moves_the_old_search_aside(tmp_path):
+    cfg = search("base", budget=600)
+    path = optimize(cfg, 0, root=tmp_path, backend=Target(), reflection_backend=Writer())
+    assert finished(cfg, 0, root=tmp_path) == path
+    discard(cfg, 0, root=tmp_path)
+    assert finished(cfg, 0, root=tmp_path) is None
+    old = next(tmp_path.glob("runs/gepa/*/seed0.old-*"))
+    assert (old / "seed0.json").exists() and (old / "answers.jsonl").exists()
+    target = Target()
+    optimize(cfg, 0, root=tmp_path, backend=target, reflection_backend=Writer())
+    assert len(target.calls) > 500
+
+
+def test_experiment_and_searches_agree():
     """Every arm must differ from its comparison only in what it is meant to test."""
+    name = "mistral_7b"
     exp = load_experiment(ROOT / f"configs/experiments/01_gepa_on_t2l_{name}.yaml")
     searches = {k: load_search(ROOT / f"configs/searches/01_gepa_{k}_{name}.yaml")
                 for k in ("base", "t2l")}  # fmt: skip
