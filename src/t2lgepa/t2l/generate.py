@@ -1,0 +1,65 @@
+"""Turn task descriptions into LoRA adapters with a frozen T2L checkpoint.
+
+Runs in T2L's own Python environment (old torch/transformers), from vendor/text-to-lora, so it
+must not import the rest of this package. `t2lgepa loras` calls it; the hypernetwork is loaded
+once for the whole batch.
+
+    python generate.py --checkpoint DIR --jobs jobs.json
+    jobs.json: [{"description": "...", "out": "/abs/dir", "scaling": "alpha_over_r"}, ...]
+"""
+
+import argparse
+import functools
+import json
+import os
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--jobs", required=True)
+    parser.add_argument("--device", default="cuda")
+    args = parser.parse_args()
+    with open(args.jobs) as handle:
+        jobs = json.load(handle)
+
+    sys.path.insert(0, os.path.join(os.getcwd(), "src"))
+    import torch
+    from hyper_llm_modulator import hyper_modulator
+    from hyper_llm_modulator.utils import embed_texts, get_layers
+    from peft import PeftConfig, get_peft_config
+
+    # The base model is loaded only for its layer shapes, so flash-attn is not needed.
+    hyper_modulator.get_model_and_tokenizer = functools.partial(
+        hyper_modulator.get_model_and_tokenizer, use_flash_attn=False
+    )
+    device = torch.device(args.device)
+    _, hypermod, model, _, emb_model, emb_tokenizer, format_fn, pooling_fn = (
+        hyper_modulator.load_hypermod_checkpoint(
+            os.path.join(args.checkpoint, "hypermod.pt"), device
+        )
+    )
+    peft_config = get_peft_config(
+        PeftConfig.from_json_file(os.path.join(args.checkpoint, "adapter_config.json"))
+    )
+    layers = torch.arange(len(get_layers(model)), dtype=torch.long, device=device)
+
+    for job in jobs:
+        with torch.no_grad():
+            emb = embed_texts(
+                [job["description"]], emb_model, emb_tokenizer, format_fn, pooling_fn, device
+            )
+            encoded = hypermod.task_encoder(emb)["encoded_task_emb"].detach()
+            state = hypermod.gen_lora(layers, encoded)
+        # An explicit value: vLLM 0.5.4, behind the published numbers, ignored use_rslora.
+        peft_config.use_rslora = job["scaling"] == "rslora"
+        hyper_modulator.save_lora(state, peft_config, job["out"])
+        # Written last: its presence marks a complete adapter.
+        with open(os.path.join(job["out"], "t2l_job.json"), "w") as handle:
+            json.dump(job, handle, indent=2, ensure_ascii=False)
+        print("saved", job["out"], flush=True)
+
+
+if __name__ == "__main__":
+    main()

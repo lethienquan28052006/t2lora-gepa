@@ -1,0 +1,71 @@
+# Direction 02: does the description change the adapter's accuracy?
+# Uses dev, not test: descriptions will be chosen from what we learn here.
+name: 02_description_test_mistral_7b
+model: ../models/mistral_7b.yaml
+task: gsm8k
+split: dev
+prefill: "Let's think step by step."
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+arms:
+  - name: base
+
+  # Correct descriptions: the first three are the official ones, the rest are ours.
+  - name: right01
+    group: right
+    description: >-
+      You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.
+  - name: right02
+    group: right
+    description: >-
+      This task challenges your problem-solving abilities through mathematical reasoning. You must carefully read each scenario and systematically work through the data to compute the final outcome.
+  - name: right03
+    group: right
+    description: >-
+      Your role is to engage with practical math scenarios presented as questions. The task requires translating textual data into numerical operations that will lead you to the final solution.
+  - name: right04
+    group: right
+    description: >-
+      Solve grade school math word problems.
+  - name: right05
+    group: right
+    description: >-
+      Read a short story about everyday quantities, work out the calculations step by step, and find the number that answers the question.
+  - name: right06
+    group: right
+    description: >-
+      These problems need several small arithmetic steps in the right order. Keep track of each intermediate amount before computing the final one.
+  - name: right07
+    group: right
+    description: >-
+      This task tests arithmetic reasoning about prices, time, distances and shares described in plain language.
+  - name: right08
+    group: right
+    description: >-
+      Turn the facts of a word problem into equations, then solve them to find the unknown quantity.
+  - name: right09
+    group: right
+    description: >-
+      You will help a student with math homework about shopping, work and cooking, reasoning carefully about addition, subtraction, multiplication and division.
+  - name: right10
+    group: right
+    description: >-
+      The challenge is to notice which numbers matter in a described situation, how they relate to each other, and what amount results from combining them.
+
+  # Official descriptions of other tasks.
+  - name: wrong_boolq
+    group: wrong_task
+    description: >-
+      Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.
+  - name: wrong_hellaswag
+    group: wrong_task
+    description: >-
+      This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.
+  - name: wrong_mbpp
+    group: wrong_task
+    description: >-
+      Your challenge is to solve a series of problems by writing functions in Python. These problems require handling lists and strings, allowing you to showcase your proficiency in coding while addressing practical programming scenarios.
+
+  # Not a description at all.
+  - name: random_string
+    description: "xq7 vlorp 93kd zzuma teblin 0fw ohrak"

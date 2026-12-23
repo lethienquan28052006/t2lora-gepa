@@ -1,0 +1,8 @@
+# Smaller option when GPU memory is limited.
+backend: vllm
+model: google/gemma-2-2b-it
+base_url: http://127.0.0.1:8000
+chat_template: gemma_2_2b_it.jinja
+bos_token: "<bos>"
+eos_token: "<eos>"
+t2l_checkpoint: trained_t2l/gemma_2b_t2l

@@ -1,12 +1,11 @@
-.superpowers/
-.tools/
-.venv
+.venv*/
 __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+.env
+# raw outputs, downloaded data and generated adapters; summaries go to results/ and are committed
+runs/
 data/
-results/
-artifacts/
-.venv-serve
-models
+adapters/
+trained_t2l/

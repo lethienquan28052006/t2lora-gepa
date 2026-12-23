@@ -1,0 +1,185 @@
+import dataclasses
+import json
+import sys
+from pathlib import Path
+
+import httpx
+import pytest
+
+from t2lgepa import report
+from t2lgepa.backends.base import BackendError
+from t2lgepa.backends.vllm import VLLMBackend
+from t2lgepa.config import load_experiment
+from t2lgepa.run import run
+from t2lgepa.stats import paired_bootstrap
+from t2lgepa.t2l import loras
+from t2lgepa.tasks import gsm8k
+from t2lgepa.tasks.gsm8k import Example
+
+ROOT = Path(__file__).parents[1]
+
+
+@pytest.fixture
+def exp():
+    return load_experiment(ROOT / "configs/experiments/00_reproduce_mistral_7b.yaml")
+
+
+@pytest.fixture(autouse=True)
+def data(monkeypatch):
+    items = [Example(f"test-{i}", f"What is {i}?", f"#### {i}") for i in range(20)]
+    monkeypatch.setattr(gsm8k, "_rows", lambda part, d: items)
+
+
+def fake_adapters(exp, root, use_rslora=False):
+    for arm in exp.arms:
+        if arm.description:
+            path = root / "adapters" / loras.adapter_name(exp, arm.description)
+            path.mkdir(parents=True)
+            (path / "adapter_config.json").write_text(json.dumps({"use_rslora": use_rslora}))
+            (path / "t2l_job.json").write_text("{}")
+
+
+class FakeServer:
+    """vLLM where the base model gets even items right and every adapter gets all of them."""
+
+    def __init__(self, base, fail_adapters=False):
+        self.models, self.base, self.fail = {base}, base, fail_adapters
+
+    def __call__(self, request):
+        path = request.url.path
+        body = json.loads(request.content) if request.content else {}
+        if path == "/version":
+            return httpx.Response(200, json={"version": "0.test"})
+        if path == "/v1/models":
+            return httpx.Response(200, json={"data": [{"id": m} for m in self.models]})
+        if path == "/v1/load_lora_adapter":
+            self.models.add(body["lora_name"])
+            return httpx.Response(200, text="ok")
+        if path == "/v1/unload_lora_adapter":
+            self.models.remove(body["lora_name"])
+            return httpx.Response(200, text="ok")
+        if body["model"] not in self.models or (self.fail and body["model"] != self.base):
+            return httpx.Response(404, text="no such model")
+        n = int(body["prompt"].split("What is ")[1].split("?")[0])
+        right = body["model"] != self.base or n % 2 == 0
+        choice = {"text": f" It is {n if right else n + 1}.", "finish_reason": "stop"}
+        return httpx.Response(200, json={"choices": [choice], "usage": {"completion_tokens": 5}})
+
+
+def backend(exp, **kwargs):
+    server = FakeServer(exp.model.model, **kwargs)
+    return VLLMBackend(exp.model, httpx.MockTransport(server), backoff_s=0)
+
+
+def test_full_run_and_report(exp, tmp_path):
+    fake_adapters(exp, tmp_path)
+    summary = json.loads(run(exp, root=tmp_path, backend=backend(exp)).read_text())
+    assert summary["n"] == 20 and summary["partial"] is False
+    assert summary["groups"]["base"]["accuracy"] == 50
+    t2l = summary["groups"]["t2l"]
+    assert len(t2l["arms"]) == 3 and t2l["accuracy"] == 100
+    assert t2l["delta_vs_baseline"][0] == 50
+    assert summary["config"]["model"]["model"] == exp.model.model
+    raw = tmp_path / "runs" / exp.name / summary["run_id"] / "base.jsonl"
+    assert len(raw.read_text().splitlines()) == 20
+
+    readme = tmp_path / "README.md"
+    readme.write_text(f"before\n{report.START}\nold\n{report.END}\nafter\n")
+    report.update_readme(readme, tmp_path / "results")
+    text = readme.read_text()
+    assert text.startswith("before\n") and text.endswith("\nafter\n") and "old" not in text
+    assert "+50.00 [" in text and "44.11" in text
+
+
+def test_smoke_runs_stay_out_of_the_table(exp, tmp_path):
+    fake_adapters(exp, tmp_path)
+    run(exp, limit=5, root=tmp_path, backend=backend(exp))
+    assert "Chưa có" in report.table(tmp_path / "results")
+
+
+def test_failed_calls_abort_without_a_summary(exp, tmp_path):
+    fake_adapters(exp, tmp_path)
+    with pytest.raises(BackendError):
+        run(exp, root=tmp_path, backend=backend(exp, fail_adapters=True))
+    assert not (tmp_path / "results").exists()
+
+
+def test_missing_or_wrongly_scaled_adapters_are_refused(exp, tmp_path):
+    with pytest.raises(loras.AdapterError, match="does not exist"):
+        run(exp, root=tmp_path, backend=backend(exp))
+    fake_adapters(exp, tmp_path, use_rslora=True)
+    with pytest.raises(loras.AdapterError, match="use_rslora=True"):
+        run(exp, root=tmp_path, backend=backend(exp))
+
+
+def test_adapter_name_depends_on_text_and_scaling(exp):
+    other = dataclasses.replace(exp, lora_scaling="rslora")
+    names = {loras.adapter_name(e, d) for e in (exp, other) for d in ("Solve A.", "Solve B.")}
+    assert len(names) == 4
+    assert loras.adapter_name(exp, "Solve A.\n") == loras.adapter_name(exp, "Solve A.")
+
+
+FAKE_VENDOR = {
+    "torch.py": """
+import contextlib
+long = "long"
+device = str
+no_grad = contextlib.nullcontext
+arange = lambda n, dtype, device: list(range(n))
+""",
+    "peft.py": """
+import json, types
+class PeftConfig:
+    from_json_file = staticmethod(lambda p: json.load(open(p)))
+get_peft_config = lambda raw: types.SimpleNamespace(**raw)
+""",
+    "hyper_llm_modulator/__init__.py": "",
+    "hyper_llm_modulator/utils.py": """
+embed_texts = lambda texts, *rest: texts[0]
+get_layers = lambda model: [0, 1]
+""",
+    "hyper_llm_modulator/hyper_modulator.py": """
+import json, os
+class Emb(str):
+    detach = lambda self: self
+class Hyper:
+    task_encoder = staticmethod(lambda emb: {"encoded_task_emb": Emb(emb)})
+    gen_lora = staticmethod(lambda layers, emb: {"emb": emb})
+def get_model_and_tokenizer(use_flash_attn=True):
+    assert not use_flash_attn
+    return "model"
+def load_hypermod_checkpoint(path, device):
+    assert os.path.exists(path)
+    return None, Hyper, get_model_and_tokenizer(), None, None, None, None, None
+def save_lora(state, cfg, out):
+    os.makedirs(out)
+    json.dump(vars(cfg), open(out + "/adapter_config.json", "w"))
+""",
+}
+
+
+def test_generate_missing_runs_the_script_in_the_vendor_folder(exp, tmp_path, monkeypatch):
+    """The real script, with stand-ins for torch, peft and the T2L package."""
+    monkeypatch.chdir(tmp_path)
+    for name, code in FAKE_VENDOR.items():
+        path = tmp_path / "vendor/text-to-lora/src" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(code)
+    checkpoint = tmp_path / exp.model.t2l_checkpoint
+    checkpoint.mkdir(parents=True)
+    (checkpoint / "hypermod.pt").write_text("")
+    (checkpoint / "adapter_config.json").write_text('{"use_rslora": true}')
+
+    assert loras.generate_missing(exp, sys.executable) == 3
+    for arm in exp.arms[1:]:
+        path = loras.adapter_path(exp, arm.description)  # also checks the scaling
+        assert json.loads((path / "t2l_job.json").read_text())["description"] == arm.description
+    assert loras.generate_missing(exp, sys.executable) == 0
+
+
+def test_paired_bootstrap():
+    mean, low, high = paired_bootstrap([1, 1, 0, 1] * 50, [1, 0, 0, 0] * 50)
+    assert mean == 0.5 and 0.4 < low < 0.5 < high < 0.6
+    assert paired_bootstrap([1, 0], [1, 0]) == (0, 0, 0)
+    with pytest.raises(ValueError):
+        paired_bootstrap([1], [1, 0])
