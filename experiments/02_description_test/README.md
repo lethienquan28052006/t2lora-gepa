@@ -28,4 +28,14 @@ hướng này sớm.
 
 ## Nhật ký
 
-Chưa chạy.
+**2026-12-23, so LoRA với nhau, chưa đo độ chính xác.** Cosine giữa phần thay đổi weight (B·A, lấy mẫu 1/97 phần tử) của
+các LoRA Mistral-7B:
+
+| Cặp | Trung bình | Thấp nhất–cao nhất |
+|---|---|---|
+| đúng – đúng | 0,93 | 0,82–0,98 |
+| đúng – chuỗi vô nghĩa | 0,79 | 0,73–0,84 |
+| đúng – sai task | 0,62 | 0,47–0,87 |
+
+T2L có phản ứng với mô tả, và các mô tả đúng cho ra LoRA khá giống nhau. Weight khác nhau chưa nói lên điểm số khác
+nhau; phải chạy GSM8K mới biết.

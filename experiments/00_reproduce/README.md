@@ -28,4 +28,6 @@ paper (40,9 → 45,8): tác giả đã train lại model và công bố bộ s�
 
 ## Nhật ký
 
-Chưa chạy.
+**2026-12-23, kiểm tra trước, chưa đo độ chính xác.** Trên CPU, checkpoint `mistral_7b_t2l` nạp đủ mọi key và sinh được
+3 LoRA. Tham số train ghi trong checkpoint khớp với script của tác giả. Model gốc được thay bằng một bản chỉ có đúng kích
+thước, vì T2L chỉ dùng kích thước của nó.

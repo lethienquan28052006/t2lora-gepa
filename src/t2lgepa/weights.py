@@ -12,6 +12,11 @@ from huggingface_hub.errors import GatedRepoError
 from t2lgepa.config import ConfigError, ModelConfig
 
 T2L_REPO = "SakanaAI/text-to-lora"
+T2L_REVISION = "6e571eda2188b216f027263cd28c99c0fdcf2fa3"  # the release everything here refers to
+
+# The embedding model of the T2L checkpoints. The next commit (2026-11-21) moved to a format that
+# T2L's transformers 4.46 cannot read.
+EMB_REVISION = "104333d6af6f97649377c2afbde10a7704870c7b"
 
 # Same weights a second time, in formats that neither vLLM nor T2L reads.
 DUPLICATES = ["consolidated*", "original/*", "*.bin", "*.pt", "*.pth", "*.gguf"]
@@ -58,7 +63,9 @@ def ensure_base_model(cfg: ModelConfig) -> Path:
     if cfg.backend != "vllm":
         raise ConfigError("only vllm model configs have weights to download")
     print(f"base model: {cfg.model}", flush=True)
-    path = _hub(cfg.model, snapshot_download, cfg.model, ignore_patterns=DUPLICATES)
+    path = _hub(
+        cfg.model, snapshot_download, cfg.model, revision=cfg.revision, ignore_patterns=DUPLICATES
+    )
     print(f"  {path}", flush=True)
     return Path(path)
 
@@ -94,12 +101,19 @@ def ensure_checkpoint(cfg: ModelConfig, root: str | Path = ".") -> Path:
     folder = cfg.t2l_checkpoint.strip("/")
     needed = ("hypermod.pt", "args.yaml", "adapter_config.json")
     if not all((root / folder / name).exists() for name in needed):
-        files = set(_hub(T2L_REPO, HfApi().list_repo_files, T2L_REPO))
+        files = set(_hub(T2L_REPO, HfApi().list_repo_files, T2L_REPO, revision=T2L_REVISION))
         if f"{folder}/hypermod.pt" not in files:
             folder = _find_folder(files, cfg.model, folder)
         print(f"T2L checkpoint: {T2L_REPO}/{folder}", flush=True)
         for name in needed:
-            _hub(T2L_REPO, hf_hub_download, T2L_REPO, f"{folder}/{name}", local_dir=root)
+            _hub(
+                T2L_REPO,
+                hf_hub_download,
+                T2L_REPO,
+                f"{folder}/{name}",
+                local_dir=root,
+                revision=T2L_REVISION,
+            )
 
     args = yaml.safe_load((root / folder / "args.yaml").read_text())
     diff = differences(args, cfg.model)
@@ -118,7 +132,9 @@ def _find_folder(files: set[str], model: str, configured: str) -> str:
         folder, _, name = file.rpartition("/")
         if name != "hypermod.pt" or f"{folder}/args.yaml" not in files:
             continue
-        path = _hub(T2L_REPO, hf_hub_download, T2L_REPO, f"{folder}/args.yaml")
+        path = _hub(
+            T2L_REPO, hf_hub_download, T2L_REPO, f"{folder}/args.yaml", revision=T2L_REVISION
+        )
         diff = differences(yaml.safe_load(Path(path).read_text()), model)
         seen.append(f"  {folder}: {diff or 'matches'}")
         if not diff:

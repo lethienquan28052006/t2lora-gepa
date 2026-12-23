@@ -39,6 +39,7 @@ class ModelConfig:
     eos_token: str = ""
     max_model_len: int = 4096
     max_lora_rank: int = 8
+    revision: str | None = None  # Hugging Face commit of `model`; pinned so weights cannot change
     gpu: int = 0  # which visible GPU `t2lgepa serve` uses
     gpu_memory_gb: float = 40  # VRAM cap for the server: weights, KV cache and adapters
     # Text-to-LoRA only

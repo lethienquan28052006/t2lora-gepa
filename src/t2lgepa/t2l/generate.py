@@ -15,11 +15,30 @@ import os
 import sys
 
 
+def pin_revisions(module, revisions):
+    """T2L always loads the newest version of a model; make it load the given commits."""
+
+    def pinned(auto_class):
+        class Pinned:
+            @staticmethod
+            def from_pretrained(pretrained_model_name_or_path, *args, **kwargs):
+                revision = revisions.get(str(pretrained_model_name_or_path).rstrip("/"))
+                if revision:
+                    kwargs["revision"] = revision
+                return auto_class.from_pretrained(pretrained_model_name_or_path, *args, **kwargs)
+
+        return Pinned
+
+    for name in ("AutoModel", "AutoModelForCausalLM", "AutoTokenizer"):
+        setattr(module, name, pinned(getattr(module, name)))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--jobs", required=True)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--revisions", default="{}", help="JSON: model name -> commit")
     args = parser.parse_args()
     with open(args.jobs) as handle:
         jobs = json.load(handle)
@@ -27,9 +46,10 @@ def main():
     sys.path.insert(0, os.path.join(os.getcwd(), "src"))
     import torch
     from hyper_llm_modulator import hyper_modulator
-    from hyper_llm_modulator.utils import embed_texts, get_layers
+    from hyper_llm_modulator.utils import embed_texts, get_layers, model_loading
     from peft import PeftConfig, get_peft_config
 
+    pin_revisions(model_loading, json.loads(args.revisions))
     # The base model is loaded only for its layer shapes, so flash-attn is not needed.
     hyper_modulator.get_model_and_tokenizer = functools.partial(
         hyper_modulator.get_model_and_tokenizer, use_flash_attn=False

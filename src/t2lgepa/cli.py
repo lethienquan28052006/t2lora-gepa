@@ -62,8 +62,9 @@ def serve_command(cfg: ModelConfig, vllm_bin: str, fraction: float) -> list[str]
     if cfg.backend != "vllm":
         raise ConfigError("serve is for vllm model configs; start Ollama with `ollama serve`")
     url = urlsplit(cfg.base_url)
+    pin = ["--revision", cfg.revision, "--tokenizer-revision", cfg.revision] if cfg.revision else []
     return [
-        vllm_bin, "serve", cfg.model,
+        vllm_bin, "serve", cfg.model, *pin,
         # Runtime adapter loading is unsafe on an open port, so listen where base_url points.
         "--host", url.hostname or "127.0.0.1", "--port", str(url.port or 8000),
         "--max-model-len", str(cfg.max_model_len), "--seed", "42",

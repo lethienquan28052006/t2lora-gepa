@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 from t2lgepa.config import ConfigError, Experiment, Search
-from t2lgepa.weights import ensure_base_model, ensure_checkpoint
+from t2lgepa.weights import EMB_REVISION, PAPER_ARGS, ensure_base_model, ensure_checkpoint
 
 VENDOR = Path("vendor/text-to-lora")
 
@@ -61,12 +61,15 @@ def generate_missing(
     with tempfile.TemporaryDirectory() as tmp:
         jobs_file = Path(tmp) / "jobs.json"
         jobs_file.write_text(json.dumps(list(jobs.values())))
+        revisions = {PAPER_ARGS["emb_model"]: EMB_REVISION, exp.model.model: exp.model.revision}
         # absolute() and not resolve(): a venv's python is a symlink that must be kept
         python = str(Path(t2l_python).absolute()) if "/" in t2l_python else t2l_python
         script = Path(__file__).with_name("generate.py").resolve()
-        subprocess.run(
+        done = subprocess.run(
             [python, str(script), "--checkpoint", str(checkpoint), "--jobs", str(jobs_file),
-             "--device", device],
-            cwd=VENDOR, check=True,
+             "--device", device, "--revisions", json.dumps(revisions)],
+            cwd=VENDOR, check=False,
         )  # fmt: skip
+    if done.returncode:
+        raise AdapterError("T2L failed to generate the adapters; its error is printed above")
     return len(jobs)

@@ -22,11 +22,11 @@ def hub(monkeypatch, tmp_path):
     release, fetched = {}, []
 
     class Api:
-        def list_repo_files(self, repo):
+        def list_repo_files(self, repo, revision):
             names = ("hypermod.pt", "args.yaml", "adapter_config.json")
             return [f"trained_t2l/{f}/{n}" for f in release for n in names]
 
-    def download(repo, name, local_dir=None):
+    def download(repo, name, revision, local_dir=None):
         fetched.append((name, local_dir is not None))
         path = Path(local_dir or tmp_path / "cache") / name
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -86,6 +86,9 @@ Sau khi tải, checkpoint T2L được đối chiếu với script train của t
 model gốc thì dừng, khác chỗ khác thì cảnh báo. Nếu bản phát hành đặt tên thư mục khác với config, chương trình tự tìm
 thư mục khớp với paper, và báo lỗi chứ không đoán khi không có đúng một thư mục khớp.
 
+Model gốc, checkpoint T2L và model embedding đều ghim theo commit trên Hugging Face. Việc này là bắt buộc: tháng
+11/2026 repo `gte-large-en-v1.5` đổi định dạng, và code gốc của T2L không còn nạp được bản mới nhất.
+
 ### GPU và VRAM
 
 `gpu_memory_gb` trong `configs/models/` là mức VRAM tối đa của server, tính bằng GB nên không phụ thuộc loại card (vLLM

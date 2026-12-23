@@ -1,6 +1,7 @@
 # Self-hosted with: t2lgepa serve configs/models/mistral_7b.yaml
 backend: vllm
 model: mistralai/Mistral-7B-Instruct-v0.2
+revision: f34bdf28eac2f42ef39caa783a0790ca99ba9bc8
 base_url: http://127.0.0.1:8000
 chat_template: mistral_7b_instruct_v0.2.jinja
 bos_token: "<s>"

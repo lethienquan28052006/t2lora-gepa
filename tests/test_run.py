@@ -1,6 +1,7 @@
 import dataclasses
 import json
 import sys
+import types
 from pathlib import Path
 
 import httpx
@@ -13,6 +14,7 @@ from t2lgepa.config import load_experiment
 from t2lgepa.run import run
 from t2lgepa.stats import paired_bootstrap
 from t2lgepa.t2l import loras
+from t2lgepa.t2l.generate import pin_revisions
 from t2lgepa.tasks import gsm8k
 from t2lgepa.tasks.gsm8k import Example
 
@@ -134,10 +136,11 @@ class PeftConfig:
 get_peft_config = lambda raw: types.SimpleNamespace(**raw)
 """,
     "hyper_llm_modulator/__init__.py": "",
-    "hyper_llm_modulator/utils.py": """
+    "hyper_llm_modulator/utils/__init__.py": """
 embed_texts = lambda texts, *rest: texts[0]
 get_layers = lambda model: [0, 1]
 """,
+    "hyper_llm_modulator/utils/model_loading.py": "AutoModel = AutoModelForCausalLM = AutoTokenizer = 1",
     "hyper_llm_modulator/hyper_modulator.py": """
 import json, os
 class Emb(str):
@@ -177,6 +180,21 @@ def test_generate_missing_runs_the_script_in_the_vendor_folder(exp, tmp_path, mo
         path = loras.adapter_path(exp, arm.description)  # also checks the scaling
         assert json.loads((path / "t2l_job.json").read_text())["description"] == arm.description
     assert loras.generate_missing(exp, sys.executable) == 0
+
+
+def test_t2l_loads_the_pinned_versions():
+    calls = []
+
+    class Auto:
+        @staticmethod
+        def from_pretrained(name, **kwargs):
+            calls.append((name, kwargs))
+
+    module = types.SimpleNamespace(AutoModel=Auto, AutoModelForCausalLM=Auto, AutoTokenizer=Auto)
+    pin_revisions(module, {"org/a": "abc", "org/b": None})
+    module.AutoModel.from_pretrained(pretrained_model_name_or_path="org/a/", device_map="cpu")
+    module.AutoTokenizer.from_pretrained("org/b")
+    assert calls == [("org/a/", {"device_map": "cpu", "revision": "abc"}), ("org/b", {})]
 
 
 def test_paired_bootstrap():
