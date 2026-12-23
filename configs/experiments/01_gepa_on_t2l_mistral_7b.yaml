@@ -1,0 +1,32 @@
+# Direction 01: does GEPA add anything to a model that already has its T2L adapter?
+# First run both configs/searches/01_gepa_*_mistral_7b.yaml with --seeds 0 1 2.
+# Change split to test only once, for the final numbers.
+name: 01_gepa_on_t2l_mistral_7b
+model: ../models/mistral_7b.yaml
+task: gsm8k
+split: dev
+prefill: "Let's think step by step."
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+baseline: a_base
+comparisons: [[d_t2l_gepa, b_gepa], [d_t2l_gepa, c_t2l], [d_t2l_gepa, e_t2l_base_prompt]]
+arms:
+  # Plain arms use the instruction GEPA starts from, so differences come from the search alone.
+  - name: a_base
+    instruction: &seed Solve the math word problem step by step. End your response with the final numeric answer.
+  - name: b_gepa
+    search: 01_gepa_base_mistral_7b
+    seeds: [0, 1, 2]
+  - name: c_t2l
+    instruction: *seed
+    description: &desc >-
+      You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.
+  - name: d_t2l_gepa
+    search: 01_gepa_t2l_mistral_7b
+    seeds: [0, 1, 2]
+    description: *desc
+  # Prompt optimised on the original model, moved to the adapted one.
+  - name: e_t2l_base_prompt
+    search: 01_gepa_base_mistral_7b
+    seeds: [0, 1, 2]
+    description: *desc

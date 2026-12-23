@@ -1,0 +1,70 @@
+# 01. T2L đóng băng → GEPA tối ưu instruction
+
+**Câu hỏi:** GEPA có cải thiện thêm được model đã gắn LoRA của T2L không?
+
+LoRA sinh một lần từ mô tả ngắn rồi giữ cố định. GEPA tối ưu instruction (system message) và phải thấy lỗi của model
+**đã gắn LoRA**.
+
+| Nhánh | LoRA của T2L | Prompt | Trong config |
+|---|---|---|---|
+| A | | xuất phát | `a_base` |
+| B | | GEPA, tối ưu trên model gốc | `b_gepa` |
+| C | có | xuất phát | `c_t2l` |
+| D | có | GEPA, tối ưu trên model có LoRA | `d_t2l_gepa` |
+| E | có | prompt của B | `e_t2l_base_prompt` |
+| F | LoRA train trực tiếp trên cùng dữ liệu | xuất phát | chưa có code, làm khi D đạt |
+
+"Xuất phát" là đúng câu instruction mà GEPA bắt đầu từ đó, nên chênh lệch chỉ đến từ việc tìm prompt. Vì có thêm
+instruction này, số của A và C ở đây **không so trực tiếp được** với hướng 00.
+
+**Đạt khi** D hơn **cả B lẫn C**, lặp lại qua ít nhất 3 seed.
+
+**Cách đọc:** (D − C) nhỏ hơn hẳn (B − A) nghĩa là hai phương pháp sửa cùng loại lỗi. D ≈ C có thể do LoRA làm model ít
+nghe prompt. D ≈ E nghĩa là không cần cho GEPA thấy model đã gắn LoRA.
+
+**Dữ liệu:** GEPA học trên `opt_train`, chọn prompt trên `opt_val`, so sánh trên `dev`. `test` chỉ chạy một lần cuối.
+Các tập này không giao nhau.
+
+## Cách chạy
+
+Chỉ chạy khi hướng 00 đã đạt. Cần `OLLAMA_API_KEY` trong `.env`.
+
+1. Thử nhanh. Kết quả nằm trong `runs/`, không dùng cho thí nghiệm:
+
+```bash
+uv run t2lgepa optimize configs/searches/01_gepa_t2l_mistral_7b.yaml --smoke
+```
+
+2. Tìm prompt thật, 2 config × 3 seed. Hết giờ thì tự lưu và tắt server; gõ lại đúng lệnh này để chạy tiếp, seed nào xong
+rồi thì bỏ qua:
+
+```bash
+uv run t2lgepa optimize configs/searches/01_gepa_base_mistral_7b.yaml configs/searches/01_gepa_t2l_mistral_7b.yaml --seeds 0 1 2 --max-hours 5
+```
+
+3. So sánh các nhánh:
+
+```bash
+uv run t2lgepa run configs/experiments/01_gepa_on_t2l_mistral_7b.yaml && uv run t2lgepa report
+```
+
+## Thiết lập GEPA
+
+- Dùng thư viện `gepa` 0.1.4 của tác giả, giữ nguyên prompt phản tư và cách chọn ứng viên mặc định (không merge).
+- LLM viết lại prompt là `configs/models/ollama_cloud.yaml`. Đổi model này giữa B và D sẽ làm hỏng so sánh.
+- Ngân sách 6000 câu trả lời mỗi lần tìm, như nhau cho B và D. Mỗi prompt mới được chấp nhận tốn 500 câu để đánh giá
+  trên `opt_val`.
+- Mỗi lượt phản tư xem 10 câu, không phải 3 như paper: điểm ở đây chỉ có đúng hoặc sai, 3 câu cho quá ít thông tin.
+- `best_val_accuracy` trong `prompts/` luôn lạc quan vì là số cao nhất trên chính tập dùng để chọn. Kết luận dựa vào
+  `dev`.
+- Lời gọi LLM hỏng thì dừng và báo lỗi, không lưu kết quả. Riêng thư viện `gepa` mặc định bỏ qua lỗi khi viết lại
+  prompt rồi trả về prompt xuất phát, trông giống như "GEPA không cải thiện".
+
+CI trong bảng chỉ tính nhiễu do chọn câu hỏi. Khoảng "thấp nhất–cao nhất" cạnh tên nhánh cho thấy độ lệch giữa các seed.
+
+- Chạy tiếp: `gepa` không lưu bộ sinh số ngẫu nhiên, nên dùng checkpoint của nó sẽ đi theo đường tìm kiếm khác. Ở đây
+  mọi câu trả lời được lưu lại và GEPA được phát lại từ đầu với các câu đó, nên kết quả giống như chưa từng dừng.
+
+## Nhật ký
+
+Chưa chạy.
