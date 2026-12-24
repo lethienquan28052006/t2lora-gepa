@@ -6,7 +6,7 @@ import argparse
 import sys
 import time
 from contextlib import nullcontext
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from dotenv import load_dotenv
 
@@ -117,8 +117,18 @@ def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper
     if len({cfg.model for cfg in searches}) != 1:
         raise ConfigError("searches run together must use the same model")
     todo = [(cfg, seed) for seed in args.seeds for cfg in searches]
+    model = searches[0].model
     # Before anything is started or moved aside: a missing API key must not cost a server start.
-    writers = {cfg.name: make_backend(cfg.reflection_model) for cfg in searches}
+    writers = {}
+    for cfg in searches:
+        writer = cfg.reflection_model
+        if writer.backend != "vllm":
+            writers[cfg.name] = make_backend(writer)
+        elif (writer.model, writer.revision) != (model.model, model.revision):
+            raise ConfigError("a self-hosted reflection_model must be the optimised model itself")
+        else:  # both use the same servers, so these need the longer context of the two
+            longest = max(model.max_model_len, writer.max_model_len)
+            model = replace(model, max_model_len=longest)
     if args.fresh:
         for cfg, seed in todo:
             discard(cfg, seed, args.smoke)
@@ -128,7 +138,7 @@ def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper
         return
     for cfg, _ in todo:
         generate_missing(cfg, settings)
-    with _servers(searches[0].model, settings, stop) as urls:
+    with _servers(model, settings, stop) as urls:
         backend = make_backend(searches[0].model, urls)
         for cfg, seed in todo:
             path = optimize(
@@ -136,7 +146,8 @@ def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper
                 seed,
                 args.smoke,
                 backend=backend,
-                reflection_backend=writers[cfg.name],
+                reflection_backend=writers.get(cfg.name)
+                or make_backend(cfg.reflection_model, urls),
                 stop=stop,
                 runtime=_runtime(settings, urls),
             )

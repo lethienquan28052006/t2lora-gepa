@@ -1,7 +1,8 @@
 # Direction 01 on boolq: GEPA on the model with the frozen T2L adapter attached.
 name: 01_gepa_t2l_mistral_7b_boolq
 model: ../models/mistral_7b.yaml
-reflection_model: ../models/ollama_cloud.yaml
+reflection_model: ../models/mistral_7b_writer.yaml
+reflection_max_tokens: 2048
 task: boolq
 seed_instruction: Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.
 description: >-

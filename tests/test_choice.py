@@ -86,6 +86,9 @@ def test_configs_of_one_dataset_agree(task):
     for kind, arm in (("base", arms["a_base"]), ("t2l", arms["c_t2l"])):
         cfg = load_search(f"configs/searches/01_gepa_{kind}_mistral_7b_{task}.yaml")
         assert cfg.task == exp.task == task and cfg.sampling == exp.sampling
+        writer = cfg.reflection_model  # self-hosted: the same weights, on the same servers
+        assert (writer.backend, writer.model) == ("vllm", cfg.model.model)
+        assert writer.revision == cfg.model.revision
         assert (cfg.seed_instruction, cfg.description) == (arm.instruction, arm.description)
     quick = load_experiment(f"configs/experiments/01_prompt_test_mistral_7b_{task}.yaml")
     assert (quick.task, quick.split, quick.sampling) == (task, exp.split, exp.sampling)

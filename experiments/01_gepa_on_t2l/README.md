@@ -56,7 +56,8 @@ Prompt viết tay đã chốt trước, không sửa theo kết quả trên `dev
 ## Cách chạy
 
 Mỗi dataset chỉ chạy khi hướng 00 đã đạt trên dataset đó. Lệnh dưới đây là cho GSM8K; dataset khác thì thêm đuôi vào tên
-config, ví dụ `01_gepa_t2l_mistral_7b_boolq.yaml`. Cần `OLLAMA_API_KEY` trong `.env`.
+config, ví dụ `01_gepa_t2l_mistral_7b_boolq.yaml`. Mọi thứ
+chạy trên Mistral-7B tự host, không cần API key.
 
 1. Thử nhanh. Kết quả nằm trong `runs/`, không dùng cho thí nghiệm:
 
@@ -80,7 +81,9 @@ uv run t2lgepa run configs/experiments/01_gepa_on_t2l_mistral_7b.yaml && uv run 
 ## Thiết lập GEPA
 
 - Dùng thư viện `gepa` 0.1.4 của tác giả, giữ nguyên prompt phản tư và cách chọn ứng viên mặc định (không merge).
-- LLM viết lại prompt là `configs/models/ollama_cloud.yaml`. Đổi model này giữa B và D sẽ làm hỏng so sánh.
+- LLM viết lại prompt là chính Mistral-7B gốc, không gắn LoRA (`configs/models/mistral_7b_writer.yaml`), như nhau cho B và
+  D. Mistral-7B là LLM viết prompt khá yếu: nếu GEPA không cải thiện thì có thể do nó, chưa nói được là GEPA không
+  giúp.
 - Ngân sách 6000 câu trả lời mỗi lần tìm, như nhau cho B và D. Mỗi prompt mới được chấp nhận tốn 500 câu để đánh giá
   trên `opt_val`.
 - Mỗi lượt phản tư xem 10 câu, không phải 3 như paper: điểm ở đây chỉ có đúng hoặc sai, 3 câu cho quá ít thông tin.

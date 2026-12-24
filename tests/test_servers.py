@@ -105,6 +105,23 @@ def test_a_server_that_cannot_start_is_reported_and_the_other_stopped(
     assert not any(alive(p) for p in children(machine))
 
 
+def test_running_servers_with_a_short_context_are_refused(machine, tmp_path):
+    """GEPA's prompt writer reads more text than the experiments do."""
+    writer = replace(CFG, max_model_len=16384)
+    state = tmp_path / "s"
+    with (
+        servers.running(CFG, machine, Stopper(), state),
+        pytest.raises(ConfigError, match="t2lgepa down"),
+        servers.running(writer, machine, Stopper(), state),
+    ):
+        pass
+    with (
+        servers.running(writer, machine, Stopper(), state),
+        servers.running(CFG, machine, Stopper(), state) as urls,
+    ):
+        assert len(urls) == 2
+
+
 def test_a_foreign_program_on_the_port_is_never_used(machine, tmp_path):
     command = [sys.executable, "-m", "http.server", str(machine.port), "--bind", "127.0.0.1"]
     other = subprocess.Popen(command, cwd=tmp_path, stderr=subprocess.DEVNULL)

@@ -55,7 +55,13 @@ def plan(cfg: ModelConfig, settings: Settings, weights: str | Path) -> list[dict
             "VLLM_CACHE_ROOT": str(cache),
         }
         servers.append(
-            {"gpu": gpu.id, "url": f"http://127.0.0.1:{port}", "command": command, "env": env}
+            {
+                "gpu": gpu.id,
+                "url": f"http://127.0.0.1:{port}",
+                "command": command,
+                "env": env,
+                "max_model_len": cfg.max_model_len,
+            }
         )
     return servers
 
@@ -147,6 +153,11 @@ def running(
     them and always stops them again, also when the experiment fails or runs out of time."""
     servers = recorded(state)
     if servers:
+        if any(s.get("max_model_len", 0) < cfg.max_model_len for s in servers):
+            raise ConfigError(
+                f"the running servers have a context shorter than {cfg.max_model_len} tokens; "
+                "stop them with `t2lgepa down` and run this again"
+            )
         print(f"using running servers on GPU {', '.join(s['gpu'] for s in servers)}", flush=True)
         _wait_ready(servers, cfg.model, stop)
         yield [s["url"] for s in servers]
@@ -171,7 +182,7 @@ def running(
                     start_new_session=True,  # Ctrl-C must reach us first, not vLLM
                 )  # fmt: skip
             started.append({**server, "pid": process.pid, "process": process, "log": str(log)})
-            keep = ("pid", "gpu", "url", "log")
+            keep = ("pid", "gpu", "url", "log", "max_model_len")
             (state / "servers.json").write_text(
                 json.dumps([{k: s[k] for k in keep} for s in started])
             )

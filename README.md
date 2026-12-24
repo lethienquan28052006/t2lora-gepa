@@ -133,7 +133,7 @@ cp .env.example .env
 | `WEIGHTS_DIR` | Nơi tải weight về và cũng là nơi nạp lên, khoảng 17 GB |
 | `MODEL_PATH` | Để trống, hoặc trỏ tới thư mục đã có sẵn Mistral-7B-Instruct-v0.2 thì không tải nữa |
 | `HF_TOKEN` | Không bắt buộc |
-| `OLLAMA_API_KEY` | Cần cho GEPA (hướng 01) |
+| `OLLAMA_API_KEY` | Không cần. Chỉ dùng khi đổi LLM viết lại prompt sang Ollama Cloud |
 
 Weight tự tải ở lần chạy đầu và được ghim theo commit, checkpoint T2L được đối chiếu với script train của tác giả. Muốn
 tải trước:
@@ -178,7 +178,7 @@ Chạy GEPA (hướng 01): xem [experiments/01_gepa_on_t2l](experiments/01_gepa_
 
 - Mỗi câu trả lời được ghi xuống `runs/` ngay khi có, nên mất điện hay bị kill cũng chỉ mất các câu đang chạy dở.
 - Giờ tính từ lúc gõ lệnh, gồm cả thời gian tải và nạp model. Câu đang chạy dở được chờ xong, nên lúc dừng có thể trễ
-  vài giây; nếu đang chờ Ollama viết lại prompt thì có thể trễ vài phút.
+  vài giây; nếu đang viết lại prompt thì có thể trễ thêm một chút.
 - Lần sau được đổi GPU, VRAM và số GPU. Đổi config thí nghiệm hoặc phiên bản vLLM thì chương trình từ chối chạy tiếp,
   để không trộn câu trả lời của hai thiết lập.
 - `--fresh` không xóa gì, chỉ cất bản cũ sang một bên trong `runs/`.
@@ -202,7 +202,8 @@ thay đổi chưa commit.
 | Config | Chạy ở đâu | Gắn được LoRA của T2L | Dùng cho |
 |---|---|---|---|
 | `mistral_7b.yaml` | vLLM trên máy mình | Có | Mọi nhánh thí nghiệm |
-| `ollama_cloud.yaml` | ollama.com, cần API key | Không | LLM viết lại prompt trong GEPA |
+| `mistral_7b_writer.yaml` | Chung server với `mistral_7b.yaml`, không gắn LoRA | | LLM viết lại prompt trong GEPA |
+| `ollama_cloud.yaml` | ollama.com, cần API key | Không | LLM viết lại prompt mạnh hơn, nếu muốn |
 | `ollama_local.yaml` | Ollama trên máy mình | Không | Thử nhanh |
 
 Muốn dùng model khác thì tạo thêm file trong `configs/models/`. Mỗi thí nghiệm chỉ có một model config, nên các nhánh
