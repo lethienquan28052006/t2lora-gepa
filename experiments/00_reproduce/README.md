@@ -58,4 +58,15 @@ Vì mức tăng nhỏ so với sai số, `dev` được tăng từ 1000 lên 300
 
 **Lỗi trong cách chấm của mình, đã sửa.** Khi model từ chối trả lời, ví dụ "không đủ thông tin để biết câu nào (0, 1, 2, 3)
 đúng", bộ chấm lấy số cuối làm câu trả lời nên có lúc đúng nhờ may. Lỗi này nâng điểm model gốc, nhất là ở HellaSwag. Giờ
-từ chối hoặc nêu nhiều đáp án đều tính là sai. Phải chạy `uv run t2lgepa rescore` rồi mới dùng cột "Acc" của ba tập này.
+từ chối hoặc nêu nhiều đáp án đều tính là sai. Đã chấm lại và đọc bằng mắt 120 câu trả lời dài (`cham_diem.txt`), không thấy
+câu nào bị đọc nhầm.
+
+| Tập | T2L hơn gốc, cách chấm của T2L | T2L hơn gốc, cách đã sửa (95% CI) | Gốc không chọn đáp án | Gốc đúng, chỉ tính câu có chọn | T2L |
+|---|---|---|---|---|---|
+| BoolQ | +13,3 | +2,9 (+2,0 đến +3,8) | 3,0% | 84,3 | 84,7 |
+| HellaSwag | +18,0 | +10,9 (+10,1 đến +11,7) | 13,6% | 65,9 | 67,8 |
+| WinoGrande | +17,6 | +6,5 (+4,3 đến +8,7) | 4,5% | 59,2 | 63,0 |
+
+Phần lớn mức tăng của T2L đến từ việc trả lời đúng định dạng và chịu chọn đáp án. Cột "chỉ tính câu có chọn" chỉ để tham
+khảo, vì các câu bị từ chối có thể khó hơn. Prompt cũng có thể sửa hai lỗi này, nên nhánh A và B của hướng 01 là phép so
+quan trọng nhất.
