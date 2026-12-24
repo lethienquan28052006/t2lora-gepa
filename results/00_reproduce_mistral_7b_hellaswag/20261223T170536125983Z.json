@@ -92,24 +92,28 @@
   },
   "arms": {
     "base": {
-      "accuracy": 60.14738099980084,
+      "accuracy": 56.901015733917546,
       "accuracy_official": 49.86058554072894,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 1366
     },
     "t2l_desc1": {
-      "accuracy": 67.72555267874925,
+      "accuracy": 67.70563632742481,
       "accuracy_official": 67.72555267874925,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 3
     },
     "t2l_desc2": {
-      "accuracy": 68.02429794861581,
+      "accuracy": 67.98446524596694,
       "accuracy_official": 68.02429794861581,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 10
     },
     "t2l_desc3": {
-      "accuracy": 67.82513443537144,
+      "accuracy": 67.805218084047,
       "accuracy_official": 67.82513443537144,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 6
     }
   },
   "groups": {
@@ -117,7 +121,7 @@
       "arms": [
         "base"
       ],
-      "accuracy": 60.14738099980084,
+      "accuracy": 56.901015733917546,
       "accuracy_official": 49.86058554072894,
       "published": 49.64
     },
@@ -127,15 +131,16 @@
         "t2l_desc2",
         "t2l_desc3"
       ],
-      "accuracy": 67.8583283542455,
+      "accuracy": 67.83177321914626,
       "accuracy_official": 67.8583283542455,
       "published": 67.075,
       "delta_vs_baseline": [
-        7.7109473544446665,
-        6.8943769501427346,
-        8.504282015534754
+        10.930757485228707,
+        10.087631945827525,
+        11.74400849764323
       ]
     }
   },
-  "comparisons": []
+  "comparisons": [],
+  "rescored_commit": "6ddfac1d265ce8f67ea7ab8ee4dc78aa88d4e1ee"
 }

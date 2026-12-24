@@ -92,24 +92,28 @@
   },
   "arms": {
     "base": {
-      "accuracy": 82.56880733944953,
+      "accuracy": 81.7737003058104,
       "accuracy_official": 71.34556574923548,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 99
     },
     "t2l_desc1": {
       "accuracy": 85.04587155963303,
       "accuracy_official": 85.01529051987768,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 3
     },
     "t2l_desc2": {
       "accuracy": 84.4954128440367,
       "accuracy_official": 84.34250764525994,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 1
     },
     "t2l_desc3": {
       "accuracy": 84.5565749235474,
       "accuracy_official": 84.434250764526,
-      "truncated": 0
+      "truncated": 0,
+      "unreadable": 4
     }
   },
   "groups": {
@@ -117,7 +121,7 @@
       "arms": [
         "base"
       ],
-      "accuracy": 82.56880733944953,
+      "accuracy": 81.7737003058104,
       "accuracy_official": 71.34556574923548,
       "published": 71.56
     },
@@ -131,11 +135,12 @@
       "accuracy_official": 84.59734964322121,
       "published": 84.62,
       "delta_vs_baseline": [
-        2.130479102956167,
-        1.3047910295616716,
-        2.9765545361875634
+        2.9255861365953106,
+        2.0489296636085625,
+        3.7818552497451576
       ]
     }
   },
-  "comparisons": []
+  "comparisons": [],
+  "rescored_commit": "6ddfac1d265ce8f67ea7ab8ee4dc78aa88d4e1ee"
 }
