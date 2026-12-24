@@ -33,6 +33,30 @@ Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nh
 | 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | t2l (TB 3 nhánh, 67.71–67.98) | 67.83 | +10.93 [+10.09, +11.74] | 0.1% | 67.86 | 67.08 |
 | 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | base | 56.51 | baseline | 4.5% | 45.46 | 45.07 |
 | 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | t2l (TB 3 nhánh, 61.64–64.01) | 63.04 | +6.52 [+4.34, +8.71] | 0.0% | 63.01 | 63.14 |
+| 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | a_base | 86.03 | baseline | 1.0% | 76.30 |  |
+| 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | a_prompt | 85.30 | -0.73 [-1.33, -0.17] | 1.0% | 77.90 |  |
+| 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | c_t2l | 87.30 | +1.27 [+0.53, +2.07] | 0.0% | 87.20 |  |
+| 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | c_t2l_prompt | 87.43 | +1.40 [+0.63, +2.27] | 0.0% | 87.40 |  |
+| 01_prompt_test_mistral_7b_hellaswag | 20261224T014750971475Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | a_base | 58.03 | baseline | 9.6% | 51.23 |  |
+| 01_prompt_test_mistral_7b_hellaswag | 20261224T014750971475Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | a_prompt | 58.03 | +0.00 [-1.20, +1.30] | 5.7% | 55.87 |  |
+| 01_prompt_test_mistral_7b_hellaswag | 20261224T014750971475Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | c_t2l | 69.17 | +11.13 [+9.63, +12.63] | 0.0% | 69.17 |  |
+| 01_prompt_test_mistral_7b_hellaswag | 20261224T014750971475Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | c_t2l_prompt | 67.33 | +9.30 [+7.87, +10.77] | 0.0% | 67.33 |  |
+| 01_prompt_test_mistral_7b_winogrande | 20261224T022959618368Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | a_base | 58.33 | baseline | 4.2% | 40.53 |  |
+| 01_prompt_test_mistral_7b_winogrande | 20261224T022959618368Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | a_prompt | 55.57 | -2.77 [-4.27, -1.30] | 4.4% | 30.50 |  |
+| 01_prompt_test_mistral_7b_winogrande | 20261224T022959618368Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | c_t2l | 67.17 | +8.83 [+7.33, +10.40] | 0.0% | 67.17 |  |
+| 01_prompt_test_mistral_7b_winogrande | 20261224T022959618368Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | c_t2l_prompt | 66.27 | +7.93 [+6.40, +9.50] | 0.0% | 66.27 |  |
+
+| Thí nghiệm | Lần chạy | So sánh cặp | Chênh lệch, 95% CI |
+|---|---|---|---|
+| 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | c_t2l − a_prompt | +2.00 [+1.20, +2.87] |
+| 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | c_t2l_prompt − a_prompt | +2.13 [+1.33, +3.00] |
+| 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | c_t2l_prompt − c_t2l | +0.13 [-0.27, +0.53] |
+| 01_prompt_test_mistral_7b_hellaswag | 20261224T014750971475Z | c_t2l − a_prompt | +11.13 [+9.57, +12.73] |
+| 01_prompt_test_mistral_7b_hellaswag | 20261224T014750971475Z | c_t2l_prompt − a_prompt | +9.30 [+7.93, +10.80] |
+| 01_prompt_test_mistral_7b_hellaswag | 20261224T014750971475Z | c_t2l_prompt − c_t2l | -1.83 [-2.67, -1.07] |
+| 01_prompt_test_mistral_7b_winogrande | 20261224T022959618368Z | c_t2l − a_prompt | +11.60 [+9.80, +13.40] |
+| 01_prompt_test_mistral_7b_winogrande | 20261224T022959618368Z | c_t2l_prompt − a_prompt | +10.70 [+8.93, +12.50] |
+| 01_prompt_test_mistral_7b_winogrande | 20261224T022959618368Z | c_t2l_prompt − c_t2l | -0.90 [-1.80, +0.03] |
 
 ⚠️ = chạy khi code chưa commit, có thể không tái lập được.
 <!-- results:end -->
