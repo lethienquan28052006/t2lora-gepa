@@ -23,22 +23,23 @@ Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nh
 ## Kết quả
 
 <!-- results:start (sinh tự động bởi `t2lgepa report`, đừng sửa tay) -->
-| Thí nghiệm | Lần chạy | Model | Tập (n) | Nhánh | Acc | So với baseline, 95% CI | Acc (cách chấm của T2L) | T2L công bố |
-|---|---|---|---|---|---|---|---|---|
-| 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | base | 43.21 | baseline | 41.17 | 41.02 |
-| 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | t2l (TB 3 nhánh, 44.58–46.25) | 45.56 | +2.35 [-0.20, +4.93] | 44.45 | 44.11 |
-| 00_reproduce_mistral_7b_boolq | 20261223T165255102911Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/test (3270) | base | 81.77 | baseline | 71.35 | 71.56 |
-| 00_reproduce_mistral_7b_boolq | 20261223T165255102911Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/test (3270) | t2l (TB 3 nhánh, 84.50–85.05) | 84.70 | +2.93 [+2.05, +3.78] | 84.60 | 84.62 |
-| 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | base | 56.90 | baseline | 49.86 | 49.64 |
-| 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | t2l (TB 3 nhánh, 67.71–67.98) | 67.83 | +10.93 [+10.09, +11.74] | 67.86 | 67.08 |
-| 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | base | 56.51 | baseline | 45.46 | 45.07 |
-| 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | t2l (TB 3 nhánh, 61.64–64.01) | 63.04 | +6.52 [+4.34, +8.71] | 63.01 | 63.14 |
+| Thí nghiệm | Lần chạy | Model | Tập (n) | Nhánh | Acc | So với baseline, 95% CI | Không chọn đáp án | Acc (cách chấm của T2L) | T2L công bố |
+|---|---|---|---|---|---|---|---|---|---|
+| 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | base | 43.21 | baseline |  | 41.17 | 41.02 |
+| 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | t2l (TB 3 nhánh, 44.58–46.25) | 45.56 | +2.35 [-0.20, +4.93] |  | 44.45 | 44.11 |
+| 00_reproduce_mistral_7b_boolq | 20261223T165255102911Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/test (3270) | base | 81.77 | baseline | 3.0% | 71.35 | 71.56 |
+| 00_reproduce_mistral_7b_boolq | 20261223T165255102911Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/test (3270) | t2l (TB 3 nhánh, 84.50–85.05) | 84.70 | +2.93 [+2.05, +3.78] | 0.1% | 84.60 | 84.62 |
+| 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | base | 56.90 | baseline | 13.6% | 49.86 | 49.64 |
+| 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | t2l (TB 3 nhánh, 67.71–67.98) | 67.83 | +10.93 [+10.09, +11.74] | 0.1% | 67.86 | 67.08 |
+| 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | base | 56.51 | baseline | 4.5% | 45.46 | 45.07 |
+| 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | t2l (TB 3 nhánh, 61.64–64.01) | 63.04 | +6.52 [+4.34, +8.71] | 0.0% | 63.01 | 63.14 |
 
 ⚠️ = chạy khi code chưa commit, có thể không tái lập được.
 <!-- results:end -->
 
 "Acc" là cách chấm đã sửa lỗi (dấu phẩy hàng nghìn, câu trả lời như "Option 1"), dùng cho kết luận của mình. "Cách chấm của T2L" giữ nguyên
-code gốc, chỉ dùng để so với số công bố. CI chỉ tính nhiễu do chọn câu hỏi, không tính nhiễu giữa các seed.
+code gốc, chỉ dùng để so với số công bố. "Không chọn đáp án" là tỉ lệ câu model từ chối hoặc nêu nhiều
+đáp án, chỉ có ở tập trắc nghiệm. CI chỉ tính nhiễu do chọn câu hỏi, không tính nhiễu giữa các seed.
 
 ## Dataset
 

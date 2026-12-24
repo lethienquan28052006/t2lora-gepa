@@ -87,3 +87,9 @@ def test_configs_of_one_dataset_agree(task):
         cfg = load_search(f"configs/searches/01_gepa_{kind}_mistral_7b_{task}.yaml")
         assert cfg.task == exp.task == task and cfg.sampling == exp.sampling
         assert (cfg.seed_instruction, cfg.description) == (arm.instruction, arm.description)
+    quick = load_experiment(f"configs/experiments/01_prompt_test_mistral_7b_{task}.yaml")
+    assert (quick.task, quick.split, quick.sampling) == (task, exp.split, exp.sampling)
+    test = {a.name: a for a in quick.arms}
+    assert test["a_base"] == arms["a_base"] and test["c_t2l"] == arms["c_t2l"]
+    assert test["a_prompt"].instruction == test["c_t2l_prompt"].instruction
+    assert test["c_t2l_prompt"].description == test["c_t2l"].description

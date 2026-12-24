@@ -28,6 +28,31 @@ Các tập này không giao nhau.
 Với BoolQ, HellaSwag và WinoGrande, câu hỏi gốc của T2L đã dặn "không giải thích". GEPA chỉ sửa được system message nên
 phải viết prompt đi cùng câu dặn đó.
 
+## Chạy trước: prompt viết tay có thay được T2L không
+
+Hướng 00 cho thấy T2L chủ yếu giúp model chịu chọn đáp án và viết đúng định dạng. Prompt cũng có thể làm được điều đó, nên
+thử trước khi tốn ngân sách cho GEPA. Bốn nhánh, trên `dev` (3000 câu) của BoolQ, HellaSwag, WinoGrande, không cần Ollama:
+
+| | Prompt ngắn (như nhánh A, C) | Prompt viết tay "luôn chọn một đáp án, không từ chối" |
+|---|---|---|
+| Model gốc | `a_base` | `a_prompt` |
+| + T2L | `c_t2l` | `c_t2l_prompt` |
+
+```bash
+uv run t2lgepa run configs/experiments/01_prompt_test_mistral_7b_*.yaml --max-hours 5 && uv run t2lgepa report
+```
+
+Cách đọc, chốt trước khi có kết quả (95% CI của chênh lệch):
+
+| Kết quả | Kết luận |
+|---|---|
+| CI của `c_t2l` − `a_prompt` nằm hẳn trên 0 | T2L có thứ mà prompt này không thay được, làm tiếp GEPA trên tập đó |
+| CI nằm hẳn dưới 0 | Prompt viết tay đã hơn T2L trên tập đó |
+| CI chứa 0 | Chưa phân biệt được; CI hẹp quanh 0 nghĩa là lợi ích của T2L chủ yếu là định dạng |
+| CI của `c_t2l_prompt` − `c_t2l` nằm hẳn trên 0 | Model có LoRA vẫn nghe prompt, GEPA có dư địa |
+
+Prompt viết tay đã chốt trước, không sửa theo kết quả trên `dev`.
+
 ## Cách chạy
 
 Mỗi dataset chỉ chạy khi hướng 00 đã đạt trên dataset đó. Lệnh dưới đây là cho GSM8K; dataset khác thì thêm đuôi vào tên
