@@ -27,6 +27,12 @@ Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nh
 |---|---|---|---|---|---|---|---|---|
 | 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | base | 43.21 | baseline | 41.17 | 41.02 |
 | 00_reproduce_mistral_7b | 20261223T160358279035Z ⚠️ | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/test (1319) | t2l (TB 3 nhánh, 44.58–46.25) | 45.56 | +2.35 [-0.20, +4.93] | 44.45 | 44.11 |
+| 00_reproduce_mistral_7b_boolq | 20261223T165255102911Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/test (3270) | base | 82.57 | baseline | 71.35 | 71.56 |
+| 00_reproduce_mistral_7b_boolq | 20261223T165255102911Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/test (3270) | t2l (TB 3 nhánh, 84.50–85.05) | 84.70 | +2.13 [+1.30, +2.98] | 84.60 | 84.62 |
+| 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | base | 60.15 | baseline | 49.86 | 49.64 |
+| 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | t2l (TB 3 nhánh, 67.73–68.02) | 67.86 | +7.71 [+6.89, +8.50] | 67.86 | 67.08 |
+| 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | base | 57.70 | baseline | 45.46 | 45.07 |
+| 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | t2l (TB 3 nhánh, 61.64–64.01) | 63.04 | +5.34 [+3.16, +7.50] | 63.01 | 63.14 |
 
 ⚠️ = chạy khi code chưa commit, có thể không tái lập được.
 <!-- results:end -->

@@ -1,0 +1,141 @@
+{
+  "experiment": "00_reproduce_mistral_7b_hellaswag",
+  "run_id": "20261223T170536125983Z",
+  "date": "2026-12-23T17:05:36+00:00",
+  "commit": "9fc6afd30d938f032f3d4deefc1a18219fb8e978",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-23T17:05:36+00:00",
+      "commit": "9fc6afd30d938f032f3d4deefc1a18219fb8e978",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 30.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 10042,
+  "partial": false,
+  "config": {
+    "name": "00_reproduce_mistral_7b_hellaswag",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "hellaswag",
+    "split": "test",
+    "arms": [
+      {
+        "name": "base",
+        "group": "base",
+        "instruction": "",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc1",
+        "group": "t2l",
+        "instruction": "",
+        "description": "This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc2",
+        "group": "t2l",
+        "instruction": "",
+        "description": "This task asks you to select a suitable conclusion for an unfinished narrative or instructional content. It tests your comprehension and reasoning skills as you assess how well each option aligns with the given text.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc3",
+        "group": "t2l",
+        "instruction": "",
+        "description": "Your task involves completing an incomplete passage by selecting the ending that logically continues the context provided. This requires reading comprehension and the ability to infer meaning from a text.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "base",
+    "published": {
+      "base": 49.64,
+      "t2l": 67.075
+    },
+    "comparisons": []
+  },
+  "arms": {
+    "base": {
+      "accuracy": 60.14738099980084,
+      "accuracy_official": 49.86058554072894,
+      "truncated": 0
+    },
+    "t2l_desc1": {
+      "accuracy": 67.72555267874925,
+      "accuracy_official": 67.72555267874925,
+      "truncated": 0
+    },
+    "t2l_desc2": {
+      "accuracy": 68.02429794861581,
+      "accuracy_official": 68.02429794861581,
+      "truncated": 0
+    },
+    "t2l_desc3": {
+      "accuracy": 67.82513443537144,
+      "accuracy_official": 67.82513443537144,
+      "truncated": 0
+    }
+  },
+  "groups": {
+    "base": {
+      "arms": [
+        "base"
+      ],
+      "accuracy": 60.14738099980084,
+      "accuracy_official": 49.86058554072894,
+      "published": 49.64
+    },
+    "t2l": {
+      "arms": [
+        "t2l_desc1",
+        "t2l_desc2",
+        "t2l_desc3"
+      ],
+      "accuracy": 67.8583283542455,
+      "accuracy_official": 67.8583283542455,
+      "published": 67.075,
+      "delta_vs_baseline": [
+        7.7109473544446665,
+        6.8943769501427346,
+        8.504282015534754
+      ]
+    }
+  },
+  "comparisons": []
+}
