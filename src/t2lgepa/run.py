@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import random
 import subprocess
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 from t2lgepa.backends import Backend, Request, make_backend
 from t2lgepa.checkpoint import AnswerLog, Stopper, attached, fingerprint
@@ -57,6 +60,11 @@ def summarise(exp: Experiment, scores: dict[str, list[dict]]) -> dict:
             "accuracy": 100 * sum(r["correct"] for r in rows) / len(rows),
             "accuracy_official": 100 * sum(r["correct_official"] for r in rows) / len(rows),
             "truncated": sum(r["finish_reason"] == "length" for r in rows),
+            **(
+                {"unreadable": sum(r["unreadable"] for r in rows)}
+                if "unreadable" in rows[0]
+                else {}
+            ),
         }
         for name, rows in scores.items()
     }
@@ -109,6 +117,66 @@ def finished_run(exp: Experiment, limit: int | None = None, root: str | Path = "
     n = len(get_task(exp.task).load(exp.split, root / "data")[:limit])
     same = state["fingerprint"] == fingerprint(with_prompts(exp, root), limit=limit)
     return same and json.loads(summary.read_text(encoding="utf-8"))["n"] == n
+
+
+def _scores(task: Any, example: Any, output: str) -> dict[str, bool]:
+    scores = {
+        "correct": task.score(example, output),
+        "correct_official": task.score_official(example, output),
+    }
+    if hasattr(task, "read"):
+        scores["unreadable"] = task.read(output) is None
+    return scores
+
+
+def _write_rows(path: Path, rows: list[dict]) -> None:
+    with path.open("w", encoding="utf-8") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def rescore(root: str | Path = ".", samples: str | Path | None = None) -> None:
+    """Score the saved answers of every result again, after a change to a scorer.
+
+    `samples` is a file for answers that are easy to misread, to check the scorer by eye.
+    """
+    root = Path(root)
+    shown = []
+    for path in sorted((root / "results").glob("*/*.json")):
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        raw_dir = root / "runs" / summary["experiment"] / summary["run_id"]
+        files = {arm: raw_dir / f"{arm}.jsonl" for arm in summary["arms"]}
+        if not all(file.exists() for file in files.values()):
+            print(f"{path}: skipped, its answers are not on this machine")
+            continue
+        cfg = summary["config"]
+        task = get_task(cfg["task"])
+        examples = {ex.id: ex for ex in task.load(cfg["split"], root / "data")}
+        scores = {}
+        for arm, file in files.items():
+            rows = [json.loads(line) for line in file.open(encoding="utf-8")]
+            scores[arm] = [{**r, **_scores(task, examples[r["id"]], r["output"])} for r in rows]
+        exp = SimpleNamespace(
+            arms=[SimpleNamespace(**arm) for arm in cfg["arms"]],
+            baseline=cfg["baseline"],
+            published=cfg["published"],
+            comparisons=cfg["comparisons"],
+        )
+        new = summarise(exp, scores)
+        if hasattr(task, "read"):
+            wordy = [r for r in scores[exp.baseline] if len(r["output"].strip()) > 12]
+            for r in random.Random(0).sample(wordy, min(40, len(wordy))):
+                read = task.read(r["output"])
+                shown.append(f"{cfg['task']} | read {read} | {r['output'].strip()[:600]!r}")
+        for arm, rows in scores.items():
+            _write_rows(files[arm], rows)
+        for arm, entry in new["arms"].items():
+            old = summary["arms"][arm]["accuracy"]
+            unread = f", {entry['unreadable']} unreadable" if "unreadable" in entry else ""
+            print(f"{summary['experiment']} {arm}: {old:.2f} -> {entry['accuracy']:.2f}{unread}")
+        write_json(path, {**summary, **new, "rescored_commit": git("rev-parse", "HEAD")})
+    if samples:
+        Path(samples).write_text("\n".join(shown) + "\n", encoding="utf-8")
 
 
 def open_run(
@@ -227,14 +295,11 @@ def run(
                     "output": out.text,
                     "finish_reason": out.finish_reason,
                     "completion_tokens": out.completion_tokens,
-                    "correct": task.score(ex, out.text),
-                    "correct_official": task.score_official(ex, out.text),
+                    **_scores(task, ex, out.text),
                 }
                 for ex, out in zip(examples, outputs)
             ]
-            with (raw_dir / f"{arm.name}.jsonl").open("w", encoding="utf-8") as handle:
-                for row in rows:
-                    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            _write_rows(raw_dir / f"{arm.name}.jsonl", rows)
             scores[arm.name] = rows
             accuracy = 100 * sum(r["correct"] for r in rows) / len(rows)
             print(f"{arm.name}: {accuracy:.2f}% on {len(rows)} items", flush=True)

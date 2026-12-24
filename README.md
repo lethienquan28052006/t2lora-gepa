@@ -11,7 +11,7 @@ Nghiên cứu cách kết hợp hai phương pháp:
 
 | # | Hướng | Trạng thái | Kết luận |
 |---|---|---|---|
-| [00](experiments/00_reproduce/README.md) | Tái lập model gốc và T2L | GSM8K đạt; 3 tập còn lại chờ chạy | GSM8K: 41,17 → 44,45, tác giả công bố 41,02 → 44,11 |
+| [00](experiments/00_reproduce/README.md) | Tái lập model gốc và T2L | Đạt trên cả 4 tập | GSM8K: 41,17 → 44,45, tác giả công bố 41,02 → 44,11 |
 | [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Code xong (nhánh A–E), chưa chạy | |
 | [02](experiments/02_description_test/README.md) | Mô tả có ảnh hưởng đến LoRA không | Code xong, chưa chạy | |
 | 03 | GEPA tối ưu mô tả đưa vào T2L | Chờ 02 | |
@@ -157,6 +157,7 @@ Chạy GEPA (hướng 01): xem [experiments/01_gepa_on_t2l](experiments/01_gepa_
 - Lần sau được đổi GPU, VRAM và số GPU. Đổi config thí nghiệm hoặc phiên bản vLLM thì chương trình từ chối chạy tiếp,
   để không trộn câu trả lời của hai thiết lập.
 - `--fresh` không xóa gì, chỉ cất bản cũ sang một bên trong `runs/`.
+- Khi sửa cách chấm điểm, `uv run t2lgepa rescore` chấm lại mọi câu trả lời đã lưu, không cần GPU.
 - Khi tạm dừng, lệnh trả về mã 75 nên phần sau `&&` không chạy.
 
 Muốn giữ server bật giữa nhiều lần chạy thì mở `uv run t2lgepa serve` ở một terminal riêng; `run` và `optimize` sẽ dùng

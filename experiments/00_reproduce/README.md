@@ -53,3 +53,9 @@ thước, vì T2L chỉ dùng kích thước của nó.
 - Ba mô tả đạt 44,58–46,25, chưa đủ để nói mô tả nào tốt hơn.
 
 Vì mức tăng nhỏ so với sai số, `dev` được tăng từ 1000 lên 3000 câu và thêm BoolQ, HellaSwag, WinoGrande.
+
+**2026-12-24, BoolQ, HellaSwag, WinoGrande: đạt.** Theo cách chấm của T2L, mọi số lệch công bố dưới 1 điểm.
+
+**Lỗi trong cách chấm của mình, đã sửa.** Khi model từ chối trả lời, ví dụ "không đủ thông tin để biết câu nào (0, 1, 2, 3)
+đúng", bộ chấm lấy số cuối làm câu trả lời nên có lúc đúng nhờ may. Lỗi này nâng điểm model gốc, nhất là ở HellaSwag. Giờ
+từ chối hoặc nêu nhiều đáp án đều tính là sai. Phải chạy `uv run t2lgepa rescore` rồi mới dùng cột "Acc" của ba tập này.

@@ -32,6 +32,10 @@ class Example:
     group: str  # items about the same text; never spread over two splits
 
 
+_REFUSAL = re.compile(
+    r"not (?:provide |contain |give |have )?(?:enough|sufficient)|cannot|can't|not possible"
+    r"|impossible|unable|not clear|unclear|none of|neither|(?:both|all)\b[^.]* incorrect"
+)
 _BOOL = {"true": "true", "yes": "true", "false": "false", "no": "false"}
 
 
@@ -80,20 +84,56 @@ class ChoiceTask:
         return self.read(output) == example.gold
 
     def read(self, output: str) -> str | None:
-        """The label an answer gives, whether it is bare, explained, or at the end of reasoning."""
-        words = _BOOL if self.labels == ("true", "false") else {x: x for x in self.labels}
-        label = rf"[\s*`'\"(\[]*(?:(?:option|ending|choice|number)\s+)?[\s*`'\"(\[]*({'|'.join(words)})\b(?!\.\d)"
-        text = output.strip().lower()
-        stated = re.findall(rf"\b(?:answer|option|ending|choice)(?:\s+is|\s*:)\s*:?{label}", text)
+        """The label an answer commits to; None for a refusal or several labels.
+
+        Labels in passing do not count ("none of the endings (0, 1, 2, 3)", "2 cups"), because a
+        guess from those is sometimes right by luck.
+        """
+        boolean = self.labels == ("true", "false")
+        words = _BOOL if boolean else {x: x for x in self.labels}
+        one = "|".join(words)
+        text = output.strip().lower().replace("’", "'")
+        # "0, 1, or 2" and "true or false" name the choices and pick none.
+        text = re.sub(rf"\b(?:{one})\b(?:\W{{1,4}}(?:(?:or|and)\W{{1,3}})?(?:option )?(?:{one})\b)+",
+                      "_", text) if not boolean else re.sub(
+                      r"\b(?:true|yes)\W{1,3}(?:or|/)?\W{0,3}(?:false|no)\b", "_", text)  # fmt: skip
+        if boolean:
+            text = re.sub(r"(?:\bnot|n't) (?:\w+ )?(true|false)\b",
+                          lambda m: "false" if m[1] == "true" else "true", text)  # fmt: skip
+        mark = r"[\s*`'\"(\[]*"
+        noun = r"(?:option|ending|choice|number)"
+        label = rf"{mark}(?:{noun}\s+)?{mark}({one})\b(?!\.\d)"
+        be = r"(?:is|would be|should be|must be)"
+        stated = [
+            (m.start(), m[1])
+            for pattern in (
+                rf"\b(?:answer|{noun})(?:\s+{be}|\s*:)\s*:?{label}",
+                # "option 1 (phone) would be the correct answer"
+                (
+                    rf"(?<![\w.,-])({one})\b[^\w.]{{0,3}}(?:\s*\([^)]*\))?\s+{be}\s+the\s+"
+                    r"(?:\w+\s+)?(?:correct|best|right|answer)"
+                ),
+            )
+            for m in re.finditer(pattern, text)
+        ]
         if stated:
-            return words[stated[-1]]
-        # Alone at the start: "1", "Option 1: garage", but not "Option 1 is wrong".
+            return words[max(stated)[1]]
+        # Alone at the start ("1", "Option 1: garage", not "Option 1 is wrong"), or as last line.
         if first := re.match(rf"{label}(?=\s*(?:[^\w\s]|\n|$))", text):
-            return words[first.group(1)]
-        found = re.findall(rf"(?<![\w.,-])({'|'.join(words)})\b(?!\.\d)", text)
-        # "no" and "yes" are ordinary words, so they count only without a true or false.
-        found = [w for w in found if w in self.labels] or found
-        return words[found[-1]] if found else None
+            return words[first[1]]
+        if last := re.search(rf"\n{label}\W*$", text):
+            return words[last[1]]
+        if _REFUSAL.search(text):
+            return None
+        # Otherwise one label, named as such, in the last sentence that names any.
+        named = (
+            r"\b(true|false)\b" if boolean else rf"(?:\b{noun}\s+{mark}|[`*'\"])({one})\b(?!\.\d)"
+        )
+        for sentence in reversed(re.split(r"[.!?]\s+|\n+", text)):
+            if found := set(re.findall(named, sentence)):
+                every = found if boolean else set(re.findall(rf"\b({one})\b(?!\.\d)", sentence))
+                return found.pop() if len(every) == 1 else None
+        return None
 
     def feedback(self, example: Example, output: str, finish_reason: str) -> str:
         """What GEPA's reflection LLM is told about one answer."""

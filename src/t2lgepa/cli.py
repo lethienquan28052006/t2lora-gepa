@@ -1,4 +1,4 @@
-"""t2lgepa run | optimize | report | serve | down | loras | download | check"""
+"""t2lgepa run | optimize | report | rescore | serve | down | loras | download | check"""
 
 from __future__ import annotations
 
@@ -50,6 +50,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seeds", type=int, nargs="+", default=[0])
     p.add_argument("--smoke", action="store_true", help="tiny search, not saved in prompts/")
     sub.add_parser("report", help="rebuild the results table of README.md")
+    p = sub.add_parser("rescore", help="score saved answers again; needs no GPU")
+    p.add_argument("--samples", help="also write answers to this file, to check the scorer")
     p = sub.add_parser("serve", parents=[gpus, timed], help="only start the servers")
     p.add_argument("model_config", nargs="?", default=MISTRAL)
     p.add_argument("--dry-run", action="store_true", help="print the commands, start nothing")
@@ -166,6 +168,10 @@ def main(argv: list[str] | None = None) -> int:
             optimize_command(args, settings, stop)
         elif args.cmd == "serve":
             serve_command(args, settings, stop)
+        elif args.cmd == "rescore":
+            from t2lgepa.run import rescore
+
+            rescore(samples=args.samples)
         elif args.cmd == "down":
             print(f"{down()} servers stopped")
         elif args.cmd == "loras":
