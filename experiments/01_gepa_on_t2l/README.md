@@ -96,4 +96,16 @@ CI trong bảng chỉ tính nhiễu do chọn câu hỏi. Khoảng "thấp nhấ
 
 ## Nhật ký
 
-Chưa chạy.
+**2026-12-24, prompt viết tay không thay được T2L.** Trên `dev`, 3000 câu mỗi tập:
+
+| Tập | `a_base` | `a_prompt` | `c_t2l` | `c_t2l_prompt` | `c_t2l` − `a_prompt` | `c_t2l_prompt` − `c_t2l` |
+|---|---|---|---|---|---|---|
+| BoolQ | 86,03 | 85,30 | 87,30 | 87,43 | +2,00 (+1,20 đến +2,87) | +0,13 (−0,27 đến +0,53) |
+| HellaSwag | 58,03 | 58,03 | 69,17 | 67,33 | +11,13 (+9,57 đến +12,73) | −1,83 (−2,67 đến −1,07) |
+| WinoGrande | 58,33 | 55,57 | 67,17 | 66,27 | +11,60 (+9,80 đến +13,40) | −0,90 (−1,80 đến +0,03) |
+
+- Theo cách đọc đã chốt: làm tiếp GEPA trên cả ba tập. Không tập nào cho thấy prompt giúp thêm model đã có LoRA.
+- Dự đoán "T2L chủ yếu chỉ sửa định dạng" không đúng với HellaSwag và WinoGrande. Kể cả khi chỉ tính câu mà `a_base` chịu
+  chọn đáp án, T2L vẫn hơn 5,0 và 6,3 điểm. Với BoolQ thì chỉ hơn 0,4 điểm.
+- Prompt viết tay chỉ giảm tỉ lệ không chọn đáp án ở HellaSwag (9,6% → 5,7%), điểm vẫn không tăng.
+- Mới thử một prompt viết tay, nên chưa nói được prompt do GEPA tìm ra cũng sẽ thua T2L.

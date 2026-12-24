@@ -67,6 +67,6 @@ câu nào bị đọc nhầm.
 | HellaSwag | +18,0 | +10,9 (+10,1 đến +11,7) | 13,6% | 65,9 | 67,8 |
 | WinoGrande | +17,6 | +6,5 (+4,3 đến +8,7) | 4,5% | 59,2 | 63,0 |
 
-Phần lớn mức tăng của T2L đến từ việc trả lời đúng định dạng và chịu chọn đáp án. Cột "chỉ tính câu có chọn" chỉ để tham
+(Phép thử ở hướng 01 sau đó cho thấy nhận định dưới đây không đúng với HellaSwag và WinoGrande.) Phần lớn mức tăng của T2L đến từ việc trả lời đúng định dạng và chịu chọn đáp án. Cột "chỉ tính câu có chọn" chỉ để tham
 khảo, vì các câu bị từ chối có thể khó hơn. Prompt cũng có thể sửa hai lỗi này, nên nhánh A và B của hướng 01 là phép so
 quan trọng nhất.

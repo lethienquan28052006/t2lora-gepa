@@ -12,7 +12,7 @@ Nghiên cứu cách kết hợp hai phương pháp:
 | # | Hướng | Trạng thái | Kết luận |
 |---|---|---|---|
 | [00](experiments/00_reproduce/README.md) | Tái lập model gốc và T2L | Đạt trên cả 4 tập | GSM8K: 41,17 → 44,45, tác giả công bố 41,02 → 44,11 |
-| [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Code xong (nhánh A–E), chưa chạy | |
+| [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Chưa chạy GEPA | Một prompt viết tay không thay được T2L (thua 2–12 điểm) |
 | [02](experiments/02_description_test/README.md) | Mô tả có ảnh hưởng đến LoRA không | Code xong, chưa chạy | |
 | 03 | GEPA tối ưu mô tả đưa vào T2L | Chờ 02 | |
 | 04 | Tối ưu cả mô tả lẫn instruction | Chờ 01 hoặc 03 có cải thiện | |
