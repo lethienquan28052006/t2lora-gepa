@@ -1,0 +1,146 @@
+{
+  "experiment": "00_reproduce_mistral_7b_winogrande",
+  "run_id": "20261223T175653989252Z",
+  "date": "2026-12-23T17:56:53+00:00",
+  "commit": "9fc6afd30d938f032f3d4deefc1a18219fb8e978",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-23T17:56:53+00:00",
+      "commit": "9fc6afd30d938f032f3d4deefc1a18219fb8e978",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 30.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 1267,
+  "partial": false,
+  "config": {
+    "name": "00_reproduce_mistral_7b_winogrande",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "winogrande",
+    "split": "test",
+    "arms": [
+      {
+        "name": "base",
+        "group": "base",
+        "instruction": "",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc1",
+        "group": "t2l",
+        "instruction": "",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc2",
+        "group": "t2l",
+        "instruction": "",
+        "description": "This task requires synthesizing information from concise textual scenarios to identify crucial elements that drive the narrative forward.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc3",
+        "group": "t2l",
+        "instruction": "",
+        "description": "The goal is to evaluate descriptions and select the entity that best aligns with the sentiments or actions presented in the scenario.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "base",
+    "published": {
+      "base": 45.07,
+      "t2l": 63.14
+    },
+    "comparisons": []
+  },
+  "arms": {
+    "base": {
+      "accuracy": 56.51144435674822,
+      "accuracy_official": 45.461720599842145,
+      "truncated": 0,
+      "unreadable": 57
+    },
+    "t2l_desc1": {
+      "accuracy": 64.00947119179163,
+      "accuracy_official": 64.00947119179163,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "t2l_desc2": {
+      "accuracy": 61.64167324388319,
+      "accuracy_official": 61.562746645619576,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "t2l_desc3": {
+      "accuracy": 63.45698500394633,
+      "accuracy_official": 63.45698500394633,
+      "truncated": 0,
+      "unreadable": 0
+    }
+  },
+  "groups": {
+    "base": {
+      "arms": [
+        "base"
+      ],
+      "accuracy": 56.51144435674822,
+      "accuracy_official": 45.461720599842145,
+      "published": 45.07
+    },
+    "t2l": {
+      "arms": [
+        "t2l_desc1",
+        "t2l_desc2",
+        "t2l_desc3"
+      ],
+      "accuracy": 63.036043146540386,
+      "accuracy_official": 63.00973428045251,
+      "published": 63.14,
+      "delta_vs_baseline": [
+        6.524598789792159,
+        4.340962904498816,
+        8.708234675085503
+      ]
+    }
+  },
+  "comparisons": [],
+  "rescored_commit": "6ddfac1d265ce8f67ea7ab8ee4dc78aa88d4e1ee"
+}

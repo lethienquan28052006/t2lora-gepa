@@ -1,4 +1,4 @@
-"""t2lgepa run | optimize | report | serve | down | loras | download | check"""
+"""t2lgepa run | optimize | report | rescore | serve | down | loras | download | check"""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import argparse
 import sys
 import time
 from contextlib import nullcontext
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from dotenv import load_dotenv
 
@@ -42,14 +42,16 @@ def build_parser() -> argparse.ArgumentParser:
     fresh = argparse.ArgumentParser(add_help=False)
     fresh.add_argument("--fresh", action="store_true", help="start over instead of resuming")
 
-    p = sub.add_parser("run", parents=[gpus, timed, fresh], help="run or resume an experiment")
-    p.add_argument("experiment")
+    p = sub.add_parser("run", parents=[gpus, timed, fresh], help="run or resume experiments")
+    p.add_argument("experiments", nargs="+")
     p.add_argument("--limit", type=int, help="smoke test on N items; kept out of the README table")
     p = sub.add_parser("optimize", parents=[gpus, timed, fresh], help="run or resume GEPA searches")
     p.add_argument("searches", nargs="+")
     p.add_argument("--seeds", type=int, nargs="+", default=[0])
     p.add_argument("--smoke", action="store_true", help="tiny search, not saved in prompts/")
     sub.add_parser("report", help="rebuild the results table of README.md")
+    p = sub.add_parser("rescore", help="score saved answers again; needs no GPU")
+    p.add_argument("--samples", help="also write answers to this file, to check the scorer")
     p = sub.add_parser("serve", parents=[gpus, timed], help="only start the servers")
     p.add_argument("model_config", nargs="?", default=MISTRAL)
     p.add_argument("--dry-run", action="store_true", help="print the commands, start nothing")
@@ -76,21 +78,36 @@ def _runtime(settings: Settings, urls: list[str]) -> dict:
 
 
 def run_command(args: argparse.Namespace, settings: Settings, stop: Stopper) -> None:
-    from t2lgepa.run import run, with_prompts
+    from t2lgepa.run import finished_run, run, with_prompts
 
-    exp = load_experiment(args.experiment)
-    with_prompts(exp)  # fail before starting anything if GEPA has not finished
-    generate_missing(exp, settings)
-    with _servers(exp.model, settings, stop) as urls:
-        path = run(
-            exp,
-            args.limit,
-            backend=make_backend(exp.model, urls),
-            stop=stop,
-            fresh=args.fresh,
-            runtime=_runtime(settings, urls),
-        )
-    print("summary:", path)
+    experiments = [load_experiment(path) for path in args.experiments]
+    if len({exp.model for exp in experiments}) != 1:
+        raise ConfigError("experiments run together must use the same model")
+    for exp in experiments:
+        with_prompts(exp)  # fail before starting anything if GEPA has not finished
+    todo = experiments
+    if len(experiments) > 1 and not args.fresh:
+        # Repeating the command after a pause must not measure the finished ones again.
+        todo = [exp for exp in experiments if not finished_run(exp, args.limit)]
+        for exp in experiments:
+            if exp not in todo:
+                print(f"{exp.name}: already finished; run it alone to repeat it", flush=True)
+    if not todo:
+        return
+    for exp in todo:
+        generate_missing(exp, settings)
+    with _servers(todo[0].model, settings, stop) as urls:
+        backend = make_backend(todo[0].model, urls)
+        for exp in todo:
+            path = run(
+                exp,
+                args.limit,
+                backend=backend,
+                stop=stop,
+                fresh=args.fresh,
+                runtime=_runtime(settings, urls),
+            )
+            print("summary:", path, flush=True)
 
 
 def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper) -> None:
@@ -100,8 +117,18 @@ def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper
     if len({cfg.model for cfg in searches}) != 1:
         raise ConfigError("searches run together must use the same model")
     todo = [(cfg, seed) for seed in args.seeds for cfg in searches]
+    model = searches[0].model
     # Before anything is started or moved aside: a missing API key must not cost a server start.
-    writers = {cfg.name: make_backend(cfg.reflection_model) for cfg in searches}
+    writers = {}
+    for cfg in searches:
+        writer = cfg.reflection_model
+        if writer.backend != "vllm":
+            writers[cfg.name] = make_backend(writer)
+        elif (writer.model, writer.revision) != (model.model, model.revision):
+            raise ConfigError("a self-hosted reflection_model must be the optimised model itself")
+        else:  # both use the same servers, so these need the longer context of the two
+            longest = max(model.max_model_len, writer.max_model_len)
+            model = replace(model, max_model_len=longest)
     if args.fresh:
         for cfg, seed in todo:
             discard(cfg, seed, args.smoke)
@@ -111,7 +138,7 @@ def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper
         return
     for cfg, _ in todo:
         generate_missing(cfg, settings)
-    with _servers(searches[0].model, settings, stop) as urls:
+    with _servers(model, settings, stop) as urls:
         backend = make_backend(searches[0].model, urls)
         for cfg, seed in todo:
             path = optimize(
@@ -119,7 +146,8 @@ def optimize_command(args: argparse.Namespace, settings: Settings, stop: Stopper
                 seed,
                 args.smoke,
                 backend=backend,
-                reflection_backend=writers[cfg.name],
+                reflection_backend=writers.get(cfg.name)
+                or make_backend(cfg.reflection_model, urls),
                 stop=stop,
                 runtime=_runtime(settings, urls),
             )
@@ -151,6 +179,10 @@ def main(argv: list[str] | None = None) -> int:
             optimize_command(args, settings, stop)
         elif args.cmd == "serve":
             serve_command(args, settings, stop)
+        elif args.cmd == "rescore":
+            from t2lgepa.run import rescore
+
+            rescore(samples=args.samples)
         elif args.cmd == "down":
             print(f"{down()} servers stopped")
         elif args.cmd == "loras":

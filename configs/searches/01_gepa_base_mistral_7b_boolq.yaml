@@ -1,0 +1,12 @@
+# Direction 01 on boolq: GEPA on the original model.
+name: 01_gepa_base_mistral_7b_boolq
+model: ../models/mistral_7b.yaml
+reflection_model: ../models/mistral_7b_writer.yaml
+reflection_max_tokens: 2048
+task: boolq
+seed_instruction: Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+budget: 6000
+# The paper uses 3. Our score is only right or wrong, so 3 answers would say very little.
+minibatch: 10

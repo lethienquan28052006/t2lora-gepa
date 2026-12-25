@@ -1,0 +1,69 @@
+# Direction 02 on winogrande: see 02_description_test_mistral_7b.yaml.
+name: 02_description_test_mistral_7b_winogrande
+model: ../models/mistral_7b.yaml
+task: winogrande
+split: dev
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+arms:
+  - name: base
+
+  # All written by the T2L authors: the three used in their evaluation, then others for this task.
+  - name: right01
+    group: right
+    description: >-
+      In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.
+  - name: right02
+    group: right
+    description: >-
+      This task requires synthesizing information from concise textual scenarios to identify crucial elements that drive the narrative forward.
+  - name: right03
+    group: right
+    description: >-
+      The goal is to evaluate descriptions and select the entity that best aligns with the sentiments or actions presented in the scenario.
+  - name: right04
+    group: right
+    description: >-
+      This exercise hinges on recognizing implicit connections between ideas within sentences, requiring thoughtful decision-making regarding which option best completes them.
+  - name: right05
+    group: right
+    description: >-
+      The objective here is to interpret situations involving two subjects and decide which one fits better into a given description. Apply your analytical thinking to understand their actions and behaviors.
+  - name: right06
+    group: right
+    description: >-
+      In this task, you will review small narrative snippets to discern which character is most relevant to the situation being described.
+  - name: right07
+    group: right
+    description: >-
+      This assignment focuses on deciphering meaning from context, allowing you to deduce what is most relevant or correct in a given statement.
+  - name: right08
+    group: right
+    description: >-
+      You are tasked with discerning which individual or object is referenced through logical thinking about connections and interactions presented in short situational phrases.
+  - name: right09
+    group: right
+    description: >-
+      Deduce the correct answer to fill in a blank in a narrative based on implied meaning and context.
+  - name: right10
+    group: right
+    description: >-
+      Use your understanding of character roles in simple stories to determine who is being referenced in relation to specific actions or qualities presented in each scenario.
+
+  # Official descriptions of other tasks.
+  - name: wrong_gsm8k
+    group: wrong_task
+    description: >-
+      You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.
+  - name: wrong_boolq
+    group: wrong_task
+    description: >-
+      Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.
+  - name: wrong_hellaswag
+    group: wrong_task
+    description: >-
+      This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.
+
+  # Not a description at all.
+  - name: random_string
+    description: "xq7 vlorp 93kd zzuma teblin 0fw ohrak"

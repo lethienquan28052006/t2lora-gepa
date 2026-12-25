@@ -1,0 +1,146 @@
+{
+  "experiment": "00_reproduce_mistral_7b_boolq",
+  "run_id": "20261223T165255102911Z",
+  "date": "2026-12-23T16:52:55+00:00",
+  "commit": "9fc6afd30d938f032f3d4deefc1a18219fb8e978",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-23T16:52:55+00:00",
+      "commit": "9fc6afd30d938f032f3d4deefc1a18219fb8e978",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 30.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 3270,
+  "partial": false,
+  "config": {
+    "name": "00_reproduce_mistral_7b_boolq",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "boolq",
+    "split": "test",
+    "arms": [
+      {
+        "name": "base",
+        "group": "base",
+        "instruction": "",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc1",
+        "group": "t2l",
+        "instruction": "",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc2",
+        "group": "t2l",
+        "instruction": "",
+        "description": "Your task is to determine the truthfulness of specific statements based on the provided background information. This requires careful reading and comprehension of the content.",
+        "prompt_file": null
+      },
+      {
+        "name": "t2l_desc3",
+        "group": "t2l",
+        "instruction": "",
+        "description": "The goal is to evaluate factual claims made in relation to highlighted texts. You will need to discern whether the statements align with the information provided.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "base",
+    "published": {
+      "base": 71.56,
+      "t2l": 84.62
+    },
+    "comparisons": []
+  },
+  "arms": {
+    "base": {
+      "accuracy": 81.7737003058104,
+      "accuracy_official": 71.34556574923548,
+      "truncated": 0,
+      "unreadable": 99
+    },
+    "t2l_desc1": {
+      "accuracy": 85.04587155963303,
+      "accuracy_official": 85.01529051987768,
+      "truncated": 0,
+      "unreadable": 3
+    },
+    "t2l_desc2": {
+      "accuracy": 84.4954128440367,
+      "accuracy_official": 84.34250764525994,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "t2l_desc3": {
+      "accuracy": 84.5565749235474,
+      "accuracy_official": 84.434250764526,
+      "truncated": 0,
+      "unreadable": 4
+    }
+  },
+  "groups": {
+    "base": {
+      "arms": [
+        "base"
+      ],
+      "accuracy": 81.7737003058104,
+      "accuracy_official": 71.34556574923548,
+      "published": 71.56
+    },
+    "t2l": {
+      "arms": [
+        "t2l_desc1",
+        "t2l_desc2",
+        "t2l_desc3"
+      ],
+      "accuracy": 84.69928644240571,
+      "accuracy_official": 84.59734964322121,
+      "published": 84.62,
+      "delta_vs_baseline": [
+        2.9255861365953106,
+        2.0489296636085625,
+        3.7818552497451576
+      ]
+    }
+  },
+  "comparisons": [],
+  "rescored_commit": "6ddfac1d265ce8f67ea7ab8ee4dc78aa88d4e1ee"
+}

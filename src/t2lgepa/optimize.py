@@ -101,7 +101,7 @@ class Reflector:
         seed: int,
         log: AnswerLog,
         stop: Stopper,
-        attempts: int = 3,
+        attempts: int = 10,
     ) -> None:
         self.backend, self.max_tokens = backend, max_tokens
         self.seed, self.attempts = seed, attempts

@@ -1,0 +1,27 @@
+# Before direction 01: can a hand-written prompt do what the T2L adapter does? Needs no GEPA.
+# The hand-written prompt was fixed before any result was seen; do not tune it on dev.
+name: 01_prompt_test_mistral_7b_boolq
+model: ../models/mistral_7b.yaml
+task: boolq
+split: dev
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+baseline: a_base
+comparisons: [[c_t2l, a_prompt], [c_t2l_prompt, a_prompt], [c_t2l_prompt, c_t2l]]
+arms:
+  # a_base and c_t2l are the same as in 01_gepa_on_t2l_mistral_7b_boolq.yaml.
+  - name: a_base
+    instruction: &seed Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.
+  - name: a_prompt
+    instruction: &hand >-
+      Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.
+      Always commit to exactly one answer, even when you are unsure or the text does not settle it.
+      Never refuse, never say that information is missing, and do not explain.
+      Your whole response must be one of `true` or `false`.
+  - name: c_t2l
+    instruction: *seed
+    description: &desc >-
+      Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.
+  - name: c_t2l_prompt
+    instruction: *hand
+    description: *desc

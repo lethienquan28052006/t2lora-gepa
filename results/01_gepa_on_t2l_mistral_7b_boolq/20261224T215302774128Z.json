@@ -1,0 +1,317 @@
+{
+  "experiment": "01_gepa_on_t2l_mistral_7b_boolq",
+  "run_id": "20261224T215302774128Z",
+  "date": "2026-12-24T21:53:02+00:00",
+  "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T21:53:02+00:00",
+      "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 40.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 3000,
+  "partial": false,
+  "config": {
+    "name": "01_gepa_on_t2l_mistral_7b_boolq",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "boolq",
+    "split": "dev",
+    "arms": [
+      {
+        "name": "a_base",
+        "group": "a_base",
+        "instruction": "Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "b_gepa_seed0",
+        "group": "b_gepa",
+        "instruction": "# Instruction: The assistant will be provided with textual inputs in the form of descriptions, articles, or passages related to a given topic, along with a statement related to that topic. The assistant should determine if the statement is factually true or false, based on the given input. The topic can vary, and may include scientific discoveries, historical events, books, games, or mathematical concepts. The assistant should read the input carefully and identify the specific fact or detail that the statement relates to, before checking if it is true or false. The assistant should respond with either \"true\" or \"false\" without any explanation.\n\n# Domain-specific facts about the topics:\n# Scientific discoveries: the true/false statement must be related to a fact or phenomenon described in the input\n# Historical events: the true/false statement must be related to facts or details about the people or events described in the input\n# Books: the true/false statement must be related to characters, events, or facts in the book\n# Games or mathematical formulas: the true/false statement must be related to the rules or properties described in the input\n\n# Strategies:\n# - If the input describes a scientific discovery or phenomenon, the assistant should look for specific facts or details about the discovery or phenomenon and check if the statement is true or false based on that information\n# - If the input describes a historical event, the assistant should look for specific facts or details about the people or events described and check if the statement is true or false based on that information\n# - If the input is a book, the assistant should look for specific characters, events, or facts in the book and check if the statement is true or false based on that information\n# - If the input is a game or mathematical formula, the assistant should look for specific rules or properties described and check if the statement is true or false based on that information\n# - If the assistant is unable to determine the correct answer based on the given input, it should respond with \"unknown\"\n\n# Example inputs:\n# - Text from news articles about scientific discoveries and related claims\n# - Passages from a book and statements about characters or events in the book\n# - Descriptions of historical events and statements about details or people involved\n# - Explanations of rules in a game or mathematical formulas and statements about their properties\n\n# Example feedback: The assistant's response was correct, but the statement was not provided in a factual format.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "b_gepa_seed1",
+        "group": "b_gepa",
+        "instruction": "Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "b_gepa_seed2",
+        "group": "b_gepa",
+        "instruction": "## Instructions for the assistant\n\n### Input Format\nThe assistant will be provided with a block of text as the input, which may consist of factual information about various topics such as history, geography, science, technology, arts, and literature. The text may contain niche or domain-specific information presented in a clear and concise manner.\n\n### Task Description\nYour task is to carefully read the input text and infer the detailed task description based on the context. Determine the main idea or question that the text is addressing and the specific information that is required to answer that question. Identify any niche or domain-specific factual information contained in the text that may be relevant to future tasks, and extract it as needed. Apply any general strategies or problem-solving methods that may be useful for the task. Use the underlying facts and context to help answer any subsequent questions related to the text.\n\n### Domain-specific knowledge and facts\nThe following is a list of facts and concepts that may be present in the inputs and could be useful for solving the task:\n\n- historical facts and events, including legislative actions and dates\n- geographical features and locations\n- scientific concepts and principles\n- technological advancements and inventions\n- famous artists and works of art\n- literary works and authors\n\n### Strategy\nYour strategy for solving the task should include the following steps:\n\n1. Read the input text carefully and identify the main idea or question that is being addressed.\n2. Determine the specific information required to answer the question or problem.\n3. Apply any general strategies or problem-solving methods that may be useful for the task, such as analyzing patterns or inferring relationships based on context.\n4. Identify any niche or domain-specific factual information that may be relevant to the question or problem and extract it as needed.\n5. Use the underlying facts and context to answer any subsequent questions related to the text or problem.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "c_t2l",
+        "group": "c_t2l",
+        "instruction": "Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "d_t2l_gepa_seed0",
+        "group": "d_t2l_gepa",
+        "instruction": "# Instruction: Fact Checking\n# The assistant is instructed to read the provided inputs carefully and identify the statement of fact in the question. The assistant should then use its knowledge and external resources to determine the truthfulness of the statement. When answering, the assistant should only output `true` or `false`.\n\n# Inputs:\n# Inputs may include a passage or a series of statements that provide context or background information. In some cases, the statement to be fact-checked may be explicitly stated in the question, while in other cases it may be implicit.\n\n# For example, if the task is to fact-check a statement about a particular football team, the inputs may include information about the team's history, roster, and performance records.\n\n# Feedback:\n# The feedback will provide the ground truth for the fact-checking task. It will enable the assessment of the assistant's performance and provide insight into any errors or limitations in the assistant's knowledge or reasoning.\n\n# General Strategy:\n# The assistant should carefully read the inputs and identify the key factual claim. It should then use its knowledge and external resources to verify the claim. This may involve checking other reliable sources, consulting databases or expert knowledge, or applying logical reasoning and common sense. The assistant should be thorough and accurate in its fact-checking to ensure the truthfulness of its responses.\n\n# Example:\nInputs:\nA total of twelve stadiums in eleven Russian cities were built and renovated for the FIFA World Cup.\n\nQuestion: are all the world cup stadiums in russia?\n\nPlease answer with either `true` or `false` without any explanation.\n\n# New Instruction:\n# To fact-check the statement that \"are all the world cup stadiums in russia\", the assistant should use its knowledge of the FIFA World Cup and Russia's role as host country. It should be aware that twelve stadiums were built or renovated in eleven Russian cities for the tournament. Therefore, the statement is true.\n\n# The assistant should also consider potential confounding factors, such as the possibility of other stadiums hosting World Cup matches in countries that co-hosted the tournament. However, in this case, there were no such co-hosts, and all matches were held in Russia.\n\n# The assistant should double-check its fact-checking by consulting reliable and reputable sources, such as the official FIFA website or reputable sports news outlets. It should ensure that the sources it consults support the truthfulness of the statement before returning a response.\n\n# In general, the assistant should approach fact-checking tasks with a thorough and systematic approach, using its knowledge and external resources to verify the truthfulness of statements and provide accurate and reliable responses.",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "d_t2l_gepa_seed1",
+        "group": "d_t2l_gepa",
+        "instruction": "Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "d_t2l_gepa_seed2",
+        "group": "d_t2l_gepa",
+        "instruction": "## Instructions for Assistant\n\nRead the inputs carefully and identify the task at hand. Determine the specific question being asked and the context of the information provided in the inputs.\n\n### Input Format\nThe inputs consist of a passage, followed by a question. The passage may contain detailed context and background information relevant to the question. The question will be in the form of a statement, which you will be required to determine whether it is true or false.\n\n### Detailed Task Description\nYour task is to read the passage and use the information provided to determine the truth or falsity of the statement in the question. If the statement is true, output `true`. If the statement is false, output `false`. Do not provide any explanation or justification for your answer.\n\n### Domain Specific Information\nIt is important to recognize that the statements may cover various domains, such as chemistry, physics, mathematics, literature, histories, and more. Familiarize yourself with the domain-specific terminology and concepts relevant to the inputs before making a determination.\n\n### Previous Responses and Feedback\nReview the provided examples and the corresponding feedback. Utilize this information to learn from the assistant's mistakes and improve the accuracy of future responses.\n\n### Generalizable Strategy\nIn the absence of specific context, use generalizable strategies to determine the truth or falsity of the statement. For instance, if the statement is quantitative in nature, use basic mathematical properties (e.g., commutativity, associativity, etc.) to check its validity.\n\n## Example Inputs\n# ...\n\n## Outputs\n# ...",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "e_t2l_base_prompt_seed0",
+        "group": "e_t2l_base_prompt",
+        "instruction": "# Instruction: The assistant will be provided with textual inputs in the form of descriptions, articles, or passages related to a given topic, along with a statement related to that topic. The assistant should determine if the statement is factually true or false, based on the given input. The topic can vary, and may include scientific discoveries, historical events, books, games, or mathematical concepts. The assistant should read the input carefully and identify the specific fact or detail that the statement relates to, before checking if it is true or false. The assistant should respond with either \"true\" or \"false\" without any explanation.\n\n# Domain-specific facts about the topics:\n# Scientific discoveries: the true/false statement must be related to a fact or phenomenon described in the input\n# Historical events: the true/false statement must be related to facts or details about the people or events described in the input\n# Books: the true/false statement must be related to characters, events, or facts in the book\n# Games or mathematical formulas: the true/false statement must be related to the rules or properties described in the input\n\n# Strategies:\n# - If the input describes a scientific discovery or phenomenon, the assistant should look for specific facts or details about the discovery or phenomenon and check if the statement is true or false based on that information\n# - If the input describes a historical event, the assistant should look for specific facts or details about the people or events described and check if the statement is true or false based on that information\n# - If the input is a book, the assistant should look for specific characters, events, or facts in the book and check if the statement is true or false based on that information\n# - If the input is a game or mathematical formula, the assistant should look for specific rules or properties described and check if the statement is true or false based on that information\n# - If the assistant is unable to determine the correct answer based on the given input, it should respond with \"unknown\"\n\n# Example inputs:\n# - Text from news articles about scientific discoveries and related claims\n# - Passages from a book and statements about characters or events in the book\n# - Descriptions of historical events and statements about details or people involved\n# - Explanations of rules in a game or mathematical formulas and statements about their properties\n\n# Example feedback: The assistant's response was correct, but the statement was not provided in a factual format.",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "e_t2l_base_prompt_seed1",
+        "group": "e_t2l_base_prompt",
+        "instruction": "Read the passage and decide whether the statement in the question is true or false. Answer with only `true` or `false`.",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "e_t2l_base_prompt_seed2",
+        "group": "e_t2l_base_prompt",
+        "instruction": "## Instructions for the assistant\n\n### Input Format\nThe assistant will be provided with a block of text as the input, which may consist of factual information about various topics such as history, geography, science, technology, arts, and literature. The text may contain niche or domain-specific information presented in a clear and concise manner.\n\n### Task Description\nYour task is to carefully read the input text and infer the detailed task description based on the context. Determine the main idea or question that the text is addressing and the specific information that is required to answer that question. Identify any niche or domain-specific factual information contained in the text that may be relevant to future tasks, and extract it as needed. Apply any general strategies or problem-solving methods that may be useful for the task. Use the underlying facts and context to help answer any subsequent questions related to the text.\n\n### Domain-specific knowledge and facts\nThe following is a list of facts and concepts that may be present in the inputs and could be useful for solving the task:\n\n- historical facts and events, including legislative actions and dates\n- geographical features and locations\n- scientific concepts and principles\n- technological advancements and inventions\n- famous artists and works of art\n- literary works and authors\n\n### Strategy\nYour strategy for solving the task should include the following steps:\n\n1. Read the input text carefully and identify the main idea or question that is being addressed.\n2. Determine the specific information required to answer the question or problem.\n3. Apply any general strategies or problem-solving methods that may be useful for the task, such as analyzing patterns or inferring relationships based on context.\n4. Identify any niche or domain-specific factual information that may be relevant to the question or problem and extract it as needed.\n5. Use the underlying facts and context to answer any subsequent questions related to the text or problem.",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "a_base",
+    "published": {},
+    "comparisons": [
+      [
+        "d_t2l_gepa",
+        "b_gepa"
+      ],
+      [
+        "d_t2l_gepa",
+        "c_t2l"
+      ],
+      [
+        "d_t2l_gepa",
+        "e_t2l_base_prompt"
+      ]
+    ]
+  },
+  "arms": {
+    "a_base": {
+      "accuracy": 86.2,
+      "accuracy_official": 76.03333333333333,
+      "truncated": 0,
+      "unreadable": 30
+    },
+    "b_gepa_seed0": {
+      "accuracy": 84.7,
+      "accuracy_official": 77.53333333333333,
+      "truncated": 1,
+      "unreadable": 29
+    },
+    "b_gepa_seed1": {
+      "accuracy": 85.93333333333334,
+      "accuracy_official": 76.13333333333334,
+      "truncated": 0,
+      "unreadable": 28
+    },
+    "b_gepa_seed2": {
+      "accuracy": 84.6,
+      "accuracy_official": 75.8,
+      "truncated": 33,
+      "unreadable": 62
+    },
+    "c_t2l": {
+      "accuracy": 87.26666666666667,
+      "accuracy_official": 87.16666666666667,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "d_t2l_gepa_seed0": {
+      "accuracy": 86.2,
+      "accuracy_official": 85.46666666666667,
+      "truncated": 0,
+      "unreadable": 6
+    },
+    "d_t2l_gepa_seed1": {
+      "accuracy": 87.16666666666667,
+      "accuracy_official": 87.06666666666666,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "d_t2l_gepa_seed2": {
+      "accuracy": 87.06666666666666,
+      "accuracy_official": 87.13333333333334,
+      "truncated": 0,
+      "unreadable": 2
+    },
+    "e_t2l_base_prompt_seed0": {
+      "accuracy": 86.5,
+      "accuracy_official": 86.63333333333334,
+      "truncated": 0,
+      "unreadable": 7
+    },
+    "e_t2l_base_prompt_seed1": {
+      "accuracy": 87.16666666666667,
+      "accuracy_official": 87.06666666666666,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "e_t2l_base_prompt_seed2": {
+      "accuracy": 86.26666666666667,
+      "accuracy_official": 86.33333333333333,
+      "truncated": 0,
+      "unreadable": 4
+    }
+  },
+  "groups": {
+    "a_base": {
+      "arms": [
+        "a_base"
+      ],
+      "accuracy": 86.2,
+      "accuracy_official": 76.03333333333333,
+      "published": null
+    },
+    "b_gepa": {
+      "arms": [
+        "b_gepa_seed0",
+        "b_gepa_seed1",
+        "b_gepa_seed2"
+      ],
+      "accuracy": 85.07777777777778,
+      "accuracy_official": 76.4888888888889,
+      "published": null,
+      "delta_vs_baseline": [
+        -1.1222222222222225,
+        -1.6888888888888893,
+        -0.6000000000000003
+      ]
+    },
+    "c_t2l": {
+      "arms": [
+        "c_t2l"
+      ],
+      "accuracy": 87.26666666666667,
+      "accuracy_official": 87.16666666666667,
+      "published": null,
+      "delta_vs_baseline": [
+        1.0666666666666667,
+        0.33333333333333337,
+        1.8333333333333333
+      ]
+    },
+    "d_t2l_gepa": {
+      "arms": [
+        "d_t2l_gepa_seed0",
+        "d_t2l_gepa_seed1",
+        "d_t2l_gepa_seed2"
+      ],
+      "accuracy": 86.81111111111112,
+      "accuracy_official": 86.55555555555556,
+      "published": null,
+      "delta_vs_baseline": [
+        0.6111111111111108,
+        -0.0555555555555559,
+        1.3111111111111107
+      ]
+    },
+    "e_t2l_base_prompt": {
+      "arms": [
+        "e_t2l_base_prompt_seed0",
+        "e_t2l_base_prompt_seed1",
+        "e_t2l_base_prompt_seed2"
+      ],
+      "accuracy": 86.64444444444445,
+      "accuracy_official": 86.67777777777776,
+      "published": null,
+      "delta_vs_baseline": [
+        0.4444444444444442,
+        -0.24444444444444474,
+        1.1666666666666663
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "a": "d_t2l_gepa",
+      "b": "b_gepa",
+      "delta": [
+        1.7333333333333332,
+        1.1888888888888889,
+        2.3111111111111113
+      ]
+    },
+    {
+      "a": "d_t2l_gepa",
+      "b": "c_t2l",
+      "delta": [
+        -0.45555555555555594,
+        -0.9333333333333338,
+        0.03333333333333306
+      ]
+    },
+    {
+      "a": "d_t2l_gepa",
+      "b": "e_t2l_base_prompt",
+      "delta": [
+        0.16666666666666669,
+        -0.15555555555555556,
+        0.488888888888889
+      ]
+    }
+  ]
+}

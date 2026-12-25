@@ -13,7 +13,7 @@ from t2lgepa.backends.base import BackendError, Generation
 from t2lgepa.backends.vllm import VLLMBackend
 from t2lgepa.checkpoint import AnswerLog, Paused, Stopper, fingerprint
 from t2lgepa.config import ConfigError, load_experiment
-from t2lgepa.run import run
+from t2lgepa.run import finished_run, rescore, run
 from t2lgepa.settings import Gpu, Settings
 from t2lgepa.stats import paired_bootstrap
 from t2lgepa.t2l import loras
@@ -76,6 +76,35 @@ class FakeServer:
 def backend(exp, **kwargs):
     server = FakeServer(exp.model.model, **kwargs)
     return VLLMBackend(exp.model, ["http://a:1"], httpx.MockTransport(server), backoff_s=0)
+
+
+def test_finished_run_is_recognised(exp, tmp_path, monkeypatch):
+    fake_adapters(exp, tmp_path)
+    assert not finished_run(exp, root=tmp_path)
+    run(exp, limit=5, root=tmp_path, backend=backend(exp))
+    assert not finished_run(exp, root=tmp_path)  # a smoke test is not the real run
+    run(exp, root=tmp_path, backend=backend(exp))
+    assert finished_run(exp, root=tmp_path) and finished_run(exp, 5, tmp_path)
+    assert not finished_run(dataclasses.replace(exp, prefill="other"), root=tmp_path)
+    items = [Example(f"test-{i}", f"What is {i}?", f"#### {i}") for i in range(30)]
+    monkeypatch.setattr(gsm8k, "_rows", lambda part, d: items)
+    assert not finished_run(exp, root=tmp_path)  # the split has grown
+
+
+def test_rescore_uses_saved_answers(exp, tmp_path, monkeypatch):
+    fake_adapters(exp, tmp_path)
+    path = run(exp, root=tmp_path, backend=backend(exp))
+    before = json.loads(path.read_text())
+    rescore(tmp_path)
+    after = json.loads(path.read_text())
+    after.pop("rescored_commit")
+    assert after == before
+    monkeypatch.setattr(gsm8k, "score", lambda example, output: True)
+    rescore(tmp_path)
+    after = json.loads(path.read_text())
+    assert after["groups"]["base"]["accuracy"] == 100
+    assert after["groups"]["base"]["accuracy_official"] == 50
+    assert after["groups"]["t2l"]["delta_vs_baseline"][0] == 0
 
 
 def test_full_run_and_report(exp, tmp_path):
