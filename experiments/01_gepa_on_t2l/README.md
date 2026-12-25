@@ -112,3 +112,23 @@ CI trong bảng chỉ tính nhiễu do chọn câu hỏi. Khoảng "thấp nhấ
   chọn đáp án, T2L vẫn hơn 5,0 và 6,3 điểm. Với BoolQ thì chỉ hơn 0,4 điểm.
 - Prompt viết tay chỉ giảm tỉ lệ không chọn đáp án ở HellaSwag (9,6% → 5,7%), điểm vẫn không tăng.
 - Mới thử một prompt viết tay, nên chưa nói được prompt do GEPA tìm ra cũng sẽ thua T2L.
+
+**2026-12-25, GEPA với Mistral-7B tự viết prompt: chưa đạt.** `dev`, 3000 câu, trung bình 3 seed:
+
+| Tập | A gốc | B gốc + GEPA | C T2L | D T2L + GEPA | E T2L + prompt của B | D − B (95% CI) | D − C (95% CI) |
+|---|---|---|---|---|---|---|---|
+| GSM8K | 46,63 | 46,40 | 48,87 | 48,82 | 48,81 | +2,42 (+0,59 đến +4,18) | −0,04 (−0,72 đến +0,61) |
+| BoolQ | 86,20 | 85,08 | 87,27 | 86,81 | 86,64 | +1,73 (+1,19 đến +2,31) | −0,46 (−0,93 đến +0,03) |
+| HellaSwag | 57,70 | 61,69 | 69,23 | 68,17 | 66,20 | +6,48 (+5,42 đến +7,46) | −1,07 (−2,12 đến −0,03) |
+| WinoGrande | 58,40 | 56,89 | 67,20 | 65,77 | 63,11 | +8,88 (+7,56 đến +10,13) | −1,43 (−1,98 đến −0,88) |
+
+- D hơn B trên cả bốn tập, nhưng không hơn C trên tập nào. Tiêu chí cần hơn cả hai nên **không đạt**.
+- GEPA chỉ giúp model gốc ở HellaSwag (+3,99), và vẫn kém T2L nhiều.
+- D hơn E ở HellaSwag (+1,97) và WinoGrande (+2,66): prompt tìm trên model gốc không chuyển tốt sang model có LoRA.
+- 10/24 lần tìm trả lại đúng prompt xuất phát, gồm cả 6 lần của GSM8K. Khi đó B, D, E của GSM8K trùng hệt A hoặc C, nên
+  chênh lệch giữa chúng là nhiễu của vLLM: tới 1,2 điểm giữa các lần chạy cùng một thiết lập.
+- D thấp hơn C ở WinoGrande hoàn toàn do seed 1 (63,07); hai seed kia trùng với C.
+- **Nguyên nhân có khả năng nhất là LLM viết prompt quá yếu.** Ở GSM8K không prompt mới nào hơn prompt xuất phát trên
+  `opt_val`. Các prompt dài 1.000–6.000 ký tự, chung chung, tự bịa ví dụ. Vì vậy kết quả này chưa nói được GEPA với LLM viết prompt
+  mạnh hơn có giúp hay không.
+- `opt_val` 500 câu có sai số khoảng ±4 điểm, nên prompt được chọn có thể chỉ do may.
