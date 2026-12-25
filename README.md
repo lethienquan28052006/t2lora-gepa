@@ -33,6 +33,26 @@ Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nh
 | 00_reproduce_mistral_7b_hellaswag | 20261223T170536125983Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/test (10042) | t2l (TB 3 nhánh, 67.71–67.98) | 67.83 | +10.93 [+10.09, +11.74] | 0.1% | 67.86 | 67.08 |
 | 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | base | 56.51 | baseline | 4.5% | 45.46 | 45.07 |
 | 00_reproduce_mistral_7b_winogrande | 20261223T175653989252Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/test (1267) | t2l (TB 3 nhánh, 61.64–64.01) | 63.04 | +6.52 [+4.34, +8.71] | 0.0% | 63.01 | 63.14 |
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/dev (3000) | a_base | 46.63 | baseline |  | 45.37 |  |
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/dev (3000) | b_gepa (TB 3 nhánh, 46.10–46.60) | 46.40 | -0.23 [-0.92, +0.46] |  | 45.03 |  |
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/dev (3000) | c_t2l | 48.87 | +2.23 [+0.40, +4.17] |  | 47.93 |  |
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/dev (3000) | d_t2l_gepa (TB 3 nhánh, 48.60–49.03) | 48.82 | +2.19 [+0.30, +4.04] |  | 48.00 |  |
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | mistralai/Mistral-7B-Instruct-v0.2 | gsm8k/dev (3000) | e_t2l_base_prompt (TB 3 nhánh, 48.03–49.27) | 48.81 | +2.18 [+0.33, +4.07] |  | 47.93 |  |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | a_base | 86.20 | baseline | 1.0% | 76.03 |  |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | b_gepa (TB 3 nhánh, 84.60–85.93) | 85.08 | -1.12 [-1.69, -0.60] | 1.3% | 76.49 |  |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | c_t2l | 87.27 | +1.07 [+0.33, +1.83] | 0.0% | 87.17 |  |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | d_t2l_gepa (TB 3 nhánh, 86.20–87.17) | 86.81 | +0.61 [-0.06, +1.31] | 0.1% | 86.56 |  |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | e_t2l_base_prompt (TB 3 nhánh, 86.27–87.17) | 86.64 | +0.44 [-0.24, +1.17] | 0.1% | 86.68 |  |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | a_base | 57.70 | baseline | 9.6% | 51.03 |  |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | b_gepa (TB 3 nhánh, 59.30–63.13) | 61.69 | +3.99 [+2.66, +5.39] | 1.8% | 33.16 |  |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | c_t2l | 69.23 | +11.53 [+10.03, +13.03] | 0.0% | 69.23 |  |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | d_t2l_gepa (TB 3 nhánh, 67.43–68.80) | 68.17 | +10.47 [+9.02, +11.94] | 0.0% | 68.20 |  |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | mistralai/Mistral-7B-Instruct-v0.2 | hellaswag/dev (3000) | e_t2l_base_prompt (TB 3 nhánh, 64.70–67.80) | 66.20 | +8.50 [+7.04, +10.07] | 0.0% | 66.19 |  |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | a_base | 58.40 | baseline | 4.2% | 40.47 |  |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | b_gepa (TB 3 nhánh, 55.47–57.83) | 56.89 | -1.51 [-2.97, -0.03] | 1.9% | 22.61 |  |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | c_t2l | 67.20 | +8.80 [+7.27, +10.40] | 0.0% | 67.20 |  |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | d_t2l_gepa (TB 3 nhánh, 63.07–67.13) | 65.77 | +7.37 [+5.88, +8.90] | 0.0% | 60.39 |  |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | mistralai/Mistral-7B-Instruct-v0.2 | winogrande/dev (3000) | e_t2l_base_prompt (TB 3 nhánh, 62.03–64.03) | 63.11 | +4.71 [+3.03, +6.42] | 0.6% | 41.91 |  |
 | 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | a_base | 86.03 | baseline | 1.0% | 76.30 |  |
 | 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | a_prompt | 85.30 | -0.73 [-1.33, -0.17] | 1.0% | 77.90 |  |
 | 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | mistralai/Mistral-7B-Instruct-v0.2 | boolq/dev (3000) | c_t2l | 87.30 | +1.27 [+0.53, +2.07] | 0.0% | 87.20 |  |
@@ -48,6 +68,18 @@ Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nh
 
 | Thí nghiệm | Lần chạy | So sánh cặp | Chênh lệch, 95% CI |
 |---|---|---|---|
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | d_t2l_gepa − b_gepa | +2.42 [+0.59, +4.18] |
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | d_t2l_gepa − c_t2l | -0.04 [-0.72, +0.61] |
+| 01_gepa_on_t2l_mistral_7b | 20261224T210045075163Z | d_t2l_gepa − e_t2l_base_prompt | +0.01 [-0.44, +0.47] |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | d_t2l_gepa − b_gepa | +1.73 [+1.19, +2.31] |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | d_t2l_gepa − c_t2l | -0.46 [-0.93, +0.03] |
+| 01_gepa_on_t2l_mistral_7b_boolq | 20261224T215302774128Z | d_t2l_gepa − e_t2l_base_prompt | +0.17 [-0.16, +0.49] |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | d_t2l_gepa − b_gepa | +6.48 [+5.42, +7.46] |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | d_t2l_gepa − c_t2l | -1.07 [-2.12, -0.03] |
+| 01_gepa_on_t2l_mistral_7b_hellaswag | 20261224T222004197583Z | d_t2l_gepa − e_t2l_base_prompt | +1.97 [+1.13, +2.80] |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | d_t2l_gepa − b_gepa | +8.88 [+7.56, +10.13] |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | d_t2l_gepa − c_t2l | -1.43 [-1.98, -0.88] |
+| 01_gepa_on_t2l_mistral_7b_winogrande | 20261224T231744677176Z | d_t2l_gepa − e_t2l_base_prompt | +2.66 [+1.68, +3.67] |
 | 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | c_t2l − a_prompt | +2.00 [+1.20, +2.87] |
 | 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | c_t2l_prompt − a_prompt | +2.13 [+1.33, +3.00] |
 | 01_prompt_test_mistral_7b_boolq | 20261224T012511968460Z | c_t2l_prompt − c_t2l | +0.13 [-0.27, +0.53] |
