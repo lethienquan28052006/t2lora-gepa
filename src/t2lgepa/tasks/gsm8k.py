@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import random
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-import httpx
+from t2lgepa.tasks.data import fetch
 
 _URL = (
     "https://raw.githubusercontent.com/openai/grade-school-math/"
@@ -20,7 +19,7 @@ _SHA256 = {
     "test": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
 }
 # Disjoint slices of the shuffled official train file. "test" is the untouched official test file.
-_TRAIN_SPLITS = {"opt_train": (0, 500), "opt_val": (500, 1000), "dev": (1000, 2000)}
+_TRAIN_SPLITS = {"opt_train": (0, 500), "opt_val": (500, 1000), "dev": (1000, 4000)}
 _SPLIT_SEED = 0
 SPLITS = (*_TRAIN_SPLITS, "test")
 
@@ -34,14 +33,7 @@ class Example:
 
 def _rows(part: str, data_dir: Path) -> list[Example]:
     path = data_dir / "gsm8k" / f"{part}.jsonl"
-    if not path.exists():
-        resp = httpx.get(_URL.format(part=part), timeout=60, follow_redirects=True)
-        resp.raise_for_status()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(resp.content)
-    content = path.read_bytes()
-    if hashlib.sha256(content).hexdigest() != _SHA256[part]:
-        raise ValueError(f"{path} is corrupt or not the expected version; delete it and retry")
+    content = fetch(path, _URL.format(part=part), _SHA256[part])
     rows = [json.loads(line) for line in content.decode("utf-8").split("\n") if line.strip()]
     return [Example(f"{part}-{i}", r["question"], r["answer"]) for i, r in enumerate(rows)]
 

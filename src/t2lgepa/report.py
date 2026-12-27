@@ -17,9 +17,9 @@ def table(results_dir: str | Path = "results") -> str:
     lines = [
         (
             "| Thí nghiệm | Lần chạy | Model | Tập (n) | Nhánh | Acc | So với baseline, 95% CI "
-            "| Acc (cách chấm của T2L) | T2L công bố |"
+            "| Không chọn đáp án | Acc (cách chấm của T2L) | T2L công bố |"
         ),
-        "|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for run in sorted(runs, key=lambda r: (r["experiment"], r["run_id"])):
         cfg = run["config"]
@@ -29,6 +29,8 @@ def table(results_dir: str | Path = "results") -> str:
             shown = "{:+.2f} [{:+.2f}, {:+.2f}]".format(*delta) if delta else "baseline"
             published = "" if group["published"] is None else f"{group['published']:.2f}"
             each = [run["arms"][arm]["accuracy"] for arm in group["arms"]]
+            unread = [run["arms"][arm].get("unreadable") for arm in group["arms"]]
+            unread = "" if None in unread else f"{100 * sum(unread) / len(unread) / run['n']:.1f}%"
             arms = name
             if len(each) > 1:
                 arms += f" (TB {len(each)} nhánh, {min(each):.2f}–{max(each):.2f})"
@@ -36,7 +38,7 @@ def table(results_dir: str | Path = "results") -> str:
                 f"| {run['experiment']} | {run_id} | {cfg['model']['model']} "
                 f"| {cfg['task']}/{cfg['split']} ({run['n']}) | {arms} "
                 f"| {group['accuracy']:.2f} | {shown} "
-                f"| {group['accuracy_official']:.2f} | {published} |"
+                f"| {unread} | {group['accuracy_official']:.2f} | {published} |"
             )
     pairs = [(r, c) for r in runs for c in r.get("comparisons", [])]
     if pairs:

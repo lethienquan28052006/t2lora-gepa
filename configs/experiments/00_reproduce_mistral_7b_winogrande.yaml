@@ -1,0 +1,22 @@
+# Direction 00 on winogrande: see 00_reproduce_mistral_7b.yaml. No prefill, as in the official evaluation.
+name: 00_reproduce_mistral_7b_winogrande
+model: ../models/mistral_7b.yaml
+task: winogrande
+split: test
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+published: {base: 45.07, t2l: 63.14}
+arms:
+  - name: base
+  - name: t2l_desc1
+    group: t2l
+    description: >-
+      In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.
+  - name: t2l_desc2
+    group: t2l
+    description: >-
+      This task requires synthesizing information from concise textual scenarios to identify crucial elements that drive the narrative forward.
+  - name: t2l_desc3
+    group: t2l
+    description: >-
+      The goal is to evaluate descriptions and select the entity that best aligns with the sentiments or actions presented in the scenario.

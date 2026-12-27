@@ -1,0 +1,224 @@
+{
+  "experiment": "01_prompt_test_mistral_7b_winogrande",
+  "run_id": "20261224T022959618368Z",
+  "date": "2026-12-24T02:29:59+00:00",
+  "commit": "c4ce73fd45fefde7674ac610f71fd744bff792a1",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T02:29:59+00:00",
+      "commit": "c4ce73fd45fefde7674ac610f71fd744bff792a1",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 30.0
+        }
+      ],
+      "local_weights": null
+    },
+    {
+      "date": "2026-12-24T13:02:29+00:00",
+      "commit": "c4ce73fd45fefde7674ac610f71fd744bff792a1",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 40.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 40.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 3000,
+  "partial": false,
+  "config": {
+    "name": "01_prompt_test_mistral_7b_winogrande",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "winogrande",
+    "split": "dev",
+    "arms": [
+      {
+        "name": "a_base",
+        "group": "a_base",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "a_prompt",
+        "group": "a_prompt",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number. Always commit to exactly one answer, even when you are unsure or the text does not settle it. Never refuse, never say that information is missing, and do not explain. Your whole response must be one of `1` or `2`.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "c_t2l",
+        "group": "c_t2l",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number.",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "c_t2l_prompt",
+        "group": "c_t2l_prompt",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number. Always commit to exactly one answer, even when you are unsure or the text does not settle it. Never refuse, never say that information is missing, and do not explain. Your whole response must be one of `1` or `2`.",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "a_base",
+    "published": {},
+    "comparisons": [
+      [
+        "c_t2l",
+        "a_prompt"
+      ],
+      [
+        "c_t2l_prompt",
+        "a_prompt"
+      ],
+      [
+        "c_t2l_prompt",
+        "c_t2l"
+      ]
+    ]
+  },
+  "arms": {
+    "a_base": {
+      "accuracy": 58.333333333333336,
+      "accuracy_official": 40.53333333333333,
+      "truncated": 1,
+      "unreadable": 126
+    },
+    "a_prompt": {
+      "accuracy": 55.56666666666667,
+      "accuracy_official": 30.5,
+      "truncated": 0,
+      "unreadable": 132
+    },
+    "c_t2l": {
+      "accuracy": 67.16666666666667,
+      "accuracy_official": 67.16666666666667,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "c_t2l_prompt": {
+      "accuracy": 66.26666666666667,
+      "accuracy_official": 66.26666666666667,
+      "truncated": 0,
+      "unreadable": 0
+    }
+  },
+  "groups": {
+    "a_base": {
+      "arms": [
+        "a_base"
+      ],
+      "accuracy": 58.333333333333336,
+      "accuracy_official": 40.53333333333333,
+      "published": null
+    },
+    "a_prompt": {
+      "arms": [
+        "a_prompt"
+      ],
+      "accuracy": 55.56666666666667,
+      "accuracy_official": 30.5,
+      "published": null,
+      "delta_vs_baseline": [
+        -2.7666666666666666,
+        -4.266666666666667,
+        -1.3
+      ]
+    },
+    "c_t2l": {
+      "arms": [
+        "c_t2l"
+      ],
+      "accuracy": 67.16666666666667,
+      "accuracy_official": 67.16666666666667,
+      "published": null,
+      "delta_vs_baseline": [
+        8.833333333333334,
+        7.333333333333333,
+        10.4
+      ]
+    },
+    "c_t2l_prompt": {
+      "arms": [
+        "c_t2l_prompt"
+      ],
+      "accuracy": 66.26666666666667,
+      "accuracy_official": 66.26666666666667,
+      "published": null,
+      "delta_vs_baseline": [
+        7.933333333333334,
+        6.4,
+        9.5
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "a": "c_t2l",
+      "b": "a_prompt",
+      "delta": [
+        11.600000000000001,
+        9.8,
+        13.4
+      ]
+    },
+    {
+      "a": "c_t2l_prompt",
+      "b": "a_prompt",
+      "delta": [
+        10.7,
+        8.933333333333334,
+        12.5
+      ]
+    },
+    {
+      "a": "c_t2l_prompt",
+      "b": "c_t2l",
+      "delta": [
+        -0.8999999999999999,
+        -1.7999999999999998,
+        0.03333333333333333
+      ]
+    }
+  ]
+}

@@ -13,7 +13,7 @@ from t2lgepa.backends.base import BackendError, Generation
 from t2lgepa.backends.vllm import VLLMBackend
 from t2lgepa.checkpoint import AnswerLog, Paused, Stopper, fingerprint
 from t2lgepa.config import ConfigError, load_experiment
-from t2lgepa.run import run
+from t2lgepa.run import finished_run, rescore, run
 from t2lgepa.settings import Gpu, Settings
 from t2lgepa.stats import paired_bootstrap
 from t2lgepa.t2l import loras
@@ -76,6 +76,35 @@ class FakeServer:
 def backend(exp, **kwargs):
     server = FakeServer(exp.model.model, **kwargs)
     return VLLMBackend(exp.model, ["http://a:1"], httpx.MockTransport(server), backoff_s=0)
+
+
+def test_finished_run_is_recognised(exp, tmp_path, monkeypatch):
+    fake_adapters(exp, tmp_path)
+    assert not finished_run(exp, root=tmp_path)
+    run(exp, limit=5, root=tmp_path, backend=backend(exp))
+    assert not finished_run(exp, root=tmp_path)  # a smoke test is not the real run
+    run(exp, root=tmp_path, backend=backend(exp))
+    assert finished_run(exp, root=tmp_path) and finished_run(exp, 5, tmp_path)
+    assert not finished_run(dataclasses.replace(exp, prefill="other"), root=tmp_path)
+    items = [Example(f"test-{i}", f"What is {i}?", f"#### {i}") for i in range(30)]
+    monkeypatch.setattr(gsm8k, "_rows", lambda part, d: items)
+    assert not finished_run(exp, root=tmp_path)  # the split has grown
+
+
+def test_rescore_uses_saved_answers(exp, tmp_path, monkeypatch):
+    fake_adapters(exp, tmp_path)
+    path = run(exp, root=tmp_path, backend=backend(exp))
+    before = json.loads(path.read_text())
+    rescore(tmp_path)
+    after = json.loads(path.read_text())
+    after.pop("rescored_commit")
+    assert after == before
+    monkeypatch.setattr(gsm8k, "score", lambda example, output: True)
+    rescore(tmp_path)
+    after = json.loads(path.read_text())
+    assert after["groups"]["base"]["accuracy"] == 100
+    assert after["groups"]["base"]["accuracy_official"] == 50
+    assert after["groups"]["t2l"]["delta_vs_baseline"][0] == 0
 
 
 def test_full_run_and_report(exp, tmp_path):
@@ -227,6 +256,38 @@ def test_generate_missing_limits_memory_on_an_indexed_gpu(exp, tmp_path, monkeyp
 
     assert loras.generate_missing(exp, settings, device="cuda") == 3
     assert (tmp_path / "vendor/text-to-lora/memory_fraction.txt").read_text() == "0.25 0"
+
+
+def test_doc_to_lora_has_its_own_script_folder_and_python(exp, tmp_path, monkeypatch):
+    d2l = load_experiment(ROOT / "configs/experiments/05_d2l_instruction_qwen3_4b_boolq.yaml")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(loras, "ensure_base_model", lambda cfg, settings: tmp_path / "qwen")
+    monkeypatch.setattr(loras, "ensure_d2l_checkpoint", lambda cfg, settings: tmp_path / "d2l.bin")
+    (tmp_path / "vendor/doc-to-lora/src").mkdir(parents=True)
+    calls = []
+
+    def fake_run(command, cwd, **_):
+        jobs = json.loads(Path(command[command.index("--jobs") + 1]).read_text())
+        calls.append((command, cwd, jobs))
+        return types.SimpleNamespace(returncode=0)
+
+    with pytest.raises(loras.AdapterError, match="missing/python not found"):
+        loras.generate_missing(d2l, Settings(d2l_python="missing/python"), device="cpu")
+    monkeypatch.setattr(loras.subprocess, "run", fake_run)
+    assert loras.generate_missing(d2l, Settings(d2l_python=sys.executable), device="cpu") == 5
+    command, cwd, jobs = calls[0]
+    assert command[0] == sys.executable and command[1].endswith("t2l/generate_d2l.py")
+    assert str(cwd) == "vendor/doc-to-lora" and str(tmp_path / "d2l.bin") in command
+    assert jobs[0]["description"] == d2l.arms[1].instruction
+    names = {loras.adapter_name(d2l, a.description) for a in d2l.arms if a.description}
+    assert len(names) == 5 and all(n.startswith("d2l_") for n in names)
+    with pytest.raises(ConfigError, match="fixed scale"):
+        dataclasses.replace(d2l, lora_scaling="rslora")
+
+
+def test_settings_added_later_do_not_invalidate_finished_runs():
+    exp = load_experiment(ROOT / "configs/experiments/02_description_test_mistral_7b.yaml")
+    assert fingerprint(exp, limit=None) == "7f99ff8f1f4e8cfc"
 
 
 def test_t2l_loads_the_pinned_versions():

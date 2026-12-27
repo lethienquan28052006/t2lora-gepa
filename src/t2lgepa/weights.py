@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,9 @@ from t2lgepa.settings import Settings
 
 T2L_REPO = "SakanaAI/text-to-lora"
 T2L_REVISION = "6e571eda2188b216f027263cd28c99c0fdcf2fa3"  # the release everything here refers to
+
+D2L_REPO = "SakanaAI/doc-to-lora"
+D2L_REVISION = "7514da3cf18439265aef805f2a00170199e44456"
 
 # The embedding model of the T2L checkpoints. The next commit (2026-11-21) moved to a format that
 # T2L's transformers 4.46 cannot read.
@@ -63,7 +67,7 @@ def ensure_base_model(cfg: ModelConfig, settings: Settings) -> Path:
     """Folder with the base model: MODEL_PATH, or downloaded into WEIGHTS_DIR once."""
     if cfg.backend != "vllm":
         raise ConfigError("only vllm model configs have weights to download")
-    if settings.model_path:
+    if settings.model_path and _holds(settings.model_path, cfg.model):
         path = settings.model_path.resolve()
         if not (path / "config.json").exists() or not any(path.glob("*.safetensors")):
             raise WeightsError(f"MODEL_PATH={path} needs config.json and *.safetensors files")
@@ -79,6 +83,28 @@ def ensure_base_model(cfg: ModelConfig, settings: Settings) -> Path:
             ignore_patterns=DUPLICATES,
             cache_dir=settings.hub.resolve(),
         )
+    )
+
+
+def _holds(path: Path, model: str) -> bool:
+    """False if MODEL_PATH clearly holds another kind of model, e.g. Mistral when Qwen is needed."""
+    try:
+        kind = json.loads((path / "config.json").read_text())["model_type"]
+    except (OSError, ValueError, KeyError):
+        return True  # unknown: the checks that follow decide
+    if kind.replace("_", "") in model.lower().replace("-", "").replace("_", ""):
+        return True
+    print(f"MODEL_PATH holds a {kind} model, so it is not used for {model}", flush=True)
+    return False
+
+
+def ensure_d2l_checkpoint(cfg: ModelConfig, settings: Settings) -> Path:
+    """The Doc-to-LoRA file named in the config, downloaded if needed."""
+    print(f"D2L checkpoint: {D2L_REPO}/{cfg.d2l_checkpoint}", flush=True)
+    name = f"{cfg.d2l_checkpoint.strip('/')}/pytorch_model.bin"
+    root = settings.weights_dir.resolve() / "trained_d2l"
+    return Path(
+        _hub(D2L_REPO, hf_hub_download, D2L_REPO, name, local_dir=root, revision=D2L_REVISION)
     )
 
 

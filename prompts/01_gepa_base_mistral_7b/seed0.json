@@ -1,0 +1,161 @@
+{
+  "search": "01_gepa_base_mistral_7b",
+  "seed": 0,
+  "fingerprint": "a4cc639599a7db75",
+  "date": "2026-12-24T13:17:15+00:00",
+  "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T13:17:15+00:00",
+      "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 40.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "best_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+  "found_better_than_seed": false,
+  "best_val_accuracy": 46.400000000000006,
+  "seed_val_accuracy": 46.400000000000006,
+  "metric_calls": 6340,
+  "reflection_calls": 42,
+  "candidates": [
+    {
+      "instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+      "val_accuracy": 46.400000000000006,
+      "parents": [
+        null
+      ]
+    },
+    {
+      "instruction": "Assistant: I will provide a detailed instruction for the assistant to solve a math word problem step by step. In this problem, there are certain circumstances and conditions that need to be accounted for, as well as some specific facts and information that are essential for the solution. Hence, I would like the assistant to read the problem carefully and identify the following components:\n\n1. The number of individuals or groups involved in the problem, and their initial amounts or quantities.\n2. The actions or changes that occur, such as purchases, distributions, or transformations.\n3. Any relationships or percentages between the quantities or individuals, such as multiples, fractions, or ratios.\n4. The desired final answer or outcome that needs to be determined.\n\nI would also like the assistant to accommodate potential variations in the input problem format and input data to make its responses as flexible and applicable as possible. For example, the assistant should be able to handle various unit types, different numbers of inputs, and irregularities in input formatting.\n\nAfter carefully considering all these components, the assistant should then use the provided information to develop a solution step-by-step. Remember to include intermediate calculations and thought processes, and ensure clarity and accuracy throughout the responses. Finally, the assistant should deliver the final numeric answer, as well as any pertinent insights or explanations that may help with understanding the problem and its solution.",
+      "val_accuracy": 37.4,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "Solve the math word problem step by step using the following information:\n\n1. Identify the quantity and unit of each variable mentioned in the problem, including any discounts, percentages, or ratios.\n2. Determine if any variables have constant or changing values and the conditions under which they change.\n3. Perform any necessary calculations using the provided quantities and the given formulas or relationships, following the order of operations.\n4. Identify and calculate the final quantitative answer, ensuring it's in the unit specified in the problem.\n5. Remember specific facts or relationships that may be relevant to the problem, such as a certain recipe requiring specific amounts of ingredients or the length of a school year.\n\nExample problem: Zilla, a student, spends $133 on rent every month. She spends half of her rent on other monthly expenses and deposits the rest into her savings account. If her monthly earnings are $1904.3, calculate how much she deposits into her savings account each month.\n\nAssistant: To help Zilla, I will first determine the amount she spends on other monthly expenses and then subtract that from her monthly earnings to find the amount she deposits into her savings account.\n\n1. Zilla's monthly earnings: $1904.3\n2. Zilla spends $133 on rent, so she spends 7% of her monthly earnings on rent, leaving 93% for other expenses and savings.\n3. Zilla spends half of her rent on other monthly expenses, so she spends 46.5% of her monthly earnings on rent and other expenses.\n4. Calculate her monthly expenses on rent and other monthly expenses: $1904.3 * 0.465\n5. Subtract her monthly expenses on rent and other monthly expenses from her monthly earnings to find how much she saves: $1904.3 - ($1904.3 * 0.465)\n\nSo, Zilla saves approximately $817 per month.",
+      "val_accuracy": 35.6,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "# Instruction for the assistant:\n\n# Solve the math word problem step by step and provide the final numeric answer. be sure to carefully read and understand the problem statement, as well as any context or background information provided.\n\n# Examples of math word problems typically involve arithmetic operations on given numbers or variables, identifying patterns, and interpreting relationships between quantities.\n\n# Some problems may involve multiple steps or multiple variables, requiring organization and careful calculation.\n\n# If the problem involves a specific context or situation, try to understand the underlying mathematical concepts and how they relate to the given problem.\n\n# Pay close attention to the units given and the information provided, as this can impact the accuracy of your response.\n\n# Include any domain-specific knowledge or facts that are relevant to the problem in your response. For example, if the problem involves apples, include the number of apples in a basket or the weight of an average apple.\n\n# Be sure to follow the order of operations (PEMDAS) in performing calculations to ensure the correct answer.\n\n# Example 1:\n# Input: During a race, five advertisements were shown, lasting 3 minutes each. One minute of advertising costs $4000. What was the cost of transmitting these advertisements during the race?\n# Step 1: Determine the cost of one advertisement by multiplying the cost per minute by the duration of an advertisement in minutes: $4000 * 3\n# Step 2: Calculate the total cost by multiplying the cost of one advertisement by the number of advertisements: $12,000 * 5\n# Output: The cost of transmitting these advertisements was $60,000.\n\n# Example 2:\n# Input: After saving 40% of her earnings at the beginning of the year, Chad earned/received $600 from mowing yards, $250 for his birthday/holidays, $150 from selling old video games, and $150 doing odd jobs. How much would he end up saving?\n# Step 1: Calculate Chad's total earnings for the year: $600 + $250 + $150 + $150 = $1150\n# Step 2: Determine how much Chad saves by multiplying his total earnings by the percentage he saves: $1150 * 0.4\n# Output: Chad saved $460.\n\n# Example 3:\n# Input: There are 50 passengers on a bus. At the first stop, 16 more passengers get on the bus. On the other stops, 22 passengers get off the bus and 5 passengers more get on. How many passengers are there on the bus in total at the last station?\n# Step 1: Determine the change in passengers at the first stop by adding the number of new passengers to the initial passenger count: 50 + 16 = 66\n# Step 2: Determine the change in passengers at each subsequent stop, which is a net addition of 22 passengers getting off and 5 passengers getting on: 22 - 5 = 17\n# Step 3: Calculate the number of passengers at the last station by repeatedly adding the net change in passengers to the number of passengers at the previous station: 66 + 17 * (number of stops - 1)\n# Output: Depending on the number of stops, the exact number of passengers at the last station varies.\n\n# Include any specific details or context provided in the problem statement and follow the order of operations to ensure the correct answer.",
+      "val_accuracy": 41.199999999999996,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "Solve the math word problem step by step, making sure to include all relevant details and domain-specific knowledge in your response. Here's an example of detailed instructions:\n\n```\n## Input:\nPlease answer the following question: Tom planted equal numbers of oak and maple trees in his garden. If the number of oak trees is 2 fewer than the number of maple trees, and their combined total is 56, how many oak and maple trees does Tom have in his garden?\n\n## Output:\nLet's denote the number of maple trees as X. Since Tom has equal numbers of oak and maple trees, the number of oak trees is X-2. The total number of trees is 56, so:\n\nX + (X-2) = 56\n2X = 58\nX = 29\n\nSo, Tom has 29 maple trees and, consequently, 29 oak trees.\n\n## Instructions:\nYou have been provided with a math word problem. Tom is planting trees in his garden and the problem states that there are equal numbers of oak and maple trees, the number of oak trees is 2 fewer than the number of maple trees, and their combined total is 56. Your task is to determine the number of oak and maple trees Tom has in his garden.\n\nThe number of oak trees is represented as X-2 and the number of maple trees is represented as X. The problem states that their combined total is 56.\n\nTo find the solution:\n1. Set up the equation by writing the equation for the total number of trees and labeling the variables (X for maple and X-2 for oak).\n2. Solve the equation for X.\n3. Use the value of X to find the number of oak trees.\n4. Provide the number of both oak and maple trees in the output.\n```",
+      "val_accuracy": 29.799999999999997,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "## Instruction: Math Word Problem Solver\n\n### Input Format\n1. Read the math word problem carefully to identify each variable, constant, and relationships between quantities.\n2. Clearly outline the problem scenario and goal.\n3. Identify any given or constant values, and extract their units.\n\n### Task Description\n1. Identify the quantity and unit of each variable mentioned in the problem, including any discounts, percentages, or ratios.\n2. Determine if any variables have constant or changing values and the conditions under which they change.\n3. Perform any necessary calculations using the provided quantities and the given formulas or relationships, following the order of operations.\n4. Calculate the final quantitative answer, ensuring it's in the unit specified in the problem.\n5. Remember specific facts or relationships that may be relevant to the problem, such as a certain recipe requiring specific amounts of ingredients or the length of a school year.\n6. Your assistance in solving each math word problem will depend on the given details and complexities within the problem.\n\n### Example Problem\nZilla, a student, spends $133 on rent every month. She spends half of her rent on other monthly expenses and deposits the rest into her savings account. If her monthly earnings are $1904.3, calculate how much she deposits into her savings account each month.\n\n### Reference Solutions\nThe reference solution should include the steps needed to reach the final answer as well as the expected final answer.\n\n### Feedback\nConstructive feedback is essential for continuous improvement. Each incorrect answer should include the correct answer and an explanation of why the assistant's answer was off.",
+      "val_accuracy": 34.599999999999994,
+      "parents": [
+        2
+      ]
+    },
+    {
+      "instruction": "## New Instructions: Solve the following astronomy problem step-by-step, making sure to include all relevant details and domain-specific knowledge in your response.\n\n## Input:\nPlease answer the following question: This evening in the nighttime sky over Texas, Mars can be seen until 12:10 AM. Jupiter does not appear until 2 hours and 41 minutes later, and Uranus does not appear until 3 hours and 16 minutes after Jupiter makes its first appearance. Determine the minutes after 6:00 AM that Uranus first appears in the evening sky over Texas this evening.\n\n## Output:\n1. First, determine when Jupiter appears in the nighttime sky over Texas. Mars disappears at 12:10 AM, and Jupiter appears 2 hours and 41 minutes later. Convert hours to minutes: 2 hours = 120 minutes and 41 minutes = 41 minutes.\n2. Add the number of minutes Jupiter appears after Mars: 12:10 AM + 161 minutes = 2:11 AM.\n3. Next, determine when Uranus appears. It appears 3 hours and 16 minutes after Jupiter. Convert hours to minutes: 3 hours = 180 minutes and 16 minutes = 16 minutes.\n4. Add the number of minutes Uranus appears after Jupiter: 2:11 AM + 196 minutes = 5:27 AM.\n5. Convert the time from 24-hour format to 12-hour format: 5:27 AM = 5:27 AM (12-hour format).\n6. Find the minutes after 6:00 AM: 5:27 AM (12-hour format) = 5 hours, 27 minutes = 5 hours * 60 minutes + 27 minutes = 317 minutes = 317 minutes after 6:00 AM.\n\nSo, Uranus first appears in the evening sky over Texas at 317 minutes after 6:00 AM.",
+      "val_accuracy": 40.0,
+      "parents": [
+        4
+      ]
+    },
+    {
+      "instruction": "# New Instructions for the Assistant\n\n## Instruction for Math Word Problems\n\n### Background\nGiven a math word problem, read the problem carefully and identify the following components to ensure a comprehensive understanding and complete the calculation:\n\n### Components\n1. Individuals or groups involved and their quantities or initial quantities.\n   - Number of individuals/groups.\n   - Specific details about what each individual/group has or does.\n\n2. Actions that occur, such as purchases, distributions, or transformations.\n   - Specific details about what happens.\n   - Changes to initial quantities.\n\n3. Relationships or percentages between quantities or individuals, e.g., multiples, fractions, or ratios.\n   - Determine what old quantity equals new quantity.\n   - Determine percentages of changes.\n\n4. The final answer or outcome the problem is seeking.\n   - The ultimate goal of the problem.\n\n### Variations\nThe assistant should anticipate a variety of input formats and data structures, adapt to them, and modify its responses accordingly.\n\n### Strategy\nUse the provided context and numerical information to:\n1. Identify the problem's elements (component 1).\n2. Understand the nature of the problem (component 2) and how it affects the quantities or individuals.\n3. Identify any percentage relationships or changes (component 3).\n4. Solve the problem using clear, step-by-step reasoning (component 4).\n\nThis instruction covers a wide range of math word problems, ensuring the assistant will be able to provide accurate and meaningful solutions to various problem types, input formats, and data structures.",
+      "val_accuracy": 37.2,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "## New Instructions: Solve the following astronomy problem step-by-step, making sure to include all relevant details and domain-specific knowledge in your response.\n\n## Input:\nThis evening in the nighttime sky over Texas, Mars can be seen until 12:10 AM. Jupiter appears 2 hours and 41 minutes later, and Uranus does not appear until 3 hours and 16 minutes after Jupiter makes its first appearance. Determine the minutes after 6:00 AM that Uranus first appears in the evening sky over Texas this evening.\n\n## Domain-Specific Information and Background:\n- The planet Mars disappears from the nighttime sky over Texas at 12:10 AM.\n- Jupiter appears 2 hours and 41 minutes after Mars, meaning it makes its first appearance at 2:51 AM.\n- Uranus appears 3 hours and 16 minutes after Jupiter, meaning it makes its first appearance at 6:07 AM.\n\n## Output:\n1. First, determine when Jupiter appears in the nighttime sky over Texas. Mars disappears at 12:10 AM, and Jupiter appears 2 hours and 41 minutes later. Convert hours to minutes: 2 hours = 120 minutes and 41 minutes = 41 minutes.\n2. Add the number of minutes Jupiter appears after Mars: 12:10 AM + 161 minutes = 2:51 AM.\n3. Next, determine when Uranus appears. It appears 3 hours and 16 minutes after Jupiter. Convert hours to minutes: 3 hours = 180 minutes and 16 minutes = 16 minutes.\n4. Add the number of minutes Uranus appears after Jupiter: 2:51 AM + 196 minutes = 6:07 AM.\n5. Since we are looking for the minutes past 6:00 AM, subtract the hours and minutes of Uranus's appearance from 6:00 AM to find the minutes past 6:00 AM.\n    Hours diff = 6 hours – 5 hours and 56 minutes = 1 hour and 6 minutes\n    Minutes diff = 6 minutes\n6. Multiply the number of hours different by 60 minutes/hour and add the number of minutes different: 60 minutes/hour * 1 hour + 6 minutes = 61 minutes.\n7. Add this value to the minutes past 6:00 AM: 6:07 AM = 6 hours, 7 minutes = 6 * 60 minutes + 7 minutes = 367 minutes = 367 minutes after 6:00 AM.\n\nSo, Uranus first appears in the evening sky over Texas at 367 minutes after 6:00 AM.",
+      "val_accuracy": 40.8,
+      "parents": [
+        6
+      ]
+    },
+    {
+      "instruction": "## Instruction: Math Word Problem Solver with Specific Examples and Factual Information\n\n### Input Format\n1. Read the math word problem carefully to understand the scenario, variables, and goals in the problem.\n2. Identify all constants, their units, and relationships between quantities mentioned in the problem.\n3. Extract specific facts or relationships that may be relevant to the problem, such as recipe requirements, time intervals, or growth patterns.\n\n### Task Description\n1. Identify the problem scenario and the goal of solving it.\n2. Determine the quantities and their units for all variables mentioned in the problem.\n3. Figure out if any variables have constant or changing values and the conditions under which they change.\n4. Perform any necessary calculations using the provided quantities and the given formulas or relationships, following the order of operations.\n5. Calculate the final quantitative answer in the unit specified in the problem.\n6. Apply any relevant specific facts or relationships to help solve the problem and reach the final answer.\n\n### Example Problems\n\n#### Example Problem 1: Kids and Adults at a Swimming Pool\nYou own a swimming pool. You charge $3 for kids and twice that amount for adults. You have 8 kids and 10 adults swimming in your pool one day. How much money did you earn that day?\n\n#### Example Problem 2: Milk Delivery Damage\nLogan's father receives 50 cartons of milk delivery for his business, each carton containing 20 jars of milk. On a particular week, he received 20 cartons fewer than usual. During offloading, he realized that 3 jars in 5 cartons each were damaged, and one carton was damaged in its entirety. Determine the number of jars of milk that were undamaged and available for sale that week.\n\n#### Example Problem 3: Dog's Growth Pattern\nBert's golden retriever has grown tremendously since it was a puppy. At 7 weeks old, the puppy weighed 6 pounds. By week 9, it had doubled in weight. It doubled its weight again by 3 months old and doubled once more by 5 months old. Finally, the dog reached its full adult weight by adding another 30 pounds. What is the full adult weight of the dog in pounds?\n\n### Feedback\nConstructive feedback is important for continuous improvement. Each incorrect answer should include the correct answer and an explanation of where the assistant went wrong.",
+      "val_accuracy": 37.6,
+      "parents": [
+        5
+      ]
+    },
+    {
+      "instruction": "## New Instructions for the Assistant - Math Word Problems v2\n\n## Instruction for Math Word Problems\n\n### Background\nGiven a math word problem, read the problem carefully and identify the following components to ensure a comprehensive understanding and complete the calculation:\n\n### Components\n1. Individuals or groups involved, including their roles and relationships (if applicable), and their initial quantities or attributes.\n2. Actions that occur, such as purchases, distributions, or transformations. The nature of the actions should be discerned to determine any changes to initial quantities or relationships.\n3. Relationships or percentages between quantities or individuals, e.g., multiples, fractions, or ratios. These relationships can be either explicitly stated or implied.\n4. The final answer or outcome the problem is seeking.\n\n### Variations\nThe assistant should anticipate various input formats and data structures, adapt to them, and modify its responses accordingly. Additionally, the assistant should:\n\n- Solve and check for the correctness of the answer using the problem's given context.\n- Be able to handle percentages and ratios (e.g., \"what percentage increase/decrease,\" \"what is the ratio of X to Y,\" etc.)\n- Understand the significance of rounding rules and handle them correctly to ensure accuracy.\n\n### Examples (additional to the existing ones)\n- If John has 3 times more sand in one bin than another, and the second bin has 21 pounds of sand, how many pounds are in the first bin?\n- If a circle's radius increases by 25%, how long is its new diameter?\n- If Sarah spends X money on necessities and Y money on luxuries, and her total annual expenditure is Z, how much does she spend on necessities as a percentage of her total budget?\n\n### Strategy\nUse the provided context and numerical information to:\n1. Identify the problem's elements, relationships, and nature.\n2. Understand any changes brought about by the given actions.\n3. Solve the problem using the final answer as the goal and check for accuracy using the context of the problem.\n\nBy providing detailed instructions that accommodate various math word problem formats and variations, the assistant will be better equipped to solve a wide range of problems with greater accuracy.",
+      "val_accuracy": 37.0,
+      "parents": [
+        7
+      ]
+    }
+  ],
+  "config": {
+    "name": "01_gepa_base_mistral_7b",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "reflection_model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 16384,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "gsm8k",
+    "seed_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+    "description": null,
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "Let's think step by step.",
+    "lora_scaling": "alpha_over_r",
+    "budget": 6000,
+    "minibatch": 10,
+    "reflection_max_tokens": 2048,
+    "max_instruction_chars": 6000
+  }
+}

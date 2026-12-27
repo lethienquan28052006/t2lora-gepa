@@ -1,0 +1,10 @@
+# Self-hosted with vLLM. GPUs, memory limits and folders are set in .env.
+# Not quantised: the weights take only about 8 GB.
+backend: vllm
+model: Qwen/Qwen3-4B-Instruct-2507
+revision: cdbee75f17c01a7cc42f958dc650907174af0554
+chat_template: qwen3_4b_instruct_2507.jinja
+eos_token: "<|im_end|>"
+d2l_checkpoint: qwen_4b_d2l/checkpoint-20000
+max_lora_rank: 16  # 8 written from the document + 8 that are the same for every document
+concurrency: 64  # per GPU

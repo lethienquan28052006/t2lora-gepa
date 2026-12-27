@@ -114,7 +114,7 @@ def test_reflection_failure_stops_the_search_and_saves_nothing(tmp_path, writer,
     target = Target()
     with pytest.raises(BackendError, match=message):
         optimize(search("base"), 0, root=tmp_path, backend=target, reflection_backend=writer)
-    assert len(writer.prompts) == 3 and len(set(writer.seeds)) == 3
+    assert len(writer.prompts) == 10 and len(set(writer.seeds)) == 10
     assert not (tmp_path / "prompts").exists()
 
 

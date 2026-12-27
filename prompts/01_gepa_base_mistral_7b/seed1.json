@@ -1,0 +1,154 @@
+{
+  "search": "01_gepa_base_mistral_7b",
+  "seed": 1,
+  "fingerprint": "bd2e1904e5600ad0",
+  "date": "2026-12-24T16:10:30+00:00",
+  "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T16:10:30+00:00",
+      "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 40.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "best_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+  "found_better_than_seed": false,
+  "best_val_accuracy": 46.400000000000006,
+  "seed_val_accuracy": 46.400000000000006,
+  "metric_calls": 6000,
+  "reflection_calls": 50,
+  "candidates": [
+    {
+      "instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+      "val_accuracy": 46.400000000000006,
+      "parents": [
+        null
+      ]
+    },
+    {
+      "instruction": "``` aproblem Module math_problems \n\nSolve the given math word problem step by step, providing the final numeric answer as the output. Include all necessary context, facts, and details from the problem statement for the assistant to understand and perform the calculation correctly.\n\nInput Format:\n- A clear and complete mathematical word problem statement.\n- Each word problem statement will have a specific context, e.g., involving quantities like money, land area, or seed counts, and may include specific domain knowledge, like the number of wheels on trucks and cars.\n\nOutput Format:\n- A single numeric answer to the word problem.\n\nExample 1:\nBella is making bracelets for her 6 friends. She needs 8 beads per bracelet. She has 36 beads. How many more beads does she need to make all six bracelets?\n- Infer: Bella makes one bracelet with 8 beads. She currently has 36 beads.\n- Calculate: 6 bracelets * 8 beads = 48 beads needed\n- Find difference: 48 beads - 36 beads = 12 beads needed\n\nExample 2:\nFlorida is starting a promotion where every car that arrives gets one orange per passenger. A family of 4 arrives and gets their oranges. They had planned to stop for a snack later where they would spend $15 in total, but now that they have the oranges they don't have to buy them at the stop. When they get to the stop they see that the oranges would've cost $1.5 each. What percentage of the money they planned to spend did they save instead?\n- Infer: Family saved the cost of 4 oranges ($1.5/orange * 4 oranges = $6)\n- Calculate percentage: 6 / 15 * 100%\n\nExample 3:\nIf Joe spent 1/9 of his pocket money on chocolates and 2/5 on fruits, calculate the remaining amount of money in his pocket.\n- Infer: Joe spent 1/9 * $450 on chocolates ($450 / 9 = $50)\n- Infer: Joe spent 2/5 * $450 on fruits ($450 * 2/5 = $360)\n- Calculate: Joe has $450 - $50 - $360 = $220 left\n\nExample 4:\nJob is a farmer who rears cattle and grows crops. He has 150 hectares of land. 25 hectares are occupied by his house and farm machinery, and 15 hectares have been reserved for future expansion. 40 hectares are dedicated to rearing cattle. Determine how many hectares are used for crop production.\n- Infer: Total area = 150 hectares\n- Infer: Area used for house, machinery, and expansion = 25 hectares + 15 hectares = 40 hectares\n- Calculate: Remaining area for crop production = Total area - Area for house, machinery, and expansion = 150 hectares - 40 hectares = 110 hectares\n\nExample 5:\nEunice has 10 eggplant seeds and 4 pots. If 3 seeds can be planted in 1 pot, how many seeds will be planted in the 4th pot?\n- Infer: Seeds for the first 3 pots = 3 seeds per pot * 3 pots = 9 seeds\n- Calculate: Seeds for the 4th pot = Total seeds - Seeds for the first 3 pots = 10 seeds - 9 seeds = 1 seed\n\nExample 6:\nOlivia bought two packs of basketball cards at $3 each, and 5 decks of baseball cards at $4 each. If she had one $50 bill, find the change she received.\n- Calculate: Cost of basketball cards = 2 packs * $3 = $6\n- Calculate: Cost of baseball cards = 5 decks * $4 = $20\n- Calculate: Total cost = $6 + $20 = $26\n- Calculate: Change = $50 - $26 = $24\n\nExample 7:\nMark is 18 years old. He has a little brother, John, who is 10 years younger. If their parents are currently 5 times older than John, find their age when Mark was born.\n- Infer: Mark's age = 18 years\n- Infer: John's age = 8 years\n- Find difference: Parents' current age = 5 * John's age = 5 * 8 = 40\n- Calculate: Mark's age when born = Parents' age - Mark's age = 40 - 18 = 22\n\nExample 8:\nTommy goes for a run around his neighborhood and decides to calculate how many wheels he saw. All the trucks in his neighborhood have 4 wheels and all the cars in his neighborhood also have 4 wheels. If he saw 12 trucks and 13 cars, how man wheels did he see?\n- Calculate: Wheels from trucks = 12 trucks * 4 wheels = 48 wheels\n- Calculate: Wheels from cars = 13 cars * 4 wheels = 52 wheels\n- Calculate: Total wheels = 48 wheels + 52 wheels = 100 wheels\n\nExample 9:\nKim plants 80 cherry pits. 25% of them sprout, and Kim sells 6 of the saplings. How many cherry saplings does she have left?\n- Infer: Seeds that sprout = 80 seeds * 25% = 20 seeds\n- Calculate: Kim had = 20 saplings - 6 sold = 14 saplings\n\nExample 10:\nMark bought 2 pounds of tomatoes for $5 per pound and 5 pounds of apples, at $6 per pound. Find the total amount he spent.\n- Calculate: Cost of tomatoes = 2 pounds * $5/pound = $10\n- Calculate: Cost of apples = 5 pounds * $6/pound = $30\n- Calculate: Total cost = $10 + $30 = $40\n```",
+      "val_accuracy": 41.199999999999996,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "aparun Module math_problems \n\n# Instruction: Deli Problem\n\n## Input Format:\n- The number of sandwiches each person in a group orders, listed as integers.\n- The cost of each sandwich, as a single number.\n- The number of people in the group.\n\n## Output Format:\n- The total cost of the sandwiches for the group.\n\n## Background Information:\n- There are various types of sandwiches available, each with a unique cost.\n- The cost of each sandwich is given as a single number.\n- Each person in the group orders a specific number of sandwiches.\n- The total cost of the sandwiches for the group is determined by the number of sandwiches each person orders and the cost of each sandwich.\n\n## Solution Steps:\n1. Sum the number of sandwiches each person in the group orders.\n2. Multiply the total number of sandwiches by the cost of each sandwich.\n\n# Instruction: Area Problem\n\n## Input Format:\n- Two lengths, which represent the sides of a rectangle.\n\n## Output Format:\n- The area of the rectangle.\n\n## Background Information:\n- A rectangle is a two-dimensional figure with four sides of equal length.\n- The areas of rectangles are calculated by finding the length of one side and multiplying it by the length of the other side.\n\n## Solution Steps:\n1. Multiply the length of one side by the length of the other side.\n\n# Instruction: Coins Problem\n\n## Input Format:\n- The number and type of coins a person has. The type of coins can be pennies, nickels, dimes, or quarters, which are denoted as \"p\", \"n\", \"d\", and \"q\" respectively.\n\n## Output Format:\n- The total value of the coins the person has in cents.\n\n## Background Information:\n- A penny is worth one cent, a nickel is worth five cents, a dime is worth ten cents, and a quarter is worth twenty-five cents.\n- The person can have any combination of pennies, nickels, dimes, and quarters.\n\n## Solution Steps:\n1. Initialize variables to store the total value of each type of coin.\n2. Iterate through the list of coins, updating the total value for each type of coin encountered.\n3. Sum the total value of all types of coins.\n\n# Instruction: Temperature Problem\n\n## Input Format:\n- The minimum and maximum temperatures, both as real numbers representing Fahrenheit or Celsius.\n\n## Output Format:\n- The range of temperatures.\n\n## Background Information:\n- Temperature ranges are calculated by finding the difference between the maximum and minimum temperatures.\n\n## Solution Steps:\n1. Subtract the minimum temperature from the maximum temperature.\n\n# Instruction: Baking Problem\n\n## Input Format:\n- The total weight of flour, sugar, and eggs, each given as a single number in pounds or kilograms.\n\n## Output Format:\n- The total weight of baking ingredients in the specified weight units.\n\n## Background Information:\n- Baking requires various ingredients such as flour, sugar, and eggs.\n- The weight of each ingredient is given as a single number in pounds or kilograms.\n- The total weight of baking ingredients can be calculated by adding the weight of each ingredient.\n\n## Solution Steps:\n1. Sum the weight of flour, sugar, and eggs.\n\n# Instruction: Music Problem\n\n## Input Format:\n- The number of tracks on each CD or in a music collection, and the number of CDs or collections.\n\n## Output Format:\n- The total number of tracks in the CD collection or music library.\n\n## Background Information:\n- A CD typically holds between 70 and 80 minutes of music, which translates to around 14 to 18 tracks.\n- A music library can contain multiple CDs or digital music files.\n\n## Solution Steps:\n1. Multiply the number of tracks on each CD or music file by the number of CDs or collections.\n\n# Instruction: Language Problem \n\n## Input Format:\n- The number of words in each sentence and the number of sentences.\n\n## Output Format:\n- The total number of words in the text.\n\n## Background Information:\n- A sentence is a series of words arranged to express a complete thought.\n- The total number of words in a text can be calculated by adding the number of words in each sentence.\n\n## Solution Steps:\n1. Multiply the number of words in each sentence by the number of sentences.",
+      "val_accuracy": 38.0,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "``` New Problem: Delivery Schedules \n\nConsider the following real-life delivery situation: A delivery company has several delivery vehicles, each with a specific capacity for transporting packages. Each delivery vehicle makes several stops at different locations to pick up or drop off packages, following a given delivery route. Given information about the delivery vehicles, their capacities, and their delivery routes, you need to help the delivery company plan their daily schedules, determine the optimal sequence of stops, and calculate the total delivery time.\n\nGiven: A list of delivery vehicles with their respective capacities and a list of delivery stops with pickup/drop-off times, delivery vehicle speeds, and geographical locations.\n\nOutput: A sequence of delivery route stops and their corresponding delivery times, and the total delivery time.\n\nStep-by-Step Approach:\n1. Organize the given package delivery stops by their geographical proximity to the delivery vehicles' starting point.\n2. For each delivery vehicle, prioritize stops based on the following criteria:\n   a. Pickups: Packages that need to be picked up before the deadline (if applicable).\n   b. Dropoffs: Packages that have the earliest deadlines.\n3. Optimize the sequence of delivery vehicle stops to minimize travel time and maximize delivery efficiency (i.e., delivering more packages within a given time frame).\n\nExample:\n- Delivery vehicles: [Vehicle 1 (capacity: 5 packages), Vehicle 2 (capacity: 10 packages)]\n- Delivery stops: [\n   Stop 1 (pickup, package size: 2, pickup time: 10:00 am, deadline: 12:00 pm),\n   Stop 2 (dropoff, package size: 1, delivery time: 1 hour),\n   Stop 3 (pickup, package size: 3, pickup time: 11:30 am, deadline: 2:00 pm),\n   Stop 4 (dropoff, package size: 2, delivery time: 1 hour, location: far from starting point),\n   Stop 5 (pickup, package size: 4, pickup time: 1:00 pm, deadline: 5:00 pm),\n   Stop 6 (pickup, package size: 1, pickup time: 1:15 pm, deadline: 3:00 pm),\n   Stop 7 (dropoff, package size: 1, delivery time: 30 minutes),\n   Stop 8 (dropoff, package size: 5, delivery time: 1 hour, location: near starting point)\n]\n\nExpected delivery schedule for Vehicle 1:\n1. Pick up Package 2 from Stop 1 at 10:30 am\n2. Drop off Package 1 at Stop 2 at 11:00 am\n3. Pick up Package 1 from Stop 6 at 1:30 pm\n4. Drop off Package 2 at Stop 8 at 2:00 pm\n5. Total delivery time: Approximately 2 hours and 30 minutes\n\nExpected delivery schedule for Vehicle 2:\n1. Pick up Package 3 from Stop 3 at 11:45 am (assuming Vehicle 1 cannot carry this package)\n2. Pick up Package 4 from Stop 5 at 1:45 pm\n3. Pick up Package 5 from Stop 1 at 10:30 am (assuming Vehicle 1 is already at Stop 1 for Package 2 pickup)\n4. Drop off Package 1 from Stop 2 at 11:00 am\n5. Drop off Package 1 from Stop 6 at 1:00 pm\n6. Drop off Package 4 from Stop 4 at 1:00 pm (assuming travel time from Stop 5 to Stop 4 was minimized)\n7. Drop off Package 5 from Stop 8 at 2:30 pm\n8. Total delivery time: Approximately 4 hours and 30 minutes\n```",
+      "val_accuracy": 36.199999999999996,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "' instruction for the assistant to solve a math word problem about sharing items between people\n\n' Detailed task description: You are to read and solve a math word problem where multiple people have certain items, and they decide to share them equally. The problem may include details about the number of items each person initially has, and the total number of items they have when combined.\n\n' Input format: The problem is presented as a string, with text describing the situation, the initial number of items each person has, and the total number of items they have combined.\n\n' Strategy: The assistant should first calculate the total number of items when all the people's items are combined. Then divide that number by the number of people to find out how many items each person will have when they share them equally.\n\n' Niche and domain specific information: The problem may contain specific types of items like candies or animals, but the strategy for solving it remains the same regardless of the type of items.\n\nSolve the math word problem step by step:\n1. Read the inputs carefully to understand the situation, the number of people, and the initial number of items each person has.\n2. Calculate the total number of items when all the people's items are combined: Total items = Initial items for Person 1 + Initial items for Person 2 + ... + Initial items for Person n.\n3. Find out how many items each person will have when they share them equally: Items per person = Total items / Number of people.\n4. Output the final answer.\n\nEnd response with the final numeric answer.\n\n' Example:\n' Input: \"Mark has 30 candies, Peter has 25 candies, and John has 35 candies. They decided to combine their candies together and share them equally.\"\n' Output: \"Each person will have 30 candies.\"",
+      "val_accuracy": 38.800000000000004,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "aparun Module math_problems \n\n# Instruction: Secrets Santa Problem\n\n## Input Format:\n- A list of unique names (n)\n- A pairing list (m x n) where m is the number of pairs\n\n## Output Format:\n- A list of matched pairs of names\n\n## Background Information:\n- Secrets Santa is a gift-giving game played during the holiday season.\n- Each person in a group gives a gift to another person whose name is drawn either randomly or through algorithmic means.\n- In this task, you will be given a list of unique names and a pairing list indicating who should buy a gift for whom.\n- Your task is to read the unique names from the input list and match them based on the pairing list to determine who should buy a gift for whom.\n\n## Solution Steps:\n1. Read the list of unique names (n) into a data structure.\n2. Read the pairing list (m x n) into a data structure where m is the number of pairs.\n3. Iterate through the pairing list to determine the matched pairs of names.\n4. Store the matched pairs in a data structure such as a dictionary or hash table to ensure unique entries.\n\n# Expected Output:\nA list of matched pairs of names.\n\n# Example \n# Inputs:\n['Alice', 'Bob', 'Chris', 'Dave']\n[(('Alice', 'Bob'), True), (('Chris', 'Alice'), True), (('Dave', 'Chris'), True), (('Bob', 'Dave'), True)]\n\n# Output:\n[('Alice', 'Bob'), ('Chris', 'Alice'), ('Dave', 'Chris'), ('Bob', 'Dave')]",
+      "val_accuracy": 38.2,
+      "parents": [
+        2
+      ]
+    },
+    {
+      "instruction": "aparun Module math_problems \n\n# Instruction: Secrets Santa Problem with Multiple Groups\n\n## Input Format:\n- A dictionary 'people' containing keys as unique names and values as lists representing the groups each person belongs to. Each group consists of an equal number of people.\n- A pairing list 'pairings' indicating who should buy a gift for whom within each group. The pairings are represented by a list of pairs, where the first element in each pair is a tuple of the names of the two people who should exchange gifts, and the second element is a boolean value indicating whether each person is the giver or receiver.\n\n## Output Format:\n- A dictionary 'gifts' containing keys as the names of the people and the values as the list of their gift recipients.\n\n## Background Information:\n- Secrets Santa is a gift-giving game played during the holiday season where each person in a group gives a gift to another person whose name is drawn either randomly or through algorithmic means.\n- In this task, you will be given a dictionary of unique names and a pairing list indicating who should buy a gift for whom within each group.\n- Your task is to read the unique names from the input dictionary, understand the group structure from the 'people' dictionary, and match the names based on the pairing list to determine who should buy a gift for whom within each group.\n- Store the matched pairs in a dictionary to ensure unique entries and report the results as a dictionary 'gifts' containing keys as the names of the people and the values as the list of their gift recipients.\n\n## Solution Steps:\n1. Read the dictionary 'people' containing keys as unique names and values as lists representing the groups each person belongs to.\n2. Identify the number of groups and the size of each group by obtaining their lengths with the len() function.\n3. Iterate through each group in the 'people' dictionary and determine the pair of names for each pairing using the pairing list 'pairings'.\n4. Store each pair in a dictionary with the name of the giver as the key and the receiver's name in the value list.\n\n# Example \n# Inputs:\npeople = {\n  'Alice': ['GroupA'],\n  'Bob': ['GroupA'],\n  'Charlie': ['GroupA'],\n  'Dave': ['GroupA'],\n  'Emily': ['GroupB'],\n  'Frank': ['GroupB'],\n  'Grace': ['GroupB']\n},\npairings = [\n  [('Alice', 'Bob'), True],\n  [('Charlie', 'Alice'), True],\n  [('Dave', 'Charlie'), True],\n  [('Bob', 'Dave'), True],\n  [('Emily', 'Frank'), True],\n  [('Frank', 'Grace'), True],\n  [('Grace', 'Emily'), True]\n]\n\n## Output:\ngifts = {\n  'Alice': ['Bob'],\n  'Bob': ['Alice'],\n  'Charlie': ['Alice'],\n  'Dave': ['Charlie'],\n  'Emily': ['Frank'],\n  'Frank': ['Emily'],\n  'Grace': ['Emily']\n}",
+      "val_accuracy": 37.2,
+      "parents": [
+        5
+      ]
+    },
+    {
+      "instruction": "' instruction for the assistant to solve a math word problem about sharing items between people\n\n' Detailed task description: You are to read and solve a math word problem where multiple people have certain items, and they decide to share them equally. The problem may include details about the number of items each person initially had, the total number of items they have combined, the number of people involved, and the type of items. The assistant should use a stratagem that entails finding the total number of items when all the people's items are combined and dividing that number by the total number of people to discover how many items each person will have when they share them equally.\n\n' Input format: The problem is presented as a string, containing text describing the situation, the initial number of items each person had, and the total number of items they have combined, as well as details about the type of items.\n\n' Strategy: The assistant should first calculate the total number of items when all the people's items are combined. Then, divide that number by the total number of people to unearth how many items each person will have when they share them equally.\n\n' Niche and domain specific information: The problem may encompass a multitude of different types of items, such as candies, animals, chairs, books, or strawberries. The explanation must remain constant despite the type of items.\n\nSolve the math word problem step by step:\n1. Identify the total number of people in the situation.\n2. For each person mentioned in the problem, ascertain the initial quantity of items they possessed.\n3. Add up the total number of items each person initially had.\n4. Find any additional items the group acquired and combine them with the initial items.\n5. Determine the total number of items when all individuals' items are pooled together.\n6. Divide the total number of items by the total number of people to uncover how many items each person will have when they share them equally.\n7. Output the final answer, including the total number of items and the number of items each person will have.\n\nExample:\n' Input:\nPlease answer the following question: Kim and Carla each have candies. Kim has 12 candies more than Carla. They combined their candies together and decided to share them equally. If they both have 5 less candies than they had before, how many candies did each of them have initially?\n\n' Output:\nLet's think step by step.\n\n1. Identify the total number of people: There are two people in the situation - Kim and Carla.\n2. Determine their initial quantities of candies: Kim has 12 more candies than Carla.\n3. Label the amount of candies Carla had as 'x'.\n4. Kim had 'x + 12' candies.\n5. After combining their candies and dividing them equally, each person has 'x + 12 + x' candies.\n6. Each person now has 5 fewer candies, so 'x + 12 + x = x + (x+5)', and we can simplify the equation to '2x+12 = x+5'.\n7. Solving for 'x', we find that x=7.\n\nSo, each person initially had 7 candies.\n\nTherefore, Kim initially had 7+12=<<7+12=19>>19 candies.\n\nEnd response with the final numeric answer.",
+      "val_accuracy": 36.199999999999996,
+      "parents": [
+        4
+      ]
+    },
+    {
+      "instruction": "vbnet ' New instruction for the assistant to perform a math word problem about sharing resources and calculating total revenues in a state fair\n\n' Detailed task description: You are to read and solve a math word problem involving multiple resources, like tickets, deep-fried food, rides, and souvenirs, which can be represented as quantities or monetary values. The problem may include information about the number of people attending the fair, the costs and quantities of each resource, and how many people use or buy each resource. The assistant should utilize a strategy that identifies the total number of people attending the fair, determine the number of people using or buying each resource, calculate the revenue generated from each resource, and finally calculate the total revenue from all resources.\n\n' Input format: The problem is presented as a string containing text describing the situation, the initial number of people attending the fair, the cost and/or quantity of each resource per person, and the percentage or number of people using or buying each resource.\n\n' Strategy: The assistant should first calculate the total number of people at the fair by finding the total number of tickets sold. Then, for each resource, calculate the revenue generated by finding the number of people using or buying that resource and multiplying it by the cost or quantity of the resource per person. Finally, add up the revenues from all resources to determine the total revenue from the fair.\n\n' Niche and domain-specific information: The fair may have multiple resources with various costs and quantities, such as tickets, deep-fried foods, rides, and souvenirs. Include the specific costs, quantities, and percentages of people using or buying each resource provided in the task input.\n\nSolve the math word problem step by step:\n1. Identify the total number of people in the situation: Determine the number of people attending the fair by calculating the total number of tickets sold.\n2. For each resource mentioned in the problem, ascertain the cost or quantity per person and the number or percentage of people who use or buy it.\n3. For each resource, calculate the revenue generated: Multiply the number of people using or buying the resource by its cost or quantity per person.\n4. Determine the total revenue: Add up the revenues from all resources.\n\nExample:\n' Input:\nPlease answer the following question: A state fair charges $5 for a ticket. Two-thirds of the people will buy deep-fried food for $8. One quarter will go on a ride for $4. One eighth will spend $15 on a souvenir. The fair made $2520 from tickets.\n\n' Output:\nLet's think step by step.\n1. Identify the total number of people: The fair had 2520 / $5 = 504 people attend.\n2. Determine the revenue for each resource:\n   a. Deep-fried food: 2/3 * 504 = 336 people\n      Revenue = 336 * $8 = $<<336*8=2688>>2688\n   b. Rides: 126 people\n      Revenue = 126 * $4 = $<<126*4=504>>504\n   c. Souvenirs: 63 people\n      Revenue = 63 * $15 = $<<63*15=945>>945\n3. Determine the total revenue: Total revenue = $2688 + $504 + $945 = $<<2688+504+945=6657>>6657\n\nTherefore, the fair made a total revenue of $6657.\n\nEnd response with the final numeric answer.",
+      "val_accuracy": 33.800000000000004,
+      "parents": [
+        7
+      ]
+    },
+    {
+      "instruction": "``` New Problem: Delivery Schedules Using Real-Life Delivery Situation Data\n\nConsider the following real-life delivery situation: A delivery company has several delivery vehicles, each with a specific capacity for transporting packages. Each delivery vehicle follows a given delivery route, making several stops at different locations to pick up or drop off packages. The delivery company aims to optimize their daily schedules, determine the optimal sequence of stops, and calculate the total delivery time.\n\nGiven: A list of delivery vehicles with their respective capacities and a list of delivery stops with pickup/drop-off times, delivery vehicle speeds (miles per hour), and geographical locations, including latitude and longitude.\n\nOutput: A sequence of delivery route stops for each vehicle and their corresponding delivery times and the total delivery time for the entire fleet.\n\nStep-by-Step Approach:\n1. Organize the given delivery stops by their geographical proximity to the delivery vehicles' starting point.\n2. For each delivery vehicle, prioritize stops based on the following criteria and add them to the vehicle's delivery route:\n   a. Pickups: Packages that need to be picked up before their respective deadlines (if applicable).\n      i. Calculate the travel time from the vehicle's current position to the package pickup location.\n   b. Dropoffs: Packages that have the earliest deadlines.\n      i. Calculate the travel time from the package pickup location (if applicable) to the delivery location.\n      ii. Schedule the delivery time based on the required delivery window (if any).\n   c. Maximize the delivery routes to minimize overall travel time while maintaining or improving delivery efficiency.\n      i. Make use of vehicle capacity drawings to minimize empty miles and improve route efficiency.\n       1. Consider the packages' dimensions and weights compared to each delivery vehicle's capacity.\n      ii. Optimize stopping points for vehicles to minimize unnecessary or redundant route deviations.\n   d. If applicable, consider routes with alternative transportation methods (such as air, rail, or sea) when a package needs to be transported over long distances.\n3. Calculate the total delivery time for the entire fleet by adding the delivery times for each vehicle's final stop.\n4. Regularly update the schedule as new pickups and deadlines are added, ensuring real-time optimization and efficient delivery plans.\n\nSources:\n- United Parcel Service\n- Federal Express\n- DHL Express\n- Gita Gopinath, Mauricio Lopes dos Santos, and Damien mailhot, \"Route optimization in pickup and delivery problems applied in logistics: Setup, modeling, and solutions techniques,\" Springer, 2017.",
+      "val_accuracy": 36.0,
+      "parents": [
+        3
+      ]
+    }
+  ],
+  "config": {
+    "name": "01_gepa_base_mistral_7b",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "reflection_model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 16384,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "gsm8k",
+    "seed_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+    "description": null,
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "Let's think step by step.",
+    "lora_scaling": "alpha_over_r",
+    "budget": 6000,
+    "minibatch": 10,
+    "reflection_max_tokens": 2048,
+    "max_instruction_chars": 6000
+  }
+}

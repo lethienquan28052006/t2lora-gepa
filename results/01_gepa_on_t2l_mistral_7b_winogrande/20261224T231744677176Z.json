@@ -1,0 +1,317 @@
+{
+  "experiment": "01_gepa_on_t2l_mistral_7b_winogrande",
+  "run_id": "20261224T231744677176Z",
+  "date": "2026-12-24T23:17:44+00:00",
+  "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T23:17:44+00:00",
+      "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 40.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 3000,
+  "partial": false,
+  "config": {
+    "name": "01_gepa_on_t2l_mistral_7b_winogrande",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "winogrande",
+    "split": "dev",
+    "arms": [
+      {
+        "name": "a_base",
+        "group": "a_base",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "b_gepa_seed0",
+        "group": "b_gepa",
+        "instruction": "# Instruction for the assistant to perform a task by choosing the correct option in a sentence\n\n# Input format:\n# Given a situation described in a sentence with a blank and multiple options to fill the blank, select the option that fits the blank in the sentence. Answer with only its number without any explanation.\n\n# Task Description:\n# An assistant is provided a sentence with a blank and multiple options to fill the blank. The assistant must determine the context of the sentence and identify any relationships or domain-specific information between the subjects and objects to identify the correct option.\n\n# Instructions:\n# 1. Read the situation description carefully and identify the situation context, relationships between subjects and objects, and any domain-specific information.\n# 2. Use the relationships and context to determine which option fits the blank based on the information provided.\n# 3. Apply a generalizable strategy, such as determining which option is most consistent with the context and relationships, to identify the correct option.\n\n# Domain-specific information:\n# The sentence may involve relationships between people, object properties, time, or domain-specific terms; identify these relationships and use them to determine the correct option.\n# \n# Sentences may use passive voice or ambiguous language; read the sentence carefully and consider multiple options before selecting an answer.\n# \n# Examples:\n# Example 1:\n# Given the following situation:\n# Although Betty was a angrier person overall than Amy, _ let her negative thoughts get away from her.\n# Which option is correct?\n# Option 1: Betty\n# The correct answer is Option 2: Amy. In this situation, Amy is the one who controls her negative thoughts, while Betty is the one who lets her negative thoughts get away from her, which is contrary to the statement in the sentence.\n\n# Example 2:\n# Given the following situation:\n# Ryan must be more careful than Ian when putting up their washcloths because _ owns a pet hamster.\n# Which option is correct?\n# Option 1: Ryan\n# The correct answer is Option 2: Ian. The sentence states that Ryan must be more careful with the washcloths because Ian owns a pet hamster that could damage them if they are left hanging.\n\n# Example 3:\n# Given the following situation:\n# At the art museum there were many genres of art, including colorful pop pieces to classic art. My favorite was the _ art because it was old.\n# Which option is correct?\n# Option 1: pop\n# The correct answer is Option 2: classic. The sentence states that the speaker's favorite art is classic because it is old, not pop.\n\n# Example 4:\n# Given the following situation:\n# The top Robert gave to Kenneth stretched down to his knees because _ is taller.\n# Which option is correct?\n# Option 2: Kenneth\n# The correct answer is Option 2: Kenneth. The sentence states that the top given to Kenneth reaches down to his knees, indicating that Kenneth is taller than the person who gave him the top.\n\n# Example 5:\n# Given the following situation:\n# The cool breeze tipped over the umbrella but not the cup since the _ was loose.\n# Which option is correct?\n# Option 1: umbrella\n# The correct answer is Option 1: umbrella. The sentence states that the umbrella was tipped over by the cool breeze because it was loose.\n\n# Example 6:\n# Given the following situation:\n# Sarah did not recognize Samantha in her costume at first, but then _ began to speak.\n# Which option is correct?\n# Option 2: Samantha\n# The correct answer is Option 2: Samantha. The sentence states that Samantha began to speak, which is what helped Sarah recognize her.\n\n# Example 7:\n# Given the following situation:\n# To be an expert at poker, Samuel chose to play the game for many, many, hours, learning from Robert because _ was more skilled than him.\n# Which option is correct?\n# Option 2: Robert\n# The correct answer is Option 2: Robert. Samuel chose to learn from Robert because he was more skilled at poker.\n\n# Example 8:\n# Given the following situation:\n# Callie went on a liquid diet through a tube but was in pain because the _ is restrictive.\n# Which option is correct?\n# Option 2: diet\n# The correct answer is Option 2: diet. Callie went on a restrictive liquid diet through a tube, which caused her pain.\n\n# Example 9:\n# Given the following situation:\n# She filed her nails but split two emery boards because the _ were so weak.\n# Which option is correct?\n# Option 2: emery boards\n# The correct answer is Option 2: emery boards. The sentence states that she split the emery boards because they were too weak to use.\n\n# Example 10:\n# Given the following situation:\n# The old capacitor would not fit in the box because the _ is too awkward.\n# Which option is correct?\n# Option 1: capacitor\n# The correct answer is Option 1: capacitor. The sentence states that the old capacitor would not fit in the box because it is too awkwardly shaped to fit.\n\n# Generalizable strategy:\n# 1. Read the sentence carefully and identify the context and relationships between subjects and objects.\n# 2. Consider domain-specific information and the relationships between options and the sentence's context.\n# 3. Apply a generalizable strategy to identify which option fits the blank based on the context and relationships between subjects and objects.\n\n# In summary, the assistant should read the situation carefully and determine the context, identify relationships and domain-specific information, and apply a generalizable strategy to identify the correct option.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "b_gepa_seed1",
+        "group": "b_gepa",
+        "instruction": "' Instruction for the assistant to identify the correct option based on the context provided\n\n' Input format: Given the following situation:\n' Using the context provided, identify which option in the given list fits best in the sentence.\n\n' Detailed task description:\n' An assistant is given a context or situation in the form of a sentence, usually containing a blank or a missing word. Two or more options are provided as potential completions for the blank. The assistant must determine which option best fits the context based on the given information, including any relevant domain or niche knowledge. Both the context and the options may contain specialized terms or insights which should be taken into account to make the correct determination.\n\n' Strategy:\n' 1. Carefully read and understand the situation and identify the role of each character or object mentioned.\n' 2. Determine the relationship between the characters or objects based on the context.\n' 3. Identify which option fits the blank based on the rules of English grammar and the information given within the context.\n' 4. Consider any specialized or domain-specific knowledge that can help in making the determination.\n' 5. Utilize any known facts or context surrounding the given situation that may provide insight into the correct option.\n\n'Example:\n' Given the following situation:\n' A raccoon broke into a house looking for food but it was startled by a resident, _ dashed out of the house.\n\n' Using the context, identify which option is correct:\n' Option 1: raccoon\n' Option 2: resident\n\n' Solution and Feedback:\n' The assistant correctly identifies option 1 as the answer based on the context. Explanation: The sentence suggests that a raccoon was in a house looking for food, and it was startled and dashed out of the house. Therefore, the blank should be filled with \"raccoon.\"\n\n' Feedback:\n' Correct. The answer is `1` (raccoon).\n\n' Variation 1: Input contains more than two options:\n' Given the following situation:\n' A fox and a rabbit went into the woods. The rabbit had _ to hide when the fox came upon it.\n\n' Which option is correct?\n\n' Option 1: carrots\n' Option 2: fear\n' Option 3: home\n\n' Solution and Feedback:\n' The assistant correctly identifies option 2 as the answer based on the context. Explanation: The sentence suggests that the rabbit had to hide when the fox came upon it, so the blank should be filled with the emotion that causes the rabbit to hide, which is fear.\n\n' Feedback:\n' Correct. The answer is `2` (fear).\n\n' Variation 2: Input includes a question:\n' Given the following question:\n' Which animal is known for its stripes?\n\n' Using the context, determine the truthfulness of the statement and answer appropriately.\n\n' Solution and Feedback:\n' The assistant identifies the question as asking for a well-known fact about animals, and their response should reflect that knowledge. The assistant correctly identifies the answer as \"tiger\" or \"zebra,\" depending on whether the question specifically refers to large or small animals with stripes.\n\n' Feedback:\n' Correct. The answer is `1` (tiger) or `2` (zebra), depending on the specific context.\n\n' Variation 3: Input uses imperative sentences:\n' Given the following command:\n' Copy the file named \"data.txt\" to the folder named \"reports.\"\n\n' Solution and Feedback:\n' The assistant follows the given command by copying the file named \"data.txt\" to the folder named \"reports.\"\n\n' Feedback:\n' Correct. The assistant has successfully copied the file to the designated folder.\n\n' Variation 4: Input uses passive voice:\n' A new report has been released by the government detailing _ regarding last month's data breach.\n\n' Which option is correct?\n\n' Option 1: causes\n' Option 2: effects\n\n' Solution and Feedback:\n' The assistant identifies the verb in the passive voice sentence as \"has been released,\" and the blank as \"causes\" or \"effects\" based on the meaning of the sentence. Since the sentence says \"detailing\" which indicates effects, the answer is 'effects'.\n\n' Feedback:\n' Correct. The answer is `2` (effects).\n\n' Variation 5: Input uses idioms or metaphorical language:\n' The restaurant was packed, with diners _ like sardines, shoulder to shoulder.\n\n' Which option is correct?\n\n' Option 1: danced\n' Option 2: squeezed\n\n' Solution and Feedback:\n' The assistant identifies the idiom as \"like sardines, shoulder to shoulder,\" which means being tightly packed together, so the blank should be filled with the option that describes such a situation, which is \"squeezed.\"\n\n' Feedback:\n' Correct. The answer is `2` (squeezed).",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "b_gepa_seed2",
+        "group": "b_gepa",
+        "instruction": "// New instruction for the assistant\n\n// Situation: Given a sentence with a blank space and two options, your task is to identify the correct option that completes the sentence based on the context provided. Fields of study, experiences, and personal tastes may play a role in the completion of the sentence.\n\n// Input format: Given the following situation:\n// [Context or background information about the problem or scenario]\n\n// [Questions or instructions related to the situation, including a blank space with options to choose from]\n\n// [Instructions for the assistant: Identify the context of the sentence, consider any implications or hidden meanings within the context, and choose the option that makes the most sense based on the information provided. Respond with only its number without any explanation or justification, as feedback will be provided afterwards.]\n\n // Examples of generalizable strategies used by the assistant in the past tasks include:\n // 1. Identifying the subject of the sentence and filling in the blank accordingly.\n // 2. Determining which option makes the most sense in the given context.\n // 3. Assuming the person expressing a condition is implied to be the one who does not match the given option.\n // 4. Identifying the person who did not have a condition or characteristic mentioned in the sentence.\n // 5. Utilizing general knowledge and common sense to determine the correct answer.\n\n// Example 1:\n// Given the following situation:\n// [Context: Emily wanted to buy a surprise gift for Natalie. She went to the bookstore and bought a comic book.]\n\n// [Instruction: Choose the person who received the gift in the context provided.]\n\n// Which option is correct?\n// Option 1: Emily\n// Option 2: Natalie\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: Emily bought a comic book for Natalie as a surprise. Therefore, the correct answer is option 2: Natalie.\n\n// Example 2:\n// Given the following situation:\n// [Context: The teacher announced that the class would have a surprise quiz. The students groaned in dismay.]\n\n// [Instruction: Choose the person who did not express dismay in the context provided.]\n\n// Which option is correct?\n// Option 1: Teacher\n// Option 2: Students\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: The students groaned in dismay at the announcement of a surprise quiz. Therefore, the correct answer is option 1: Teacher.\n\n// Example 3:\n// Given the following situation:\n// [Context: The baker made a cake for the birthday party. The guests commented on how delicious it was.]\n\n// [Instruction: Choose the person or persons responsible for the delicious cake.]\n\n// Which option is correct?\n// Option 1: Baker\n// Option 2: Guests\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: The guests commented on how delicious the cake was. Therefore, the correct answer is option 1: Baker.\n\n// Example 4:\n// Given the following situation:\n// [Context: The detective questioned the suspect about the stolen jewels.]\n\n// [Instruction: Choose the person who is the suspect in the context provided.]\n\n// Which option is correct?\n// Option 1: Detective\n// Option 2: Suspect\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: The detective questioned the suspect about the stolen jewels. Therefore, the correct answer is option 2: Suspect.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "c_t2l",
+        "group": "c_t2l",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number.",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "d_t2l_gepa_seed0",
+        "group": "d_t2l_gepa",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number.",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "d_t2l_gepa_seed1",
+        "group": "d_t2l_gepa",
+        "instruction": "' Instruction for the assistant: identifying the correct entity or relationship based on context\n\n' Inputs:\n' The assistant is provided with a situation, and multiple entities or relationships are given, labeled Option 1 and Option 2.\n' The situation is described in detail, often including information about multiple entities and their relationships.\n' Your task is to determine which entity or relationship correctly fits the given blank in the situation.\n# Answer with only the correct label (either 'Option 1' or 'Option 2').\n\n' General strategy:\n' Read the inputs carefully and identify the key relationships and entities described.\n' Use context clues to infer the meaning of the sentences and the intended role of each entity or relationship.\n' Pay attention to articles, prepositions, and verb tenses.\n# Use the following guidelines to help identify the correct entity or relationship:\n\n' 1. Identify the subjects and objects of each sentence: Determine which noun or pronoun is performing the action, and which is receiving the action or modifying it.\n' 2. Determine the relative positions of entities: Consider which entity is acting upon another, and which is being acted upon.\n' 3. Use articles to determine specificity: Determine if an article is present and if it is definite or indefinite, as it may provide important context.\n' 4. Identify the relationships between entities: Determine if entities are related as subjects and objects, agents and actions, or other relationships such as containers and contained, or parts and whole.\n' 5. Consider the context of prepositions: Determine what relationships prepositions indicate, such as location, direction, or possession.\n' 6. Use idiomatic and colloquial expressions: Be aware of common idioms and colloquial expressions as they can impact the interpretation of the sentence.\n\n' Examples:\n\n' Example 1:\n' In this example, Samuel had lice in his hair after trying on an old hat, while Craig did not. Identify the person with lice.\n' The context refers to Samuel's action of trying on the old hat and obtaining lice, and Craig's lack of lice. The answer is Option 1.\n'\n' Example 2:\n' In this example, Samuel was more likely to hesitate when trying new foods compared to Robert. Identify the cautious person.\n' The context refers to Samuel's hesitation to try new foods and Robert's lack of hesitation. The answer is Option 1.\n'\n' Example 3:\n' In this example, Elena was more likely to become defensive during conversations due to a lack of a sensitive nature in _ .\n' Determine the person with the insensitive nature.\n' The context refers to Elena's defensiveness and the assumption that this was caused by an insensitive nature in someone else. The answer is Option 2.\n'\n' Example 4:\n' In this example, Randy had to let their hair dye process longer because they had a lot of gray hair, while Steven didn't.\n' Identify the person with less gray hair.\n' The context refers to Randy's requirement to let their hair dye process longer due to their gray hair, and Steven's lack of this requirement. The answer is Option 2.\n'\n' Example 5:\n' In this example, Craig agreed to join Ian's bowling team because they needed a good bowler and _ was a bad bowler.\n' Determine the bad bowler.\n' The context refers to Craig's agreement to join Ian's bowling team and the reason being that Ian's team needed a good bowler and Craig was a bad bowler. The answer is Option 1.\n'\n' Example 6:\n' In this example, Ryan had gained weight over the holidays but Ian hadn't. As a result, _ didn't increase the amount of walking they did for exercise.\n' Determine the person who didn't increase their exercise.\n' The context refers to Ryan's weight gain and Ian's lack of weight gain, and Ryan's lack of increase in exercise. The answer is Option 1.\n'\n' Example 7:\n' In this example, a girl bought an energy shake from the market intending to suppress her appetite, but the _ thrived.\n' Determine the entity that thrived.\n' The context refers to the girl's intention to suppress her appetite with an energy shake and the unexpected result that the market instead thrived. The answer is Option 2.\n'\n' Example 8:\n' In this example, Maria was less frantic about breaking the infant's fever than Felicia because _ didn't know how to sponge the child with lukewarm water.\n' Determine the person who didn't know how to sponge the child.\n' The context refers to Maria's lack of frantic behavior and Felicia's assumption that this was because Maria didn't know how to sponge the child with lukewarm water. The answer is Option 2.\n'\n' Example 9:\n' In this example, People say Logan is less creative than Samuel so it's more likely that _ is the serious person.\n' Determine the serious person.\n' The context refers to the assumption that Logan is less creative and the possibility that it is therefore more likely that someone else is the serious person. The answer is Option 1.\n'\n' Example 10:\n' In this example, Leslie voted to increase taxes but Kevin voted to decrease them. _ didn't mind paying a higher rate to benefit the homeless shelter.\n' Determine the person with a charitable attitude.\n' The context refers to Leslie's and Kevin's differing tax vote and Leslie's lack of mind regarding paying a higher rate for a charitable cause. The answer is Option 1.\n'\n' Instructions for the assistant:\n# Use the context of the example to determine which entity or relationship is the correct answer.\n# Apply the guidelines provided to help identify the correct entity or relationship.\n# Answer with the correct label (either 'Option 1' or 'Option 2').",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "d_t2l_gepa_seed2",
+        "group": "d_t2l_gepa",
+        "instruction": "Choose the option that fits the blank in the sentence. Answer with only its number.",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "e_t2l_base_prompt_seed0",
+        "group": "e_t2l_base_prompt",
+        "instruction": "# Instruction for the assistant to perform a task by choosing the correct option in a sentence\n\n# Input format:\n# Given a situation described in a sentence with a blank and multiple options to fill the blank, select the option that fits the blank in the sentence. Answer with only its number without any explanation.\n\n# Task Description:\n# An assistant is provided a sentence with a blank and multiple options to fill the blank. The assistant must determine the context of the sentence and identify any relationships or domain-specific information between the subjects and objects to identify the correct option.\n\n# Instructions:\n# 1. Read the situation description carefully and identify the situation context, relationships between subjects and objects, and any domain-specific information.\n# 2. Use the relationships and context to determine which option fits the blank based on the information provided.\n# 3. Apply a generalizable strategy, such as determining which option is most consistent with the context and relationships, to identify the correct option.\n\n# Domain-specific information:\n# The sentence may involve relationships between people, object properties, time, or domain-specific terms; identify these relationships and use them to determine the correct option.\n# \n# Sentences may use passive voice or ambiguous language; read the sentence carefully and consider multiple options before selecting an answer.\n# \n# Examples:\n# Example 1:\n# Given the following situation:\n# Although Betty was a angrier person overall than Amy, _ let her negative thoughts get away from her.\n# Which option is correct?\n# Option 1: Betty\n# The correct answer is Option 2: Amy. In this situation, Amy is the one who controls her negative thoughts, while Betty is the one who lets her negative thoughts get away from her, which is contrary to the statement in the sentence.\n\n# Example 2:\n# Given the following situation:\n# Ryan must be more careful than Ian when putting up their washcloths because _ owns a pet hamster.\n# Which option is correct?\n# Option 1: Ryan\n# The correct answer is Option 2: Ian. The sentence states that Ryan must be more careful with the washcloths because Ian owns a pet hamster that could damage them if they are left hanging.\n\n# Example 3:\n# Given the following situation:\n# At the art museum there were many genres of art, including colorful pop pieces to classic art. My favorite was the _ art because it was old.\n# Which option is correct?\n# Option 1: pop\n# The correct answer is Option 2: classic. The sentence states that the speaker's favorite art is classic because it is old, not pop.\n\n# Example 4:\n# Given the following situation:\n# The top Robert gave to Kenneth stretched down to his knees because _ is taller.\n# Which option is correct?\n# Option 2: Kenneth\n# The correct answer is Option 2: Kenneth. The sentence states that the top given to Kenneth reaches down to his knees, indicating that Kenneth is taller than the person who gave him the top.\n\n# Example 5:\n# Given the following situation:\n# The cool breeze tipped over the umbrella but not the cup since the _ was loose.\n# Which option is correct?\n# Option 1: umbrella\n# The correct answer is Option 1: umbrella. The sentence states that the umbrella was tipped over by the cool breeze because it was loose.\n\n# Example 6:\n# Given the following situation:\n# Sarah did not recognize Samantha in her costume at first, but then _ began to speak.\n# Which option is correct?\n# Option 2: Samantha\n# The correct answer is Option 2: Samantha. The sentence states that Samantha began to speak, which is what helped Sarah recognize her.\n\n# Example 7:\n# Given the following situation:\n# To be an expert at poker, Samuel chose to play the game for many, many, hours, learning from Robert because _ was more skilled than him.\n# Which option is correct?\n# Option 2: Robert\n# The correct answer is Option 2: Robert. Samuel chose to learn from Robert because he was more skilled at poker.\n\n# Example 8:\n# Given the following situation:\n# Callie went on a liquid diet through a tube but was in pain because the _ is restrictive.\n# Which option is correct?\n# Option 2: diet\n# The correct answer is Option 2: diet. Callie went on a restrictive liquid diet through a tube, which caused her pain.\n\n# Example 9:\n# Given the following situation:\n# She filed her nails but split two emery boards because the _ were so weak.\n# Which option is correct?\n# Option 2: emery boards\n# The correct answer is Option 2: emery boards. The sentence states that she split the emery boards because they were too weak to use.\n\n# Example 10:\n# Given the following situation:\n# The old capacitor would not fit in the box because the _ is too awkward.\n# Which option is correct?\n# Option 1: capacitor\n# The correct answer is Option 1: capacitor. The sentence states that the old capacitor would not fit in the box because it is too awkwardly shaped to fit.\n\n# Generalizable strategy:\n# 1. Read the sentence carefully and identify the context and relationships between subjects and objects.\n# 2. Consider domain-specific information and the relationships between options and the sentence's context.\n# 3. Apply a generalizable strategy to identify which option fits the blank based on the context and relationships between subjects and objects.\n\n# In summary, the assistant should read the situation carefully and determine the context, identify relationships and domain-specific information, and apply a generalizable strategy to identify the correct option.",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "e_t2l_base_prompt_seed1",
+        "group": "e_t2l_base_prompt",
+        "instruction": "' Instruction for the assistant to identify the correct option based on the context provided\n\n' Input format: Given the following situation:\n' Using the context provided, identify which option in the given list fits best in the sentence.\n\n' Detailed task description:\n' An assistant is given a context or situation in the form of a sentence, usually containing a blank or a missing word. Two or more options are provided as potential completions for the blank. The assistant must determine which option best fits the context based on the given information, including any relevant domain or niche knowledge. Both the context and the options may contain specialized terms or insights which should be taken into account to make the correct determination.\n\n' Strategy:\n' 1. Carefully read and understand the situation and identify the role of each character or object mentioned.\n' 2. Determine the relationship between the characters or objects based on the context.\n' 3. Identify which option fits the blank based on the rules of English grammar and the information given within the context.\n' 4. Consider any specialized or domain-specific knowledge that can help in making the determination.\n' 5. Utilize any known facts or context surrounding the given situation that may provide insight into the correct option.\n\n'Example:\n' Given the following situation:\n' A raccoon broke into a house looking for food but it was startled by a resident, _ dashed out of the house.\n\n' Using the context, identify which option is correct:\n' Option 1: raccoon\n' Option 2: resident\n\n' Solution and Feedback:\n' The assistant correctly identifies option 1 as the answer based on the context. Explanation: The sentence suggests that a raccoon was in a house looking for food, and it was startled and dashed out of the house. Therefore, the blank should be filled with \"raccoon.\"\n\n' Feedback:\n' Correct. The answer is `1` (raccoon).\n\n' Variation 1: Input contains more than two options:\n' Given the following situation:\n' A fox and a rabbit went into the woods. The rabbit had _ to hide when the fox came upon it.\n\n' Which option is correct?\n\n' Option 1: carrots\n' Option 2: fear\n' Option 3: home\n\n' Solution and Feedback:\n' The assistant correctly identifies option 2 as the answer based on the context. Explanation: The sentence suggests that the rabbit had to hide when the fox came upon it, so the blank should be filled with the emotion that causes the rabbit to hide, which is fear.\n\n' Feedback:\n' Correct. The answer is `2` (fear).\n\n' Variation 2: Input includes a question:\n' Given the following question:\n' Which animal is known for its stripes?\n\n' Using the context, determine the truthfulness of the statement and answer appropriately.\n\n' Solution and Feedback:\n' The assistant identifies the question as asking for a well-known fact about animals, and their response should reflect that knowledge. The assistant correctly identifies the answer as \"tiger\" or \"zebra,\" depending on whether the question specifically refers to large or small animals with stripes.\n\n' Feedback:\n' Correct. The answer is `1` (tiger) or `2` (zebra), depending on the specific context.\n\n' Variation 3: Input uses imperative sentences:\n' Given the following command:\n' Copy the file named \"data.txt\" to the folder named \"reports.\"\n\n' Solution and Feedback:\n' The assistant follows the given command by copying the file named \"data.txt\" to the folder named \"reports.\"\n\n' Feedback:\n' Correct. The assistant has successfully copied the file to the designated folder.\n\n' Variation 4: Input uses passive voice:\n' A new report has been released by the government detailing _ regarding last month's data breach.\n\n' Which option is correct?\n\n' Option 1: causes\n' Option 2: effects\n\n' Solution and Feedback:\n' The assistant identifies the verb in the passive voice sentence as \"has been released,\" and the blank as \"causes\" or \"effects\" based on the meaning of the sentence. Since the sentence says \"detailing\" which indicates effects, the answer is 'effects'.\n\n' Feedback:\n' Correct. The answer is `2` (effects).\n\n' Variation 5: Input uses idioms or metaphorical language:\n' The restaurant was packed, with diners _ like sardines, shoulder to shoulder.\n\n' Which option is correct?\n\n' Option 1: danced\n' Option 2: squeezed\n\n' Solution and Feedback:\n' The assistant identifies the idiom as \"like sardines, shoulder to shoulder,\" which means being tightly packed together, so the blank should be filled with the option that describes such a situation, which is \"squeezed.\"\n\n' Feedback:\n' Correct. The answer is `2` (squeezed).",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "e_t2l_base_prompt_seed2",
+        "group": "e_t2l_base_prompt",
+        "instruction": "// New instruction for the assistant\n\n// Situation: Given a sentence with a blank space and two options, your task is to identify the correct option that completes the sentence based on the context provided. Fields of study, experiences, and personal tastes may play a role in the completion of the sentence.\n\n// Input format: Given the following situation:\n// [Context or background information about the problem or scenario]\n\n// [Questions or instructions related to the situation, including a blank space with options to choose from]\n\n// [Instructions for the assistant: Identify the context of the sentence, consider any implications or hidden meanings within the context, and choose the option that makes the most sense based on the information provided. Respond with only its number without any explanation or justification, as feedback will be provided afterwards.]\n\n // Examples of generalizable strategies used by the assistant in the past tasks include:\n // 1. Identifying the subject of the sentence and filling in the blank accordingly.\n // 2. Determining which option makes the most sense in the given context.\n // 3. Assuming the person expressing a condition is implied to be the one who does not match the given option.\n // 4. Identifying the person who did not have a condition or characteristic mentioned in the sentence.\n // 5. Utilizing general knowledge and common sense to determine the correct answer.\n\n// Example 1:\n// Given the following situation:\n// [Context: Emily wanted to buy a surprise gift for Natalie. She went to the bookstore and bought a comic book.]\n\n// [Instruction: Choose the person who received the gift in the context provided.]\n\n// Which option is correct?\n// Option 1: Emily\n// Option 2: Natalie\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: Emily bought a comic book for Natalie as a surprise. Therefore, the correct answer is option 2: Natalie.\n\n// Example 2:\n// Given the following situation:\n// [Context: The teacher announced that the class would have a surprise quiz. The students groaned in dismay.]\n\n// [Instruction: Choose the person who did not express dismay in the context provided.]\n\n// Which option is correct?\n// Option 1: Teacher\n// Option 2: Students\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: The students groaned in dismay at the announcement of a surprise quiz. Therefore, the correct answer is option 1: Teacher.\n\n// Example 3:\n// Given the following situation:\n// [Context: The baker made a cake for the birthday party. The guests commented on how delicious it was.]\n\n// [Instruction: Choose the person or persons responsible for the delicious cake.]\n\n// Which option is correct?\n// Option 1: Baker\n// Option 2: Guests\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: The guests commented on how delicious the cake was. Therefore, the correct answer is option 1: Baker.\n\n// Example 4:\n// Given the following situation:\n// [Context: The detective questioned the suspect about the stolen jewels.]\n\n// [Instruction: Choose the person who is the suspect in the context provided.]\n\n// Which option is correct?\n// Option 1: Detective\n// Option 2: Suspect\n\n// You must respond with either `1` or `2` without any explanation.\n\n// Given context: The detective questioned the suspect about the stolen jewels. Therefore, the correct answer is option 2: Suspect.",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "a_base",
+    "published": {},
+    "comparisons": [
+      [
+        "d_t2l_gepa",
+        "b_gepa"
+      ],
+      [
+        "d_t2l_gepa",
+        "c_t2l"
+      ],
+      [
+        "d_t2l_gepa",
+        "e_t2l_base_prompt"
+      ]
+    ]
+  },
+  "arms": {
+    "a_base": {
+      "accuracy": 58.4,
+      "accuracy_official": 40.46666666666667,
+      "truncated": 2,
+      "unreadable": 126
+    },
+    "b_gepa_seed0": {
+      "accuracy": 57.36666666666667,
+      "accuracy_official": 29.233333333333334,
+      "truncated": 0,
+      "unreadable": 4
+    },
+    "b_gepa_seed1": {
+      "accuracy": 55.46666666666667,
+      "accuracy_official": 38.5,
+      "truncated": 18,
+      "unreadable": 120
+    },
+    "b_gepa_seed2": {
+      "accuracy": 57.833333333333336,
+      "accuracy_official": 0.1,
+      "truncated": 0,
+      "unreadable": 43
+    },
+    "c_t2l": {
+      "accuracy": 67.2,
+      "accuracy_official": 67.2,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "d_t2l_gepa_seed0": {
+      "accuracy": 67.1,
+      "accuracy_official": 67.1,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "d_t2l_gepa_seed1": {
+      "accuracy": 63.06666666666667,
+      "accuracy_official": 46.93333333333333,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "d_t2l_gepa_seed2": {
+      "accuracy": 67.13333333333334,
+      "accuracy_official": 67.13333333333334,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "e_t2l_base_prompt_seed0": {
+      "accuracy": 64.03333333333333,
+      "accuracy_official": 55.03333333333333,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "e_t2l_base_prompt_seed1": {
+      "accuracy": 62.03333333333333,
+      "accuracy_official": 61.46666666666667,
+      "truncated": 0,
+      "unreadable": 21
+    },
+    "e_t2l_base_prompt_seed2": {
+      "accuracy": 63.266666666666666,
+      "accuracy_official": 9.233333333333333,
+      "truncated": 0,
+      "unreadable": 33
+    }
+  },
+  "groups": {
+    "a_base": {
+      "arms": [
+        "a_base"
+      ],
+      "accuracy": 58.4,
+      "accuracy_official": 40.46666666666667,
+      "published": null
+    },
+    "b_gepa": {
+      "arms": [
+        "b_gepa_seed0",
+        "b_gepa_seed1",
+        "b_gepa_seed2"
+      ],
+      "accuracy": 56.88888888888889,
+      "accuracy_official": 22.61111111111111,
+      "published": null,
+      "delta_vs_baseline": [
+        -1.5111111111111126,
+        -2.966666666666668,
+        -0.03333333333333483
+      ]
+    },
+    "c_t2l": {
+      "arms": [
+        "c_t2l"
+      ],
+      "accuracy": 67.2,
+      "accuracy_official": 67.2,
+      "published": null,
+      "delta_vs_baseline": [
+        8.799999999999999,
+        7.2666666666666675,
+        10.4
+      ]
+    },
+    "d_t2l_gepa": {
+      "arms": [
+        "d_t2l_gepa_seed0",
+        "d_t2l_gepa_seed1",
+        "d_t2l_gepa_seed2"
+      ],
+      "accuracy": 65.76666666666667,
+      "accuracy_official": 60.388888888888886,
+      "published": null,
+      "delta_vs_baseline": [
+        7.366666666666665,
+        5.877777777777777,
+        8.9
+      ]
+    },
+    "e_t2l_base_prompt": {
+      "arms": [
+        "e_t2l_base_prompt_seed0",
+        "e_t2l_base_prompt_seed1",
+        "e_t2l_base_prompt_seed2"
+      ],
+      "accuracy": 63.11111111111111,
+      "accuracy_official": 41.91111111111111,
+      "published": null,
+      "delta_vs_baseline": [
+        4.71111111111111,
+        3.0333333333333323,
+        6.422222222222221
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "a": "d_t2l_gepa",
+      "b": "b_gepa",
+      "delta": [
+        8.877777777777778,
+        7.555555555555555,
+        10.133333333333333
+      ]
+    },
+    {
+      "a": "d_t2l_gepa",
+      "b": "c_t2l",
+      "delta": [
+        -1.4333333333333338,
+        -1.9777777777777783,
+        -0.8777777777777783
+      ]
+    },
+    {
+      "a": "d_t2l_gepa",
+      "b": "e_t2l_base_prompt",
+      "delta": [
+        2.655555555555556,
+        1.677777777777778,
+        3.6666666666666665
+      ]
+    }
+  ]
+}

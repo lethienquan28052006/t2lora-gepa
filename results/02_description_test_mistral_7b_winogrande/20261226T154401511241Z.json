@@ -1,0 +1,320 @@
+{
+  "experiment": "02_description_test_mistral_7b_winogrande",
+  "run_id": "20261226T154401511241Z",
+  "date": "2026-12-26T15:44:01+00:00",
+  "commit": "1206a73b7816c2abaa108733e9137f394101a6c1",
+  "uncommitted_changes": true,
+  "sessions": [
+    {
+      "date": "2026-12-26T15:44:01+00:00",
+      "commit": "1206a73b7816c2abaa108733e9137f394101a6c1",
+      "uncommitted_changes": true,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 45.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 60.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 3000,
+  "partial": false,
+  "config": {
+    "name": "02_description_test_mistral_7b_winogrande",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "winogrande",
+    "split": "dev",
+    "arms": [
+      {
+        "name": "base",
+        "group": "base",
+        "instruction": "",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "right01",
+        "group": "right",
+        "instruction": "",
+        "description": "In this exercise, you need to read short narratives and discern which person or object fits best within the context of the sentence.",
+        "prompt_file": null
+      },
+      {
+        "name": "right02",
+        "group": "right",
+        "instruction": "",
+        "description": "This task requires synthesizing information from concise textual scenarios to identify crucial elements that drive the narrative forward.",
+        "prompt_file": null
+      },
+      {
+        "name": "right03",
+        "group": "right",
+        "instruction": "",
+        "description": "The goal is to evaluate descriptions and select the entity that best aligns with the sentiments or actions presented in the scenario.",
+        "prompt_file": null
+      },
+      {
+        "name": "right04",
+        "group": "right",
+        "instruction": "",
+        "description": "This exercise hinges on recognizing implicit connections between ideas within sentences, requiring thoughtful decision-making regarding which option best completes them.",
+        "prompt_file": null
+      },
+      {
+        "name": "right05",
+        "group": "right",
+        "instruction": "",
+        "description": "The objective here is to interpret situations involving two subjects and decide which one fits better into a given description. Apply your analytical thinking to understand their actions and behaviors.",
+        "prompt_file": null
+      },
+      {
+        "name": "right06",
+        "group": "right",
+        "instruction": "",
+        "description": "In this task, you will review small narrative snippets to discern which character is most relevant to the situation being described.",
+        "prompt_file": null
+      },
+      {
+        "name": "right07",
+        "group": "right",
+        "instruction": "",
+        "description": "This assignment focuses on deciphering meaning from context, allowing you to deduce what is most relevant or correct in a given statement.",
+        "prompt_file": null
+      },
+      {
+        "name": "right08",
+        "group": "right",
+        "instruction": "",
+        "description": "You are tasked with discerning which individual or object is referenced through logical thinking about connections and interactions presented in short situational phrases.",
+        "prompt_file": null
+      },
+      {
+        "name": "right09",
+        "group": "right",
+        "instruction": "",
+        "description": "Deduce the correct answer to fill in a blank in a narrative based on implied meaning and context.",
+        "prompt_file": null
+      },
+      {
+        "name": "right10",
+        "group": "right",
+        "instruction": "",
+        "description": "Use your understanding of character roles in simple stories to determine who is being referenced in relation to specific actions or qualities presented in each scenario.",
+        "prompt_file": null
+      },
+      {
+        "name": "wrong_gsm8k",
+        "group": "wrong_task",
+        "instruction": "",
+        "description": "You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.",
+        "prompt_file": null
+      },
+      {
+        "name": "wrong_boolq",
+        "group": "wrong_task",
+        "instruction": "",
+        "description": "Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.",
+        "prompt_file": null
+      },
+      {
+        "name": "wrong_hellaswag",
+        "group": "wrong_task",
+        "instruction": "",
+        "description": "This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.",
+        "prompt_file": null
+      },
+      {
+        "name": "random_string",
+        "group": "random_string",
+        "instruction": "",
+        "description": "xq7 vlorp 93kd zzuma teblin 0fw ohrak",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "base",
+    "published": {},
+    "comparisons": []
+  },
+  "arms": {
+    "base": {
+      "accuracy": 55.46666666666667,
+      "accuracy_official": 45.56666666666667,
+      "truncated": 0,
+      "unreadable": 141
+    },
+    "right01": {
+      "accuracy": 64.06666666666666,
+      "accuracy_official": 64.06666666666666,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right02": {
+      "accuracy": 63.03333333333333,
+      "accuracy_official": 62.96666666666667,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right03": {
+      "accuracy": 64.36666666666666,
+      "accuracy_official": 64.33333333333333,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right04": {
+      "accuracy": 64.43333333333334,
+      "accuracy_official": 64.43333333333334,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right05": {
+      "accuracy": 63.86666666666667,
+      "accuracy_official": 63.833333333333336,
+      "truncated": 0,
+      "unreadable": 1
+    },
+    "right06": {
+      "accuracy": 64.36666666666666,
+      "accuracy_official": 64.36666666666666,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right07": {
+      "accuracy": 64.03333333333333,
+      "accuracy_official": 64.03333333333333,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right08": {
+      "accuracy": 64.06666666666666,
+      "accuracy_official": 64.06666666666666,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right09": {
+      "accuracy": 63.8,
+      "accuracy_official": 63.8,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "right10": {
+      "accuracy": 63.63333333333333,
+      "accuracy_official": 63.63333333333333,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "wrong_gsm8k": {
+      "accuracy": 62.4,
+      "accuracy_official": 62.2,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "wrong_boolq": {
+      "accuracy": 63.766666666666666,
+      "accuracy_official": 63.766666666666666,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "wrong_hellaswag": {
+      "accuracy": 63.56666666666667,
+      "accuracy_official": 63.5,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "random_string": {
+      "accuracy": 61.833333333333336,
+      "accuracy_official": 61.56666666666667,
+      "truncated": 0,
+      "unreadable": 1
+    }
+  },
+  "groups": {
+    "base": {
+      "arms": [
+        "base"
+      ],
+      "accuracy": 55.46666666666667,
+      "accuracy_official": 45.56666666666667,
+      "published": null
+    },
+    "right": {
+      "arms": [
+        "right01",
+        "right02",
+        "right03",
+        "right04",
+        "right05",
+        "right06",
+        "right07",
+        "right08",
+        "right09",
+        "right10"
+      ],
+      "accuracy": 63.96666666666666,
+      "accuracy_official": 63.95333333333333,
+      "published": null,
+      "delta_vs_baseline": [
+        8.5,
+        7.096666666666667,
+        9.913333333333332
+      ]
+    },
+    "wrong_task": {
+      "arms": [
+        "wrong_gsm8k",
+        "wrong_boolq",
+        "wrong_hellaswag"
+      ],
+      "accuracy": 63.24444444444445,
+      "accuracy_official": 63.15555555555556,
+      "published": null,
+      "delta_vs_baseline": [
+        7.777777777777777,
+        6.4111111111111105,
+        9.144444444444444
+      ]
+    },
+    "random_string": {
+      "arms": [
+        "random_string"
+      ],
+      "accuracy": 61.833333333333336,
+      "accuracy_official": 61.56666666666667,
+      "published": null,
+      "delta_vs_baseline": [
+        6.366666666666666,
+        4.9,
+        7.8
+      ]
+    }
+  },
+  "comparisons": []
+}

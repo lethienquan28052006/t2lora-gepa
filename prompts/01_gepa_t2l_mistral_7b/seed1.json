@@ -1,0 +1,161 @@
+{
+  "search": "01_gepa_t2l_mistral_7b",
+  "seed": 1,
+  "fingerprint": "04ddaf1169d4530f",
+  "date": "2026-12-24T17:38:12+00:00",
+  "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T17:38:12+00:00",
+      "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 40.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "best_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+  "found_better_than_seed": false,
+  "best_val_accuracy": 48.0,
+  "seed_val_accuracy": 48.0,
+  "metric_calls": 6120,
+  "reflection_calls": 31,
+  "candidates": [
+    {
+      "instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+      "val_accuracy": 48.0,
+      "parents": [
+        null
+      ]
+    },
+    {
+      "instruction": "```Solve the math word problem step by step, using the given context and specific facts if applicable. End your response with the final numeric answer.\n\nContext:\nFiona and Casey share the hoodies they own. Between the two of them, they own eight hoodies. Casey owns two more than Fiona.\n\nInstructions:\n1. Identify the number of hoodies Fiona owns.\n2. Use the given context to find the number of hoodies Fiona owns by solving the equation: x + (x + 2) = 8, where x is the number of hoodies Fiona owns.\n3. Provide the final numeric answer.\n```\n\nContext:\nAlbert has three times as many marbles as Angela. Angela has 8 more than Allison, who has 28 marbles.\n\nInstructions:\n1. Identify the number of marbles Allison has.\n2. Use the given context to find the number of marbles Allison has by first determining Angela's marble count (X = 28 + 8), and then Albert's marble count (3 * X = 3 * 32).\n3. Provide the final numeric answer.\n\nContext:\nCollin learned that he could earn $0.25 per aluminum can that he brought into the recycling center. He found 12 cans at home and three times as many at his grandparents' house. His neighbor gave him 46. His dad brought home 250 cans from the office. Collin promised to put half of his earnings from the cans into savings.\n\nInstructions:\n1. Find the total number of aluminum cans Collin collected from home, his grandparents, his neighbor, and his father.\n2. Determine Collin's total earnings from these aluminum cans.\n3. Determine how much money Collin needs to put into savings.\n4. Provide the final numeric answer.\n\nContext:\nMr. Grey is purchasing gifts for his family. So far he has purchased 3 polo shirts for $26 each; 2 necklaces for $83 each; and 1 computer game for $90. He received a $12 rebate.\n\nInstructions:\n1. Determine the cost of the polo shirts, necklaces, and the computer game.\n2. Add the cost of the polo shirts, necklaces, and the computer game to find the total cost before the rebate.\n3. Subtract the rebate amount from the total cost before the rebate.\n4. Provide the final numeric answer.\n\nContext:\nSteve makes $40,000 a year as a teacher. He loses 20 percent to taxes, 10 percent to healthcare, and $800 to local union dues.\n\nInstructions:\n1. Determine the amount of money Steve loses to taxes, healthcare, and local union dues.\n2. Subtract these deductions from Steve's annual salary to find the amount of money Steve takes home.\n3. Provide the final numeric answer.\n\nContext:\nJohn has a donkey and an elephant. The elephant weighs 3 tons, and the donkey weighs 90% less.\n\nInstructions:\n1. Find the weight of the elephant in pounds.\n2. Find the weight of the donkey in pounds.\n3. Find their combined weight in pounds.\n4. Provide the final numeric answer.\n\nContext:\nA river is to be used for a boat race. Each boat is 3 feet across, and they must have at least 2 feet between them and the riverbank. The river is 42 feet across.\n\nInstructions:\n1. Determine the number of boats that can fit in the river.\n2. Divide the width of the river by the width of each boat plus the space between them.\n3. Round down to the nearest whole number.\n4. Provide the final numeric answer.\n\nContext:\nRoosevelt High School plays a basketball tournament with Greendale High School. Roosevelt's points in the first game were 30, in the second game were half the points of the first game, and in the third game were triple the points of the second game. After the tournament, Roosevelt received 50 bonus points, and Greendale had 10 fewer points than Roosevelt.\n\nInstructions:\n1. Find the number of points Roosevelt scored in the first game, the second game, and the third game.\n2. Add the bonus points Roosevelt received to find the total points Roosevelt has.\n3. Find the difference between the total points Roosevelt has and the total points Greendale has to find the number of points Greendale has.\n4. Provide the final numeric answer.\n\nContext:\nAmanda is upgrading her kitchen by changing out the doorknobs/pulls. She's replacing 18 cabinet knobs, which cost $2.50 each, and 8 drawer pulls, which cost $4.00.\n\nInstructions:\n1. Find the cost of the cabinet knobs.\n2. Find the cost of the drawer pulls.\n3. Find the total cost of the kitchen upgrade by adding the cost of the cabinet knobs and drawer pulls.\n4. Provide the final numeric answer.\n\nContext:\nTonya is in a hamburger eating contest. Each hamburger is 4 ounces, and last year's winner ate 84 ounces.\n\nInstructions:\n1. Determine the number of hamburgers Tonya needs to eat to beat last year's winner.\n2. Divide the total ounces eaten by the ounces in one hamburger.\n3. Round up to the nearest whole number (since you cannot eat a fraction of a hamburger).\n4. Provide the final numeric answer.",
+      "val_accuracy": 40.0,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "```Context:\nMatthew and Sarah are planning to purchase a car. Matthew earns $2,500 per month and Sarah earns $1,800 per month. They save a combined $1,000 per month for the car fund. They plan to make a down payment of 20% of the car's price and take out a 5-year loan with a fixed interest rate of 4.5% to cover the remaining cost. The insurance and maintenance costs are estimated to be $2,500 per year.\n\nInstructions:\n1. Determine their combined monthly income.\n2. Find their monthly car fund savings.\n3. Determine the size of their down payment by finding 20% of the car's price.\n4. Determine their monthly loan payment by using a car loan calculator and inputting their combined income, down payment size, and loan term (5 years/60 months) and interest rate (4.5%).\n5. Determine their total car costs (down payment + monthly loan payments + annual insurance and maintenance costs) over the life of the loan.\n\n## Context Notes:\n- Combined income: $2,500 (Matthew) + $1,800 (Sarah) = $4,300/month\n- Car fund savings: $1,000/month\n- To find monthly loan payment, you can use the following formula:\n  P = (PV * r * t) / ((1 - (1 + r)^-n)\n  where P is monthly loan payment, PV is present value (purchase price of the car), r is interest rate per period (as a decimal), t is time (number of payment periods, or months), and n is total number of payments.\n\n## Feedback:\nCorrect:\nThe instructions ask for Matthew and Sarah to find their total car costs, including a 20% down payment, monthly loan payments, and annual insurance and maintenance costs. The context provides their combined income and savings, as well as information about Sarah and Matthew's earnings. The context also notes that they will be using a 5-year loan with a 4.5% fixed interest rate and $2,500/year in insurance and maintenance costs. The assistant's solution is correct, as it correctly calculates the down payment and monthly loan payments using the given information and a car loan calculator. The assistant also includes the annual insurance and maintenance costs in the final answer, which is the total car costs the couple will incur over the life of the loan.",
+      "val_accuracy": 38.0,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "## Instructions for Assistant: Math Problem Solver\n\n### Input Format\nThe assistant is expected to read and understand the given math problem and solve it step by step. The math problems may involve arithmetic, algebra, geometry, and data analysis. The problems will typically be presented in sentence form, with some variables and constants provided.\n\n### Task Description\nIdentify the problem type and set up an organized solution process. Solve the problem using appropriate mathematical concepts, formulas or strategies. Record each step of the solution process, ensuring all the intermediate calculations are clearly stated. Clearly communicate each step to help show the logical progression to the final answer.\n\n### Domain-specific Facts\n- The car rental agency charges $30/day for a car and $190 for the first week.\n- Tic-tac-toe games have players winning, losing or tying, and each game awarding $1 for a win, $0 for a tie, and $-2 for a loss.\n- In the jar problem, x represents the number of yellow marbles.\n- The Spanish test average score is 90.\n- Chicken nuggets come in boxes of 20.\n- Ann, Becky, and Julia provide service to 7 customers per hour.\n- Cheryl had 300 strawberries.\n- Brandon has been fired from half the businesses in town and quit from a third of them.\n- The tank of John's car holds 47 liters of gasoline.\n- Delaney takes 30 minutes to reach the pick-up point.\n\n### Generalizable Strategies\n- When working with algebraic expressions or equations, follow the order of operations (parentheses, exponents, multiplication and division, addition and subtraction) to ensure accuracy.\n- Use visualization methods, such as diagrams or graphs, when solving geometric or data analysis problems to aid understanding.\n- Break down complex problems into smaller subproblems to simplify their solution.\n\n### Output Format\nThe assistant should end its response with the final numeric answer, as required in all examples, regardless of the number of steps involved in arriving at the solution.",
+      "val_accuracy": 45.4,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "Solve the math word problem step by step, taking into consideration the following specifics:\n\n1. If the problem involves multiple objects, determine the total number of objects when necessary.\n2. Identify the rate or speed when given time intervals.\n3. Use long division to find quotients or remainders when necessary.\n4. Use the order of operations (PEMDAS/BODMAS) to ensure proper solution sequence.\n5. Use a calculator when applicable for addition, subtraction, multiplication, or division.\n6. Identify and use the least common multiple (LCM) to find the shortest time for multiple events.\n7. Determine the weight of a given amount of material by either knowing the weight per unit length, volume, or other measurement.\n8. Use financial information, such as earnings per hour, to find the total earnings from working a certain number of hours.\n\nAttach specific problem-solving instructions to each question prompt as needed, ensuring to include the given information and required calculations in the instruction. For example:\n\n## Input:\nPlease answer the following question: It's Ava's birthday party. Her parents bought a unicorn piñata for $13 and filled it with all of her favorite treats. They bought 4 bags of Reese's for $9 per bag, 3 bags of Snickers for $5 per bag, and 5 bags of Skittles for $7 per bag. How much did the unicorn piñata and the treats cost altogether?\n\n## Instruction:\nCalculate the cost of the unicorn piñata ($13), and then find the total cost of the Reese's ($9/bag * 4 bags), the Snickers ($5/bag * 3 bags), and the Skittles ($7/bag * 5 bags). Finally, add all the costs together to find the total amount spent on both the unicorn piñata and the treats.",
+      "val_accuracy": 38.6,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "## Input:\nPlease answer the following question: A farmer profits $80 per cow sold, but each cow requires $60 for feed. If the farmer has $4500 for feed and initially has 35 cows, how many more cows can the farmer buy?\n\n## Instruction:\nFirst, calculate the farmer's profit per cow and subtract the cost of feed per cow to find the net profit per cow: Net profit per cow = $80 - $60 = $20.\nNext, find out how many cows the farmer can feed with the current amount of feed by dividing the available feed by the feed cost per cow:  $4500 / $60/cow = 75 cows.\nSince the farmer currently has 35 cows, find the number of cows the farmer can buy with the rest of the feed: NumberOfCows = 75 cows - 35 cows = 40 cows.\nTherefore, the farmer can buy 40 more cows.",
+      "val_accuracy": 42.4,
+      "parents": [
+        4
+      ]
+    },
+    {
+      "instruction": "## Inputs\nMatthew and Sarah plan to purchase a car. Matthew earns $2,500 per month and Sarah earns $1,800 per month. They have a combined income of $4,300 per month. They save $1,000 per month towards their car fund. They aim to make a down payment of 20% of the car's price and use a 5-year loan with a fixed interest rate of 4.5%. The insurance and maintenance costs are estimated to be $2,500 per year.\n\n## Instructions\n1. Determine their combined monthly income.\n2. Calculate their monthly car fund savings.\n3. Determine the size of their down payment by finding 20% of the expected car price.\n4. Use a car loan calculator to determine their monthly loan payment by inputting their combined income, down payment size, and loan term (5 years/60 months) and interest rate (4.5%).\n5. Calculate their total car costs over the life of the loan by adding their down payment, the total amount they will pay in monthly loan payments, and their annual insurance and maintenance costs.\n\nTo use a car loan calculator, you can either search online for a loan calculator website or use the following formula:\n\nMonthly loan payment = (Present value of the car loan * Interest rate per period * Number of payment periods) / ((1 - (1 + interest rate per period)^(-number of payment periods))\n\nWhere:\n- Present value of the car loan is the purchase price of the car\n- Interest rate per period is the monthly interest rate\n- Number of payment periods is the total number of payments (loan term)\n\n## Feedback\nYour solution was correct, as it calculated Matthew and Sarah's down payment and monthly loan payments using the given information and a car loan calculator. It also included the annual insurance and maintenance costs in the final answer, which was the total car costs the couple will incur over the life of the loan.",
+      "val_accuracy": 39.800000000000004,
+      "parents": [
+        2
+      ]
+    },
+    {
+      "instruction": "## Instructions\nPlease solve the following math word problem step by step and provide the final numeric answer. Be sure to include all relevant information and facts from the problem description that the assistant may need to correctly solve the problem.\n\nFor this specific problem, the context involves a son's age and a father's age, with the information that the father's age is five times that of the son's current age. Next year, the son will be eight years old.\n\n## Generated Outputs\nLet's think step by step to solve this problem.\n\nLet x represent the age of the son. Currently, the father's age is 5 times that of the son's age, so the father's age is 5x.\n\nNext year, the son will be eight years old, so his age will be x + 1. According to the problem, the father's age is 5 times the son's age, so 5x = father's age.\n\nTo find the father's current age, we need to find the value of x. First, subtract 1 from the son's age next year to get his current age: x = 8 - 1 = 7.\n\nNow, find the father's age: 5x = 5 * 7 = 35.\n\nSo, the father's current age is 35.\n\n## Feedback\nCorrect. The final answer is 35.",
+      "val_accuracy": 37.8,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "## Input:\n# A farmer is planning to buy more cows. The farmer's profit is $80 per cow sold, and each cow requires $60 for feed. The farmer currently has enough money for 75 cows' worth of feed, but there are already 35 cows on the farm.\n# Your task is to determine how many more cows the farmer can buy with the remaining feed.\n\n## Instruction:\n# First, calculate the farmer's profit per cow and subtract the cost of feed per cow to find the net profit per cow: Net profit per cow = $80 - $60 = $20.\n# Next, find out how many cows the farmer can feed with the current amount of feed by dividing the available feed by the feed cost per cow: NumberOfCowsThatCanBeFeedWithCurrentFeed = AvailableFeed / FeedCostPerCow = 75 cows / $60/cow = 1250 / 60 = 20.833333333333336. Since the farmer can't buy a fraction of a cow, round down to the nearest whole number: 20.\n# Since the farmer currently has 35 cows, find the number of cows the farmer can buy with the rest of the feed: NumberOfCowsToBuy = MaxNumberOfCows - CurrentNumberOfCows = 20 - 35 = -15. Since the farmer can't buy a negative number of cows, the answer is an error.\n# Therefore, the number of cows the farmer can buy depends on the initial number of cows, the profit per cow, the cost of feed per cow, and the amount of feed available.\n# In this scenario, the farmer can't buy any more cows because the initial number of cows (35) is greater than the number of cows that can be bought with the current amount of feed (20).",
+      "val_accuracy": 40.0,
+      "parents": [
+        5
+      ]
+    },
+    {
+      "instruction": "## Inputs\nMatthew and Sarah are planning to purchase a car. Matthew earns $2,500 per month and Sarah earns $1,800 per month, giving them a combined monthly income of $4,300. They save $1,000 per month towards their car fund. They plan to make a down payment of 20% of the car's price and use a 5-year loan with a fixed interest rate of 4.5%. Their expected annual insurance and maintenance costs are $2,500.\n\n## Instructions\n1. Determine their combined monthly income by adding Matthew's and Sarah's monthly salaries.\n2. Calculate their monthly car fund savings by finding the sum of their monthly incomes and subtracting their monthly expenses (living costs, insurance, etc.) and using the remaining amount for their car savings.\n3. Determine the size of their down payment by finding 20% of the expected car price.\n4. Use a car loan calculator to determine their monthly loan payment by inputting their combined monthly income, down payment size, and loan term (5 years/60 months) and interest rate (4.5%).\n5. Calculate their total car costs over the life of the loan by adding their down payment, the total amount they will pay in monthly loan payments, and their annual insurance and maintenance costs, multiplied by the number of years in the loan.\n\nA car loan calculator can be found online or used with the following equation:\n\nMonthly loan payment = (Present value of the car loan * Interest rate per period * Number of payment periods) / ((1 - (1 + interest rate per period)^(-number of payment periods))\n\nWhere:\n- Present value of the car loan is the purchase price of the car\n- Interest rate per period is the monthly interest rate\n- Number of payment periods is the total number of payments (loan term)\n\nReference solutions:\n- Combined monthly income: Matthew earns $2,500, Sarah earns $1,800, Combined monthly income = $4,300\n- Monthly car fund savings: Combined monthly income - Monthly expenses = $4,300 - ?\n- Down payment size: Down payment percentage * Car price = 20% * Car price\n- Monthly loan payment: Present value of the car loan = Car price, Monthly loan payment = ?\n- Total car costs: Down payment + (Monthly loan payment * Number of months in the loan) + (Annual insurance and maintenance costs * Number of years in the loan) = ?",
+      "val_accuracy": 36.6,
+      "parents": [
+        6
+      ]
+    },
+    {
+      "instruction": "## Instructions\n## Input:\nThe problem consists of a series of questions that require calculating amounts, identifying relationships between quantities, and understanding the context of given data.\n\n## Task Description:\n1. Read the question carefully and identify the variables involved, their relationships, and the quantities required to be calculated.\n2. Perform any necessary calculations based on the given information.\n3. Determine the unknown quantities using the given relationships and equations.\n4. Verify the answer by checking if it makes sense in the context of the problem.\n\n## Domain-specific Facts:\n1. In arithmetic problems, the order of operations should be followed as Parentheses, Exponents, Multiplication and Division (from left to right), and Addition and Subtraction (from left to right).\n2. In mathematical problems dealing with percentages, be sure to determine if the percentage represents an increase or decrease, and the base quantity on which it is applied.\n3. Be aware of common mathematical relationships, such as the Pythagorean theorem, quadratic equations, and properties of numbers (commutative, associative, identity, inverse).\n4. Familiarize yourself with common mathematical notation and conventions, such as the equal sign (=), the less-than symbol (<), and the greater-than symbol (>).\n5. When dealing with variables and equations, use algebraic methods to solve for unknowns.\n\n## Generalizable Strategies:\n1. Read questions thoroughly to understand the relationship between given and unknown quantities.\n2. Make a list of given and unknown variables, and determine the relationships between them.\n3. Perform any necessary calculations to determine missing values.\n4. Use the relationships and given information to determine unknown values.\n5. Double-check the calculation for accuracy and make sure it makes sense in the context of the problem.\n\n## Input Example:\n## Question: A farmer profits $80 per cow sold, but each cow requires $60 for feed. If the farmer has $4500 for feed and initially has 35 cows, how many more cows can the farmer buy?\n```\n\n```vbnet\n## Instructions\nGiven a problem about a farmer, determine how many more cows the farmer can buy based on their profit per cow and the amount of feed available.\n\n## Input:\nThe problem includes each cow's profit, cost for feed, the number of initially owned cows, and the current feed supply.\n\n## Task Description:\n1. Determine the net profit per cow by subtracting the cost of feed from the profit per cow.\n2. Calculate how many cows the farmer can feed with their current feed supply by dividing the feed supply by the cost of feed per cow.\n3. Find the number of cows the farmer can buy with the remaining feed by subtracting the number of initially owned cows and the number of cows that can be bought from the total number of cows that can be fed and finding the difference.\n\n## Domain-specific Facts:\n1. A farmer makes a profit of $80 per cow sold.\n2. Each cow requires $60 for feed.\n\n## Generalizable Strategies:\n1. Identify the profit per cow and cost per cow for feed.\n2. Calculate the net profit per cow.\n3. Determine the maximum number of cows that can be bought using the current feed supply.\n4. Subtract the current number of cows and the already bought cows to find the number of cows that can be bought with the remaining feed.\n```\n\n```vbnet\n## Instructions\nGiven a situation involving war supplies at two different bases, determine the total war supplies that one base has by referencing the supplies at the other base.\n\n## Input:\nThe problem includes the number of war supplies at one base, the relationship between the supplies at the two bases for each component, and the total war supplies at the second base.\n\n## Task Description:\n1. Determine the relationship between the supplies at the two bases for guns, war tractors, and soldier uniforms.\n2. Find the number of war supplies for each component at the second base.\n3. Use the relationships and the known quantities to calculate the number of war supplies for each component at the first base.\n4. Sum the war supplies for all components to determine the total war supplies at the first base.\n\n## Domain-specific Facts:\n1. Rockefeller Army Base has 3000 more guns and 400 fewer war tractors than Grenada Army Base.\n2. Rockefeller Army Base has 30 times as many soldier uniforms as Grenada Army Base.\n3. Grenada Army Base has a total of 6000 war supplies.\n\n## Generalizable Strategies:\n1. Identify the relationship between the supplies at the two bases for each component.\n2. Find the number of war supplies for each component at the second base.\n3. Use the relationships and the known quantities to calculate the number of war supplies for each component at the first base.\n4. Sum the war supplies for all components to determine the total war supplies at the first base.\n```\n\n```vbnet\n## Instructions\nGiven the number of chickens at a farm, determine the number of egg-laying hens within the farm.\n\n## Input:\nThe problem includes the total number of chickens at the farm, the number of roosters, and the number of hens that do not lay eggs.\n\n## Task Description:\n1. Determine the number of chickens that are hens.\n2. Subtract the number of roosters and hens that do not lay eggs from the total number of chickens to find the number of egg-laying hens.\n\n## Domain-specific Facts:\n1. There are 28 roosters.\n2. Twenty hens do not lay eggs.\n\n## Generalizable Strategies:\n1. Identify the total number of chickens, the number of roosters, and the number of hens that do not lay eggs.\n2. Find the number of egg-laying hens by subtracting the number of roosters and hens that do not lay eggs from the total number of chickens.",
+      "val_accuracy": 38.2,
+      "parents": [
+        5
+      ]
+    }
+  ],
+  "config": {
+    "name": "01_gepa_t2l_mistral_7b",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "reflection_model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 16384,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "gsm8k",
+    "seed_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+    "description": "You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.",
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "Let's think step by step.",
+    "lora_scaling": "alpha_over_r",
+    "budget": 6000,
+    "minibatch": 10,
+    "reflection_max_tokens": 2048,
+    "max_instruction_chars": 6000
+  }
+}

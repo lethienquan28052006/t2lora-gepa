@@ -99,3 +99,17 @@ def test_downloads_the_pinned_version_into_weights_dir(cfg, tmp_path, monkeypatc
     ensure_base_model(cfg, Settings(weights_dir=tmp_path))
     assert seen["name"] == MISTRAL and seen["revision"] == cfg.revision
     assert seen["cache_dir"] == tmp_path / "hub"
+
+
+def test_a_copy_of_another_model_is_not_used(tmp_path, monkeypatch, capsys):
+    """MODEL_PATH often holds Mistral; serving it under the name Qwen would go unnoticed."""
+    qwen = load_model(MODELS / "qwen3_4b.yaml")
+    monkeypatch.setattr(weights, "snapshot_download", lambda name, **kw: f"/hub/{name}")
+    (tmp_path / "model.safetensors").touch()
+    settings = Settings(model_path=tmp_path)
+    (tmp_path / "config.json").write_text('{"model_type": "mistral"}')
+    assert ensure_base_model(qwen, settings) == Path("/hub/Qwen/Qwen3-4B-Instruct-2507")
+    assert "holds a mistral model" in capsys.readouterr().out
+    assert ensure_base_model(load_model(MODELS / "mistral_7b.yaml"), settings) == tmp_path
+    (tmp_path / "config.json").write_text('{"model_type": "qwen3"}')
+    assert ensure_base_model(qwen, settings) == tmp_path

@@ -1,0 +1,22 @@
+# Direction 00 on boolq: see 00_reproduce_mistral_7b.yaml. No prefill, as in the official evaluation.
+name: 00_reproduce_mistral_7b_boolq
+model: ../models/mistral_7b.yaml
+task: boolq
+split: test
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 512, seed: 42}
+lora_scaling: alpha_over_r
+published: {base: 71.56, t2l: 84.62}
+arms:
+  - name: base
+  - name: t2l_desc1
+    group: t2l
+    description: >-
+      Analyze the given details about various subjects, including movies, sports, and television shows. Your role is to confirm whether certain claims are true or false.
+  - name: t2l_desc2
+    group: t2l
+    description: >-
+      Your task is to determine the truthfulness of specific statements based on the provided background information. This requires careful reading and comprehension of the content.
+  - name: t2l_desc3
+    group: t2l
+    description: >-
+      The goal is to evaluate factual claims made in relation to highlighted texts. You will need to discern whether the statements align with the information provided.

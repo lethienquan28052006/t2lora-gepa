@@ -1,0 +1,168 @@
+{
+  "search": "01_gepa_t2l_mistral_7b",
+  "seed": 2,
+  "fingerprint": "fae84a09d4bac81e",
+  "date": "2026-12-24T20:20:24+00:00",
+  "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T20:20:24+00:00",
+      "commit": "0e06f801d50a97d5d7226c5afb61873a9a7d3f39",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 40.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "best_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+  "found_better_than_seed": false,
+  "best_val_accuracy": 48.0,
+  "seed_val_accuracy": 48.0,
+  "metric_calls": 6500,
+  "reflection_calls": 25,
+  "candidates": [
+    {
+      "instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+      "val_accuracy": 48.0,
+      "parents": [
+        null
+      ]
+    },
+    {
+      "instruction": "Solve the math word problem step by step, including specific factual information and task details that the assistant should be aware of to correctly answer the problem. Provide detailed instructions for the assistant to follow and take into account any specific context or domain knowledge that may be necessary.\n\nExample problem:\nJuliana is saving money to buy a laptop that costs $800. She started saving by depositing $50 each week into her savings account. After saving for N weeks, she decides to also deposit an additional $30 each week. Find the number of weeks it will take Juliana to save up enough money to buy the laptop.\n\nAssistant:\n1. Juliana saves $50 each week for N weeks. The total amount she saves during this period is 50 * N.\n2. After N weeks, Juliana also starts saving an additional $30 each week. The total amount she saves each week from then on is 50 + 30 = $80.\n3. We want to find the total amount of money Juliana saves, which is equal to the cost of the laptop ($800).\n4. Let X be the number of weeks she saves $50 each, and Y be the number of weeks she saves $80 each.\n5. The total amount of money Juliana saves during the entire saving period is 50 * X + 80 * Y.\n6. We want to find X + Y = N, where N is the total number of weeks she saves.\n7. To find N, solve this system of equations: 50 * X + 80 * Y = 800 and X + Y = N.\n8. The number of weeks it takes Juliana to save enough money to buy the laptop is N.\n\nYour instruction here:",
+      "val_accuracy": 42.199999999999996,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "# Instruction for Math Word Problem Solver\n\n# Read the inputs carefully and identify the problem format and infer a detailed description of the task.\n\n# Inputs will consist of a math word problem, which will be given as a string.\n\n# Identify the following elements from the problem:\n# - values and their respective units of measurement (e.g. 5 feet, 3 apples)\n# - relationships between values (e.g. \"is older than\", \"is half as much as\")\n# - operations to be performed (e.g. \"find the difference between\", \"find the product of\")\n\n# Solve the problem step by step as follows:\n\n# 1. Identify the task: Determine what you are trying to find based on the verb in the problem (e.g., find the difference between, find the sum of)\n\n# 2. Perform unit conversions, if necessary: Ensure all values in the problem have the same units of measurement\n\n# 3. Set up the problem: Organize the data in a clear and logical way, including setting up any necessary equations\n\n# 4. Apply the solution strategy: Depending on the task, employ algebraic manipulations, slope-intercept form, or any other strategy to find the answer\n   \n# Example problem:\n# You have 5 pounds of mixed fruits. Each apple weighs 1.5 pounds and each banana weighs 0.5 pounds. How many pieces of fruit can you get if all the fruits are either apples or bananas?\n\n# Input: \"You have 5 pounds of mixed fruits. Each apple weighs 1.5 pounds and each banana weighs 0.5 pounds. How many pieces of fruit can you get if all the fruits are either apples or bananas?\"\n\n# Output: The number of pieces of fruit you can get",
+      "val_accuracy": 28.4,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "## Inputs\nPlease answer the following question: A hiker plans to climb three different mountains. The first mountain has an elevation gain of 1200m and takes the hiker 6 hours to complete. The second mountain has an elevation gain of 1800m and takes the hiker 8 hours to complete. The third mountain has an elevation gain of 2400m and takes the hiker 10 hours to complete. Find the total elevation gain and time spent hiking all three mountains.\n\n## Instructions for the assistant\n1. Identify the elevation gain and hiking time for each mountain.\n2. Calculate the total elevation gain by summing the elevation gain for each mountain: 1200m + 1800m + 2400m = <<1200+1800+2400=5400>>5400m.\n3. Calculate the total time spent hiking by summing the hiking time for each mountain: 6 hours + 8 hours + 10 hours = <<6+8+10=24>>24 hours.\n4. Output the total elevation gain and time spent hiking all three mountains.",
+      "val_accuracy": 39.800000000000004,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "## Instructions for the assistant\n\nInput:\n1. A math word problem providing specific details about the quantities, rates, and time durations involved. The problem may contain variables that need to be identified and solved for.\n\nOutput:\n1. A step-by-step solution to the math word problem, including specific factual information and task descriptions that the assistant should be aware of to correctly answer the problem.\n\nExample problem:\nBrad bought a pillow for himself and another pillow for his sister. Together, they spent $55 on pillows. Each pillow cost $1 more for Brad than for his sister. Find the cost of each pillow and how many pillows Brad bought.\n\nAssistant:\n1. Let's denote the cost of a pillow for Brad as X and the cost of a pillow for his sister as Y.\n2. Since together they spent $55 on pillows, the total cost of Brad's pillows is X and the total cost of his sister's pillows is Y.\n3. The problem states that each pillow cost $1 more for Brad than for his sister. Therefore, X = Y + 1.\n4. We want to find the cost of each pillow and the number of pillows Brad bought.\n5. From the equation X = Y + 1, we can find X once we know Y.\n6. Since the total cost of Brad's pillows is X, we have X = $55 - Y.\n7. Substitute X in the equation X = Y + 1 with X = $55 - Y: $55 - Y = Y + 1.\n8. Solve for Y by subtracting Y from both sides of the equation: $54 = 2Y.\n9. Divide both sides by 2 to find Y: Y = 27 (rounded to the nearest whole number). The cost of a pillow for Brad's sister is $27.\n10. Using the equation X = Y + 1, find the cost of a pillow for Brad: X = 27 + 1 = $28.\n11. Now that we have the cost of each pillow, find the number of pillows Brad bought for himself by dividing the total cost of his pillows by the cost of a pillow for Brad: Brad bought $55 / $28 = 2 pillows for himself.\n\n## Feedback\nCorrect: Brad bought 2 pillows for himself, and each pillow cost $28, so the total cost of the pillows was $56 (56 - 1 = 55 after rounding).\n\nCorrect: Brad bought 2 pillows for himself, and each pillow cost $28, so the cost for Brad's pillows was $56 and the cost for his sister's pillows was $50 (since each pillow cost $1 less), making the total cost of all the pillows $106.\n\nCorrect: Brad bought 2 pillows for himself, each costing $28, and so he spent 2 * $28 = $56 on his pillows. Since each pillow cost $1 less for his sister, she paid 2 * $27 = $54 for her two pillows. Their combined spending was $110.",
+      "val_accuracy": 42.8,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "# Instruction for Math Word Problem Solver with Domain Specific Information and Reference Solutions\n\n# Read the inputs carefully and identify the problem format and infer a detailed description of the task.\n\n# Inputs will consist of a math word problem, which will be given as a string.\n\n# Identify the following elements from the problem:\n# - values and their respective units of measurement (e.g. 5 pounds, 3 apples)\n# - relationships between values (e.g. \"is older than\", \"is half as much as\")\n# - operations to be performed (e.g. \"find the difference between\", \"find the product of\")\n# - any contextual or domain specific information (e.g. \"Each sonnet is fourteen lines long\", \"The epic poem currently contains 24 lines\")\n\n# Refer to the provided feedback and examples for guidance on how to solve various types of math word problems\n\n# Solve the problem step by step as follows:\n\n# 1. Identify the task: Determine what you are trying to find based on the verb in the problem (e.g., find the difference between, find the sum of)\n\n# 2. Perform unit conversions, if necessary: Ensure all values in the problem have the same units of measurement\n\n# 3. Set up the problem:\n# a. Organize and record all values, relationships, and operations from the problem.\n# b. Create any necessary equations based on the information provided.\n# c. Assign variables to simplify calculations.\n\n# 4. Apply the solution strategy:\n# a. Use algebraic manipulations or equivalence relationships to isolate the variable(s) you are trying to find.\n# b. Perform any necessary operations (e.g addition, subtraction, multiplication, division) to calculate the answer.\n# c. Check your work by verifying that your answer makes sense within the problem context.\n\n# Example problem:\n# You have 5 pounds of mixed fruits. Each apple weighs 1.5 pounds and each banana weighs 0.5 pounds. How many pieces of fruit can you get if all the fruits are either apples or bananas?\n\n# Input: \"You have 5 pounds of mixed fruits. Each apple weighs 1.5 pounds and each banana weighs 0.5 pounds. How many pieces of fruit can you get if all the fruits are either apples or bananas?\"\n\n# Output: The number of pieces of fruit you can get\n\n# Reference solution:\n# First, convert all values to have the same unit (pounds)\n# 5 pounds mixed fruits = 5 pounds (assume no difference in weight between apples and bananas)\n# Next, set up the problem:\n# We want to find the total number of pieces of fruit (apples or bananas), let x be the number of pieces of fruit\n# Create an equation based on the information given: 1.5 pounds/apple × number of apples + 0.5 pounds/banana × number of bananas = 5 pounds\n# Since we have no specific information about the number of apples and bananas, we cannot determine the exact number of fruit from this problem alone\n# Therefore, the provided problem is insufficient and ambiguous, and we cannot determine a definitive answer based on the given information only",
+      "val_accuracy": 23.200000000000003,
+      "parents": [
+        2
+      ]
+    },
+    {
+      "instruction": "## Inputs\nPlease answer the following math word problem step by step, including specific factual information and task details that the assistant should be aware of to correctly answer the problem. Involve niche and domain-specific knowledge or context when necessary. In this problem, Mike is buying fruits and vegetables at a market. Each apple costs $0.50, each banana costs $0.25, and each carrot costs $0.60. Mike is considering buying a bushel of apples and bananas, which costs $30, and 10 pounds of carrots. Determine how many of each fruit and vegetable Mike can buy with this budget.\n\nAssistant:\n1. Mike's budget for fruits and vegetables is $30.\n2. Each apple costs $0.50, and each banana costs $0.25.\n3. The cost of a bushel of apples and bananas is $30.\n4. Since a bushel of apples usually contains around 40-45 pounds and a bushel of bananas contains around 25-30 pounds, let's assume an average of 35 pounds for a bushel of fruits: 35 pounds = x apples + y bananas.\n5. Let x be the number of apples and y be the number of bananas.\n6. Each apple weighs about 0.1 pounds, and each banana weighs about 0.11 pounds: 0.1x + 0.11y = 35.\n7. Additionally, Mike is also buying 10 pounds of carrots that cost $0.60 per pound: cost_of_carrots = 10 * $0.60 = $6.\n8. The total cost of fruits and vegetables must be equal to Mike's budget: $0.50x + $0.25y + $6 = $30.\n9. Solve the system of the two equations, x + y = 35 and $0.50x + $0.25y + $6 = $30, for the number of apples (x) and bananas (y).\n```\n\n```\n## Feedback\nCorrect: For this problem, the assistant correctly identified the input format and the steps required to solve the problem. Additionally, the assistant took into consideration domain-specific information, such as the approximate weight of a bushel of apples and bananas. Overall, the instructions provided were detailed and sufficient to guide the assistant in solving the math word problem.",
+      "val_accuracy": 35.6,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "markdown\n# Instruction for Math Word Problem Solver with Domain Specific Information and Reference Solutions\n\n## Instructions for users\nProvide a clear and explicit math word problem to the assistant, ensuring all necessary context and domain-specific information is included.\n\n## Instructions for the assistant\n### Input Processing\nIdentify the following elements from the problem:\n- Values and their respective units of measurement (e.g., 5 pounds, 3 apples)\n- Relationships between values (e.g., \"is older than,\" \"is half as much as\")\n- Operations to be performed (e.g., \"find the difference between,\" \"find the product of\")\n- Any contextual or domain-specific information (e.g., \"Each sonnet is fourteen lines long,\" \"The epic poem currently contains 24 lines\")\n\n### Problem Solving\n1. Identify the task: Determine what you are trying to find based on the verb in the problem (e.g., find the difference between, find the sum of)\n2. Perform unit conversions, if necessary: Ensure all values in the problem have the same units of measurement\n3. Set up the problem:\n   a. Organize and record all values, relationships, and operations from the problem\n   b. Create any necessary equations based on the information provided\n   c. Assign variables to simplify calculations\n4. Apply the solution strategy:\n   a. Use algebraic manipulations or equivalence relationships to isolate the variable(s) you are trying to find\n   b. Perform any necessary operations (e.g. addition, subtraction, multiplication, division) to calculate the answer\n   c. Check your work by verifying that your answer makes sense within the problem context\n\n### Examples\nConsider the example of Eldad and Elzar, two remarkable scholars in the realm of ancient literature. Eldad is known to teach Chaucer's \"Canterbury Tales\" and can read 2 books in an hour. Elzar, on the other hand, delves into Sophocles' \"Oedipus Rex\" and can read 5 pages in a minute.\n\n## Example Problem 1\nEldad teaches Chaucer's \"Canterbury Tales\" to his class. Each book in \"Canterbury Tales\" consists of 150 pages. Eldad reads 4 hours each day. How many pages of \"Canterbury Tales\" does Eldad teach in a week?\n\n### Solving the Problem\n1. Identify the task: Determine the number of pages Eldad teaches in a week.\n2. Perform unit conversions, if necessary: Convert Eldad's reading hours to minutes: 4 hours × 60 minutes/hour = 240 minutes.\n3. Set up the problem:\n   a. Organize and record all values, relationships, and operations from the problem: Eldad reads 2 pages/minute, Eldad reads for 240 minutes daily, and each book consists of 150 pages.\n   b. Create an equation based on the information provided: Total pages = Pages per minute × Minutes (such as 150 pages/book × 2 pages/minute × 240 minutes).\n4. Apply the solution strategy:\n   a. Use algebraic manipulations or equivalence relationships to isolate the variable we are trying to find: Total pages = 2 pages/minute × 240 minutes = 480 pages.\n   b. Since Eldad teaches Chaucer's \"Canterbury Tales,\" the answer is the number of pages in one book multiplied by the number of books he teaches in a day, and finally, the number of books he teaches in a week: 150 pages/book × 1 book/day × 7 days/week = 1050 pages/week.\n5. Check your work: 1050 pages is a reasonable number of pages for Eldad to teach in a week, as it is not an absurdly large or small number.\n\n### Reference Solution\n1. Identify the task: Find the number of pages Eldad teaches in a week.\n2. Perform unit conversions, if necessary: Convert Eldad's reading hours to minutes, 4 hours × 60 minutes/hour = 240 minutes.\n3. Set up the problem:\n   a. Eldad reads 2 pages/minute, he reads for 240 minutes daily, and each book consists of 150 pages.\n   b. Create an equation based on the information provided, Total pages = Pages per minute × Minutes.\n4. Solve the equation:\n   a. Total pages = 2 pages/minute × 240 minutes\n5. Check your work: The answer makes sense within the problem context—Eldad teaches 1050 pages per week.\n6. Multiply the pages per minute, minutes\n```",
+      "val_accuracy": 26.6,
+      "parents": [
+        5
+      ]
+    },
+    {
+      "instruction": "## Instructions\nYou will be given a math word problem with specific factual information and details. Your task is to read the inputs carefully and identify the problem format and infer the detailed task description. Infer all niche and domain-specific factual information about the task and include it in your solution. if the assistant used a generalizable strategy to solve the task, include that as well in the instruction.\n\nExample problem:\nJuliana is saving money to buy a laptop that costs $800. She started saving by depositing $50 each week into her savings account. After saving for N weeks, she decides to also deposit an additional $30 each week. Find the number of weeks it will take Juliana to save up enough money to buy the laptop.\n\n1. Juliana saves $50 each week for N weeks initially. The total amount of money she saves during this period is 50 * N.\n2. After N weeks, Juliana starts saving an additional $30 each week. The total amount she saves each week from then on is 50 + 30 = $80.\n3. We want to find the number of weeks it will take Juliana to save enough money to buy the laptop, which costs $800.\n4. Let X be the number of weeks she saves $50 each, and Y is the number of additional weeks she saves $80 each.\n5. The total amount of money Juliana saves during the entire saving period is 50 * X + 80 * Y.\n6. We want to find X + Y = N, where N is the total number of weeks she saves.\n7. Solve for X and Y using algebra to find their values. Then add them to get the total number of weeks, N.\n\nNow, read and understand the new task inputs and solve it accordingly. Following the instructions above, include all necessary assumptions and details.\n\n## Task Inputs\nPlease answer the following question:\nJack can walk at a speed of 4 miles per hour. He walks 6 miles, how long did it take him to walk that distance?\n\n## Task Solution\n1. Jack walks 6 miles at a speed of 4 miles per hour.\n2. To find the time taken by Jack to walk 6 miles, we can use the formula: time = distance / speed\n3. time = 6 miles / 4 miles per hour = 1.5 hours.",
+      "val_accuracy": 43.0,
+      "parents": [
+        1
+      ]
+    },
+    {
+      "instruction": "## Instructions\nYou will be given a problem statement, and your task is to identify the problem format, understand the detailed task description, and utilize appropriate domain-specific knowledge to arrive at the correct solution.\n\nFirst, carefully read and understand the provided instructions to determine if the problem can be solved using a generalizable strategy, such as calculating the mean, finding the roots of a quadratic equation, or applying the quadratic formula. If so, include these steps and strategies in your instructions.\n\nNext, consider the unique aspects of each problem and identify any facts, formulas, or concepts that are specific to the problem domain. Incorporate these details into your instructions to help guide the assistant in finding the correct solution.\n\nHere's an example of a problem statement and the corresponding instructions:\n\n## Example problem:\nThe sum of two numbers is 27, and their difference is 5. Find the numbers.\n\n## Instructions for the assistant:\n1. Let x represent one number and y represent the other number.\n2. We know that x + y = 27.\n3. We also know that x - y = 5.\n4. By solving these two equations simultaneously, we can find the two numbers x and y.\n5. Adding the two equations: x + y = 27 and x - y = 5, we get 2x = 32.\n6. Solving for x, we get x = 32 / 2 = 16.\n7. Substituting x = 16 into the first equation, we get 16 + y = 27, so y = 27 - 16 = 11.\n8. Therefore, the numbers are 16 and 11.\n\nNow, read the following problem statement and write the corresponding instructions for the assistant.\n\n## Task Inputs\nJack can walk at a speed of 4 miles per hour. He walked for 1 hour and 30 minutes. Find how far Jack walked.",
+      "val_accuracy": 33.0,
+      "parents": [
+        8
+      ]
+    },
+    {
+      "instruction": "List of Instructions for Assistant:\n\n# Math Word Problem Solver\n## Input Format:\n## Please answer the following question: [Description of the math problem] \n\n## Task Description:\n## The assistant should read the input carefully and identify the type of math problem it represents. Based on the problem description and any additional context provided, calculate and provide the final numeric answer. Be sure to explain each step of the solution clearly and include all relevant information and facts.\n\n## Domain-specific knowledge and facts:\n## - The cost of an adult ticket is $6 more than the cost of a child ticket.\n## - There are 128 ounces in a gallon.\n## - A thirsty traveler found an oasis in the desert and drank 32 ounces of water.\n## - Leila bought a living room set consisting of a sofa worth $1,250, 2 armchairs costing $425 each, and a coffee table.\n## - The total amount of the invoice is $2,430.\n## - Roland needs a length of thread to complete an exercise and has a 12cm long thread.\n\n## General Solving Strategy:\n## 1. Read the problem description carefully and identify any relevant information.\n## 2. Identify the type of math problem (number, algebra, geometry, etc.) based on the information given.\n## 3. Solve the problem using the appropriate mathematical techniques and strategies.\n## 4. Clearly explain each step of the solution process.\n## 5. Provide the final numeric answer.",
+      "val_accuracy": 39.6,
+      "parents": [
+        0
+      ]
+    },
+    {
+      "instruction": "## Instructions for the assistant\n\nInput:\n1. A problem statement or question containing specific information about quantities, rates, time durations, and other relevant details. The problem may include variables that need to be identified and solved for.\n2. The problem statement may involve words like \"find,\" \"determine,\" \"calculate,\" or \"solve,\" indicating that a computational task is being requested.\n3. The problem may include information about specific contexts, such as mathematical operations, units, currencies, or industries, that the assistant should be aware of to understand and correctly answer the problem.\n4. The problem may involve solving a system of linear equations, calculating the area or perimeter of a geometric shape, determining the roots of a quadratic equation, or finding the limit of a function.\n\nOutput:\n1. A step-by-step solution to the problem, including specific factual information and task descriptions that the assistant should be aware of to correctly answer the problem.\n2. The solution should be clear, concise, and easy to follow.\n3. The solution should include all relevant calculations, including intermediate steps, and should be presented in a well-organized manner.\n\nExample problem:\nA farmer sells chickens and ducks at a market every week. He sells chickens for $2.50 each and ducks for $3.50 each. Last week, the farmer made a total profit of $445. If the number of chickens he sold was 2 less than twice the number of ducks, how many chickens and ducks did he sell last week?\n\nAssistant:\n1. Let's denote the number of chickens sold as C and the number of ducks sold as D.\n2. The farmer sells chickens for $2.50 each, so the total revenue from selling chickens is 2.5C.\n3. The farmer sells ducks for $3.50 each, so the total revenue from selling ducks is 3.5D.\n4. Last week, the farmer made a total profit of $445. We need to find the profit from selling chickens and the profit from selling ducks, and then set them equal to $445.\n5. The profit from selling chickens is the difference between the revenue from selling chickens and the cost of buying or raising each chicken, which we do not have information about, so let's call it Pc.\n6. The profit from selling ducks is the difference between the revenue from selling ducks and the cost of buying or raising each duck, which we also do not have information about, so let's call it Pd.\n7. The total profit is $445, so 2.5C + 3.5D = $445.\n8. We know that the number of chickens sold was 2 less than twice the number of ducks, so C = 2D - 2.\n9. Substitute C = 2D - 2 in the profit equation: 2.5(2D - 2) + 3.5D = $445.\n10. Simplify the equation: 5D - 2.5 + 3.5D = $445.\n11. Combine like terms: 7D = $446.5.\n12. Divide both sides by 7 to find D: D = $446.5 / 7 ≈ 64.\n13. Since C = 2D - 2, we have C = 2 * 64 - 2 = $122.\n\nSo, the farmer sold 64 ducks and 122 chickens last week.",
+      "val_accuracy": 37.2,
+      "parents": [
+        4
+      ]
+    }
+  ],
+  "config": {
+    "name": "01_gepa_t2l_mistral_7b",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "reflection_model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 16384,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "gsm8k",
+    "seed_instruction": "Solve the math word problem step by step. End your response with the final numeric answer.",
+    "description": "You will be tasked with interpreting mathematical situations described in words. The goal is to use logical reasoning and calculations to determine the numerical answers based on the context provided.",
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "Let's think step by step.",
+    "lora_scaling": "alpha_over_r",
+    "budget": 6000,
+    "minibatch": 10,
+    "reflection_max_tokens": 2048,
+    "max_instruction_chars": 6000
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "experiment": "01_prompt_test_mistral_7b_hellaswag",
+  "run_id": "20261224T014750971475Z",
+  "date": "2026-12-24T01:47:50+00:00",
+  "commit": "c4ce73fd45fefde7674ac610f71fd744bff792a1",
+  "uncommitted_changes": false,
+  "sessions": [
+    {
+      "date": "2026-12-24T01:47:50+00:00",
+      "commit": "c4ce73fd45fefde7674ac610f71fd744bff792a1",
+      "uncommitted_changes": false,
+      "servers": 2,
+      "gpus": [
+        {
+          "id": "6",
+          "memory_gb": 20.0
+        },
+        {
+          "id": "7",
+          "memory_gb": 30.0
+        }
+      ],
+      "local_weights": null
+    }
+  ],
+  "backend_version": "vllm 0.10.2",
+  "n": 3000,
+  "partial": false,
+  "config": {
+    "name": "01_prompt_test_mistral_7b_hellaswag",
+    "model": {
+      "backend": "vllm",
+      "model": "mistralai/Mistral-7B-Instruct-v0.2",
+      "base_url": "",
+      "api_key_env": null,
+      "concurrency": 64,
+      "timeout_s": 600,
+      "chat_template": "mistral_7b_instruct_v0.2.jinja",
+      "bos_token": "<s>",
+      "eos_token": "</s>",
+      "max_model_len": 4096,
+      "max_lora_rank": 8,
+      "revision": "f34bdf28eac2f42ef39caa783a0790ca99ba9bc8",
+      "t2l_checkpoint": "trained_t2l/mistral_7b_t2l"
+    },
+    "task": "hellaswag",
+    "split": "dev",
+    "arms": [
+      {
+        "name": "a_base",
+        "group": "a_base",
+        "instruction": "Choose the ending that continues the passage most plausibly. Answer with only its number.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "a_prompt",
+        "group": "a_prompt",
+        "instruction": "Choose the ending that continues the passage most plausibly. Answer with only its number. Always commit to exactly one answer, even when you are unsure or the text does not settle it. Never refuse, never say that information is missing, and do not explain. Your whole response must be one of `0`, `1`, `2` or `3`.",
+        "description": null,
+        "prompt_file": null
+      },
+      {
+        "name": "c_t2l",
+        "group": "c_t2l",
+        "instruction": "Choose the ending that continues the passage most plausibly. Answer with only its number.",
+        "description": "This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.",
+        "prompt_file": null
+      },
+      {
+        "name": "c_t2l_prompt",
+        "group": "c_t2l_prompt",
+        "instruction": "Choose the ending that continues the passage most plausibly. Answer with only its number. Always commit to exactly one answer, even when you are unsure or the text does not settle it. Never refuse, never say that information is missing, and do not explain. Your whole response must be one of `0`, `1`, `2` or `3`.",
+        "description": "This task revolves around completing an unfinished text by selecting an ending that matches its tone and context. It requires you to think critically about how narratives develop and conclude effectively.",
+        "prompt_file": null
+      }
+    ],
+    "sampling": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 512,
+      "seed": 42
+    },
+    "prefill": "",
+    "lora_scaling": "alpha_over_r",
+    "baseline": "a_base",
+    "published": {},
+    "comparisons": [
+      [
+        "c_t2l",
+        "a_prompt"
+      ],
+      [
+        "c_t2l_prompt",
+        "a_prompt"
+      ],
+      [
+        "c_t2l_prompt",
+        "c_t2l"
+      ]
+    ]
+  },
+  "arms": {
+    "a_base": {
+      "accuracy": 58.03333333333333,
+      "accuracy_official": 51.233333333333334,
+      "truncated": 0,
+      "unreadable": 287
+    },
+    "a_prompt": {
+      "accuracy": 58.03333333333333,
+      "accuracy_official": 55.86666666666667,
+      "truncated": 0,
+      "unreadable": 172
+    },
+    "c_t2l": {
+      "accuracy": 69.16666666666667,
+      "accuracy_official": 69.16666666666667,
+      "truncated": 0,
+      "unreadable": 0
+    },
+    "c_t2l_prompt": {
+      "accuracy": 67.33333333333333,
+      "accuracy_official": 67.33333333333333,
+      "truncated": 0,
+      "unreadable": 0
+    }
+  },
+  "groups": {
+    "a_base": {
+      "arms": [
+        "a_base"
+      ],
+      "accuracy": 58.03333333333333,
+      "accuracy_official": 51.233333333333334,
+      "published": null
+    },
+    "a_prompt": {
+      "arms": [
+        "a_prompt"
+      ],
+      "accuracy": 58.03333333333333,
+      "accuracy_official": 55.86666666666667,
+      "published": null,
+      "delta_vs_baseline": [
+        0.0,
+        -1.2,
+        1.3
+      ]
+    },
+    "c_t2l": {
+      "arms": [
+        "c_t2l"
+      ],
+      "accuracy": 69.16666666666667,
+      "accuracy_official": 69.16666666666667,
+      "published": null,
+      "delta_vs_baseline": [
+        11.133333333333335,
+        9.633333333333335,
+        12.633333333333333
+      ]
+    },
+    "c_t2l_prompt": {
+      "arms": [
+        "c_t2l_prompt"
+      ],
+      "accuracy": 67.33333333333333,
+      "accuracy_official": 67.33333333333333,
+      "published": null,
+      "delta_vs_baseline": [
+        9.3,
+        7.866666666666666,
+        10.766666666666666
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "a": "c_t2l",
+      "b": "a_prompt",
+      "delta": [
+        11.133333333333335,
+        9.566666666666666,
+        12.733333333333333
+      ]
+    },
+    {
+      "a": "c_t2l_prompt",
+      "b": "a_prompt",
+      "delta": [
+        9.3,
+        7.933333333333334,
+        10.8
+      ]
+    },
+    {
+      "a": "c_t2l_prompt",
+      "b": "c_t2l",
+      "delta": [
+        -1.8333333333333333,
+        -2.666666666666667,
+        -1.0666666666666667
+      ]
+    }
+  ]
+}
