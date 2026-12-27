@@ -13,8 +13,8 @@ Nghiên cứu cách kết hợp hai phương pháp:
 |---|---|---|---|
 | [00](experiments/00_reproduce/README.md) | Tái lập model gốc và T2L | Đạt trên cả 4 tập | GSM8K: 41,17 → 44,45, tác giả công bố 41,02 → 44,11 |
 | [01](experiments/01_gepa_on_t2l/README.md) | T2L đóng băng → GEPA tối ưu instruction (**ưu tiên**) | Chưa đạt với Mistral-7B tự viết prompt | T2L + GEPA hơn GEPA một mình, nhưng không hơn T2L một mình trên tập nào |
-| [02](experiments/02_description_test/README.md) | Mô tả có ảnh hưởng đến LoRA không | Code xong, chưa chạy | |
-| 03 | GEPA tối ưu mô tả đưa vào T2L | Chờ 02 | |
+| [02](experiments/02_description_test/README.md) | Mô tả có ảnh hưởng đến LoRA không | Xong | Rất ít: chuỗi vô nghĩa vẫn giữ 65–90% lợi ích của T2L |
+| 03 | GEPA tối ưu mô tả đưa vào T2L | Dừng | Theo kết quả 02, các mô tả đúng cho điểm ngang nhau |
 | 04 | Tối ưu cả mô tả lẫn instruction | Chờ 01 hoặc 03 có cải thiện | |
 | 05 | Đổi T2L sang Doc-to-LoRA | Khi T2L không tận dụng được mô tả chi tiết | |
 

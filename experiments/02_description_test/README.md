@@ -43,3 +43,24 @@ các LoRA Mistral-7B:
 
 T2L có phản ứng với mô tả, và các mô tả đúng cho ra LoRA khá giống nhau. Weight khác nhau chưa nói lên điểm số khác
 nhau; phải chạy GSM8K mới biết.
+
+**2026-12-27, chạy đủ bốn tập: viết lại mô tả gần như không đổi điểm, dừng hướng 03 với T2L.** `dev`, 3000 câu:
+
+| Tập | Gốc | Mô tả đúng (TB 10, thấp nhất–cao nhất) | Task khác (TB 3) | Chuỗi vô nghĩa | Chuỗi vô nghĩa giữ được bao nhiêu mức tăng |
+|---|---|---|---|---|---|
+| GSM8K | 45,23 | 48,27 (47,53–48,93) | 48,27 | 47,20 | 65% |
+| BoolQ | 83,07 | 86,06 (85,60–86,37) | 85,30 | 85,10 | 68% |
+| HellaSwag | 57,00 | 67,89 (67,57–68,20) | 66,94 | 66,77 | 90% |
+| WinoGrande | 55,47 | 63,97 (63,03–64,43) | 63,24 | 61,83 | 75% |
+
+- **Phần lớn lợi ích của T2L không cần mô tả đúng.** Mô tả của task khác giữ 75–100% mức tăng, chuỗi vô nghĩa giữ 65–90%.
+- **Mô tả đúng hơn mô tả sai rất ít:** 0,7–0,9 điểm ở ba tập, 0 ở GSM8K. Tóm tắt không có CI cho so sánh này, nên chưa khẳng
+  định được từng tập.
+- **Các mô tả đúng ngang nhau:** độ lệch chuẩn 0,24–0,45 điểm, cỡ mức nhiễu ước tính với 3000 câu. Mô tả tốt nhất chỉ hơn
+  trung bình 0,3–0,7 điểm, và con số đó đã được lợi do chọn cái cao nhất.
+- `opt_val` 500 câu không thể chọn đúng giữa các mô tả chênh nhau ít như vậy.
+- **Giới hạn:** chỉ thử mô tả viết sẵn. Chưa loại trừ có đoạn text rất khác cho LoRA tốt hơn hẳn; muốn biết phải tối ưu thẳng
+  vector mô tả.
+- Khớp với arXiv 2612.32552 (T2L train lại trên Qwen3-1.7B: đúng 54,10, task khác 54,45, ngẫu nhiên 55,37), nay thấy điều
+  tương tự trên checkpoint gốc của Mistral-7B, dù ở đây mô tả đúng vẫn nhỉnh hơn một chút.
+- Ba tập trắc nghiệm và phiên cuối của GSM8K chạy khi code chưa commit; commit ngay sau đó chỉ sửa giới hạn kết nối HTTP.
