@@ -50,7 +50,14 @@ class Backend:
             if not key:
                 raise BackendError(f"environment variable {cfg.api_key_env} is not set")
             headers["Authorization"] = f"Bearer {key}"
-        self.http = httpx.Client(headers=headers, timeout=cfg.timeout_s, transport=transport)
+        self.http = httpx.Client(
+            headers=headers,
+            timeout=cfg.timeout_s,
+            transport=transport,
+            # httpx's default of 100 connections is below our 128 workers; requests queued
+            # in the pool can be left waiting. Worker threads already bound concurrency.
+            limits=httpx.Limits(max_connections=None, max_keepalive_connections=20),
+        )
 
     def version(self) -> str:
         return "unknown"

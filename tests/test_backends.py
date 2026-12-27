@@ -33,6 +33,11 @@ def test_instruction_goes_before_the_question():
     assert text == "<s> [INST] Be careful.\n\nQ [/INST]"
 
 
+def test_connection_pool_does_not_cap_concurrent_workers():
+    backend = VLLMBackend(model("mistral_7b"), ["http://a:1", "http://b:1"])
+    assert backend.http._transport._pool._max_connections >= backend.workers
+
+
 def test_vllm_sends_rendered_prompt_and_adapter_name():
     seen = []
 
