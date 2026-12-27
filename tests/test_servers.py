@@ -122,6 +122,16 @@ def test_running_servers_with_a_short_context_are_refused(machine, tmp_path):
         assert len(urls) == 2
 
 
+def test_running_servers_with_another_model_are_refused(machine, tmp_path):
+    other = replace(CFG, model="org/other")
+    with (
+        servers.running(CFG, machine, Stopper(), tmp_path / "s"),
+        pytest.raises(ConfigError, match="not org/other"),
+        servers.running(other, machine, Stopper(), tmp_path / "s"),
+    ):
+        pass
+
+
 def test_a_foreign_program_on_the_port_is_never_used(machine, tmp_path):
     command = [sys.executable, "-m", "http.server", str(machine.port), "--bind", "127.0.0.1"]
     other = subprocess.Popen(command, cwd=tmp_path, stderr=subprocess.DEVNULL)

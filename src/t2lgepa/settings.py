@@ -28,6 +28,7 @@ class Settings:
     port: int = 8000  # first server; the next GPU gets the next port
     vllm_bin: str = ".venv-vllm/bin/vllm"
     t2l_python: str = "vendor/text-to-lora/.venv/bin/python"
+    d2l_python: str = ".venv-d2l/bin/python"
 
     @property
     def hub(self) -> Path:
@@ -77,6 +78,7 @@ def load_settings(env: Mapping[str, str] = os.environ, only_gpus: str | None = N
         port=port,
         vllm_bin=get("VLLM_BIN") or Settings.vllm_bin,
         t2l_python=get("T2L_PYTHON") or Settings.t2l_python,
+        d2l_python=get("D2L_PYTHON") or Settings.d2l_python,
     )
 
 

@@ -67,6 +67,8 @@ def fingerprint(cfg: Any, **extra: Any) -> str:
     for key in ("model", "reflection_model"):
         if key in data:
             data[key] = {k: v for k, v in data[key].items() if k not in _NOT_IDENTITY}
+            if data[key]["d2l_checkpoint"] is None:  # added later; keeps older runs valid
+                del data[key]["d2l_checkpoint"]
     for key in ("published", "comparisons"):  # used only when reporting
         data.pop(key, None)
     text = json.dumps([data, extra], sort_keys=True, ensure_ascii=False)

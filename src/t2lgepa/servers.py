@@ -158,6 +158,13 @@ def running(
                 f"the running servers have a context shorter than {cfg.max_model_len} tokens; "
                 "stop them with `t2lgepa down` and run this again"
             )
+        for server in servers:
+            names = _answers(server["url"])
+            if names and cfg.model not in names:
+                raise ConfigError(
+                    f"the running servers have {names[0]}, not {cfg.model}; stop them with "
+                    "`t2lgepa down` and run this again"
+                )
         print(f"using running servers on GPU {', '.join(s['gpu'] for s in servers)}", flush=True)
         _wait_ready(servers, cfg.model, stop)
         yield [s["url"] for s in servers]

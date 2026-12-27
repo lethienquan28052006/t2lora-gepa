@@ -16,7 +16,7 @@ Nghiên cứu cách kết hợp hai phương pháp:
 | [02](experiments/02_description_test/README.md) | Mô tả có ảnh hưởng đến LoRA không | Xong | Rất ít: chuỗi vô nghĩa vẫn giữ 65–90% lợi ích của T2L |
 | 03 | GEPA tối ưu mô tả đưa vào T2L | Dừng | Theo kết quả 02, các mô tả đúng cho điểm ngang nhau |
 | 04 | Tối ưu cả mô tả lẫn instruction | Chờ 01 hoặc 03 có cải thiện | |
-| 05 | Đổi T2L sang Doc-to-LoRA | Khi T2L không tận dụng được mô tả chi tiết | |
+| [05](experiments/05_doc_to_lora/README.md) | Doc-to-LoRA: hướng dẫn dài → LoRA, trên Qwen3-4B | Code phép thử xong, chưa chạy | |
 
 Mỗi hướng có README riêng: câu hỏi, các nhánh, tiêu chí đạt, nhật ký.
 
@@ -167,6 +167,12 @@ T2L (tác giả khuyến nghị GPU trên 16 GB):
 git submodule update --init && (cd vendor/text-to-lora && uv sync --python 3.10)
 ```
 
+Doc-to-LoRA (chỉ cho hướng 05):
+
+```bash
+git submodule update --init && uv venv .venv-d2l --python 3.10 && uv pip install --python .venv-d2l torch==2.6.0 transformers==4.51.3 accelerate==1.6.0 peft==0.15.2 datasets==3.6.0 einops==0.8.1 jaxtyping==0.3.2 bitsandbytes==0.46.1 tokenizers==0.21.0
+```
+
 Tạo file cấu hình máy rồi mở ra sửa:
 
 ```bash
@@ -178,8 +184,8 @@ cp .env.example .env
 | `GPUS` | Số GPU như trong `nvidia-smi`. `6,7` chạy hai bản của model, `6` chỉ dùng một GPU |
 | `GPU_MEMORY_GB` | VRAM tối đa trên **mỗi** GPU. `20` cho mọi GPU, hoặc `20,30` cho từng cái |
 | `SERVER_PORT` | Port của server đầu tiên, GPU sau dùng port kế tiếp |
-| `WEIGHTS_DIR` | Nơi tải weight về và cũng là nơi nạp lên, khoảng 17 GB |
-| `MODEL_PATH` | Để trống, hoặc trỏ tới thư mục đã có sẵn Mistral-7B-Instruct-v0.2 thì không tải nữa |
+| `WEIGHTS_DIR` | Nơi tải weight về và cũng là nơi nạp lên, khoảng 17 GB cho Mistral, thêm 10 GB cho Qwen3-4B và Doc-to-LoRA |
+| `MODEL_PATH` | Để trống, hoặc trỏ tới thư mục đã có sẵn Mistral-7B-Instruct-v0.2 thì không tải nữa. Model khác vẫn tự tải |
 | `HF_TOKEN` | Không bắt buộc |
 | `OLLAMA_API_KEY` | Không cần. Chỉ dùng khi đổi LLM viết lại prompt sang Ollama Cloud |
 
@@ -250,6 +256,7 @@ thay đổi chưa commit.
 | Config | Chạy ở đâu | Gắn được LoRA của T2L | Dùng cho |
 |---|---|---|---|
 | `mistral_7b.yaml` | vLLM trên máy mình | Có | Mọi nhánh thí nghiệm |
+| `qwen3_4b.yaml` | vLLM trên máy mình | LoRA của Doc-to-LoRA | Hướng 05 |
 | `mistral_7b_writer.yaml` | Chung server với `mistral_7b.yaml`, không gắn LoRA | | LLM viết lại prompt trong GEPA |
 | `ollama_cloud.yaml` | ollama.com, cần API key | Không | LLM viết lại prompt mạnh hơn, nếu muốn |
 | `ollama_local.yaml` | Ollama trên máy mình | Không | Thử nhanh |

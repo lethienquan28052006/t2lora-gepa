@@ -1,3 +1,6 @@
 [submodule "vendor/text-to-lora"]
 	path = vendor/text-to-lora
 	url = https://github.com/SakanaAI/text-to-lora
+[submodule "vendor/doc-to-lora"]
+	path = vendor/doc-to-lora
+	url = https://github.com/SakanaAI/doc-to-lora

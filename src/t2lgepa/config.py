@@ -42,6 +42,8 @@ class ModelConfig:
     revision: str | None = None  # Hugging Face commit of `model`; pinned so weights cannot change
     # Text-to-LoRA only
     t2l_checkpoint: str | None = None
+    # Doc-to-LoRA instead: an arm's `description` is then the document written into the adapter
+    d2l_checkpoint: str | None = None
 
     def __post_init__(self) -> None:
         if self.backend not in ("vllm", "ollama"):
@@ -50,6 +52,8 @@ class ModelConfig:
             raise ConfigError("the vllm backend needs a chat_template")
         if self.backend == "ollama" and not self.base_url:
             raise ConfigError("the ollama backend needs a base_url")
+        if self.t2l_checkpoint and self.d2l_checkpoint:
+            raise ConfigError("give either a t2l_checkpoint or a d2l_checkpoint, not both")
 
 
 @dataclass(frozen=True)
@@ -106,6 +110,8 @@ class Experiment:
 def _check_target(cfg: Experiment | Search, uses_adapter: bool) -> None:
     if cfg.lora_scaling not in ("alpha_over_r", "rslora"):
         raise ConfigError(f"unknown lora_scaling {cfg.lora_scaling!r}")
+    if cfg.model.d2l_checkpoint and cfg.lora_scaling != "alpha_over_r":
+        raise ConfigError("lora_scaling is a choice for T2L only; D2L has one fixed scale")
     if cfg.model.backend == "ollama":
         if uses_adapter:
             raise ConfigError("Ollama cannot serve T2L adapters; use a vllm model config")

@@ -1,12 +1,13 @@
 from typing import Any
 
 from t2lgepa.tasks import gsm8k
-from t2lgepa.tasks.choice import boolq, hellaswag, winogrande
+from t2lgepa.tasks.choice import boolq, boolq_codes, hellaswag, winogrande
 
 # Each has load, prompt, score, score_official and feedback.
 TASKS: dict[str, Any] = {
     "gsm8k": gsm8k,
     "boolq": boolq,
+    "boolq_codes": boolq_codes,
     "hellaswag": hellaswag,
     "winogrande": winogrande,
 }

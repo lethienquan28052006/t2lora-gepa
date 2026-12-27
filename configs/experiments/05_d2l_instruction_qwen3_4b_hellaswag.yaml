@@ -1,0 +1,75 @@
+# Direction 05: does Doc-to-LoRA pass an instruction on? See experiments/05_doc_to_lora.
+name: 05_d2l_instruction_qwen3_4b_hellaswag
+model: ../models/qwen3_4b.yaml
+task: hellaswag
+split: dev
+sampling: {temperature: 0.0, top_p: 1.0, max_tokens: 1024, seed: 42}
+comparisons:
+  - [prompt, base]  # does the instruction help at all?
+  - [d2l_right, d2l_wrong]
+  - [d2l_right, d2l_random]
+  - [d2l_right, prompt]
+arms:
+  - name: base
+
+  # The model reads the instruction.
+  - name: prompt
+    instruction: &right >-
+      You choose the ending that really follows a short passage. The passages come from video
+      captions and how-to articles, so the right ending is what would happen in the next few
+      seconds, or the next step of the same instructions. Prefer the ending that keeps the same
+      people, objects and place, continues the action already under way, and is physically
+      possible. Reject endings that introduce new people or objects without a reason, repeat
+      what has already happened, contradict the passage, or read as grammatical but make no
+      sense. For how-to texts, prefer the practical and safe advice that fits the heading.
+      Compare all four endings before choosing; the longest one is not always right. Reply with
+      only the number of the best ending, 0, 1, 2 or 3, and nothing else.
+
+  # The same text goes into the adapter only; the model does not see it.
+  - name: d2l_right
+    description: *right
+
+  # Instructions of other tasks.
+  - name: d2l_wrong_gsm8k
+    group: d2l_wrong
+    description: >-
+      You solve grade-school math word problems. First write down the quantities the problem
+      gives and what it asks for. Then work step by step, one short calculation per line, and
+      keep track of units. Watch for these traps: "twice as many" and "half of" refer to the
+      quantity named just before; "more than" means add and "times more" means multiply;
+      percentages apply to the current amount, not always the original one; totals per day must
+      be multiplied by the number of days; people often include the speaker. Some numbers in the
+      story are not needed. Before you finish, check that the result answers the exact question
+      asked, for example the amount left and not the amount spent. End with one last line that
+      contains only the final number, without units, currency signs or any other text after it.
+  - name: d2l_wrong_boolq
+    group: d2l_wrong
+    description: >-
+      You decide whether the answer to a question is true or false, using the passage above it.
+      Find the sentence in the passage that settles the question and compare the names, dates,
+      places and conditions one by one. The question is often phrased loosely: judge what it
+      means, not whether the same words occur. If the passage says that something is allowed,
+      exists or happened, even only in some cases, a question that asks whether it can be is
+      true. If the passage gives a different place, person or time, or only a similar thing, the
+      answer is false. If the passage does not settle it, use general knowledge. Reply with
+      exactly one word in lower case, `true` or `false`, and no explanation.
+  - name: d2l_wrong_winogrande
+    group: d2l_wrong
+    description: >-
+      You fill the blank `_` in a sentence with one of two options. Both options are mentioned
+      earlier in the sentence and both are grammatical, so grammar does not decide; the meaning
+      does. Put each option in the blank in turn and ask which version is consistent with cause
+      and effect in everyday life. Pay close attention to the word that carries the reason,
+      usually after because, so, but or although, and to negations and opposites such as big and
+      small, more and less, or easy and hard: they flip the answer. Check who does the action
+      and who receives it. Do not simply choose the name that is closest to the blank or
+      mentioned first. Reply with only `1` or `2` and nothing else.
+
+  # Not an instruction at all.
+  - name: d2l_random
+    description: >-
+      lantern gravel seventeen orbit velvet harbor mint cascade pebble anchor walnut drizzle
+      copper meadow siren tulip bracket plume ferry quartz ladder saffron tunnel ember canvas
+      otter hinge marble breeze pylon cider thimble acorn glacier ribbon kettle prairie magnet
+      lilac turbine biscuit fjord parcel cobalt sparrow trellis nickel lagoon mitten cypress
+      gondola pepper willow dagger crayon tundra velcro sundial raft bugle

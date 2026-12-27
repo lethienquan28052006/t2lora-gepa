@@ -23,7 +23,12 @@ from t2lgepa.config import (
 from t2lgepa.servers import ServerError, down, plan, running, show
 from t2lgepa.settings import Settings, load_settings
 from t2lgepa.t2l.loras import AdapterError, generate_missing
-from t2lgepa.weights import WeightsError, ensure_base_model, ensure_checkpoint
+from t2lgepa.weights import (
+    WeightsError,
+    ensure_base_model,
+    ensure_checkpoint,
+    ensure_d2l_checkpoint,
+)
 
 MISTRAL = "configs/models/mistral_7b.yaml"
 PAUSED = 75  # exit code, so that `run ... && report` does not go on after a pause
@@ -190,7 +195,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "download":
             cfg = load_model(args.model_config)
             print(ensure_base_model(cfg, settings))
-            print(ensure_checkpoint(cfg, settings))
+            ensure = ensure_d2l_checkpoint if cfg.d2l_checkpoint else ensure_checkpoint
+            print(ensure(cfg, settings))
         elif args.cmd == "check":
             cfg = load_model(args.model_config)
             if cfg.backend != "ollama":

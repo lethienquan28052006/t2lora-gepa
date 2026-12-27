@@ -58,6 +58,16 @@ def test_read(task, output, read):
         )
 
 
+def test_code_words_count_only_alone():
+    read = TASKS["boolq_codes"].read
+    assert read("ZEBRA") == "ZEBRA" and read("**Maple**.") == "MAPLE"
+    assert read("Yes") is None and read("ZEBRA or MAPLE") is None and read("zebras") is None
+    row = {"passage": "P.", "question": "is it", "answer": True}
+    example = choice._boolq_codes("a", row)
+    assert example.gold == "ZEBRA" and "true" not in example.question
+    assert example.group == choice._boolq("a", row).group  # so both have the same splits
+
+
 def test_official_scorers_keep_their_faults():
     assert winogrande.score_official(ex("1"), " 1. garage")
     assert not winogrande.score_official(ex("1"), "Option 1")
@@ -78,7 +88,7 @@ def test_splits_do_not_share_a_group(monkeypatch):
         winogrande.load("train")
 
 
-@pytest.mark.parametrize("task", [t for t in TASKS if t != "gsm8k"])
+@pytest.mark.parametrize("task", ["boolq", "hellaswag", "winogrande"])
 def test_configs_of_one_dataset_agree(task):
     """The arms of direction 01 are comparable only if searches and experiment match."""
     exp = load_experiment(f"configs/experiments/01_gepa_on_t2l_mistral_7b_{task}.yaml")
@@ -96,3 +106,14 @@ def test_configs_of_one_dataset_agree(task):
     assert test["a_base"] == arms["a_base"] and test["c_t2l"] == arms["c_t2l"]
     assert test["a_prompt"].instruction == test["c_t2l_prompt"].instruction
     assert test["c_t2l_prompt"].description == test["c_t2l"].description
+
+
+@pytest.mark.parametrize("task", sorted(TASKS))
+def test_doc_to_lora_arms_get_the_text_of_the_prompt_arm(task):
+    exp = load_experiment(f"configs/experiments/05_d2l_instruction_qwen3_4b_{task}.yaml")
+    arms = {a.name: a for a in exp.arms}
+    assert exp.task == task and exp.split == "dev"
+    assert arms["prompt"].instruction == arms["d2l_right"].description
+    assert not arms["d2l_right"].instruction and arms["prompt"].description is None
+    wrong = [a.description for a in exp.arms if a.group == "d2l_wrong"]
+    assert len(wrong) >= 3 and arms["d2l_right"].description not in wrong

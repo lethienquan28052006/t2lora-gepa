@@ -150,6 +150,17 @@ class ChoiceTask:
         return f"Wrong: {problem}. It must state one of {options}. The correct answer is {gold}."
 
 
+@dataclass(frozen=True)
+class CodeTask(ChoiceTask):
+    """Answers are code words that the question does not mention, so only a model that got the rule
+    (in its prompt or in its adapter) can be right. Measures whether an instruction arrives at all.
+    """
+
+    def read(self, output: str) -> str | None:
+        found = {x for x in self.labels if re.search(rf"\b{x}\b", output, re.IGNORECASE)}
+        return found.pop() if len(found) == 1 else None
+
+
 def _official_choice(gold: str, output: str) -> bool:
     """Only the first character counts, so "Option 1" is marked wrong."""
     return output.strip().strip(":`'\"(.) ").lower()[:1] == gold
@@ -172,6 +183,11 @@ def _boolq(id: str, row: dict) -> Example:
         "Please answer with either `true` or `false` without any explanation."
     )
     return Example(id, question, "true" if row["answer"] else "false", "", row["passage"])
+
+
+def _boolq_codes(id: str, row: dict) -> Example:
+    question = f"{row['passage']}\n\nQuestion: {row['question']}?"
+    return Example(id, question, "ZEBRA" if row["answer"] else "MAPLE", "", row["passage"])
 
 
 def _hellaswag(id: str, row: dict) -> Example:
@@ -212,6 +228,15 @@ boolq = ChoiceTask(
     },
     convert=_boolq,
     official=_official_bool,
+)
+# The same questions and splits as boolq.
+boolq_codes = CodeTask(
+    name="boolq_codes",
+    labels=("ZEBRA", "MAPLE"),
+    url=boolq.url,
+    sha256=boolq.sha256,
+    convert=_boolq_codes,
+    official=lambda gold, output: boolq_codes.read(output) == gold,  # not a T2L benchmark
 )
 hellaswag = ChoiceTask(
     name="hellaswag",
